@@ -1,0 +1,18 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 29]
+[title: Rows inside a column]
+[subtitle: [row] splits a column down, as [col] splits across]
+[main:
+  Text before the split keeps its own height; the columns are as tall as the taller one.
+  [col weight=2:
+    [row .outline: The top of the wide column]
+    [row .outline: The bottom of the wide column]
+  ]
+  [col .outline: The narrow column, as tall as the split]
+]

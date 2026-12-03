@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ES2023"] },
+  "include": ["src/core", "src/canvas/snap"],
+  "exclude": ["src/**/*.test.ts"]
+}

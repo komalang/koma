@@ -1,0 +1,14 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 12]
+[title x=10% y=40% w=80% h=20%:
+  A title placed by hand
+]
+[subtitle x=10% y=62% w=80%:
+  Written with x, y, w and h, a slot leaves the place its layout gives it
+]

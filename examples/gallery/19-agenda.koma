@@ -1,0 +1,22 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
++++
+
+---
+layout: content
+---
+
+[label: Example 19]
+[title: Agenda]
+[subtitle: Four parts, about ten minutes each]
+[main:
+  1. Why the signals differ
+  2. How we measured it
+  3. What the numbers say
+  4. What comes next
+]

@@ -1,0 +1,141 @@
+===
+title: Library survey
+lang: en
+theme: report
+css: |
+  box.metric, box.takeaway {
+    padding: .55em .8em;
+    border-inline-start: .18em solid #2b6c92;
+    background: #edf5f9;
+  }
+  box.takeaway { background: #eef3ec; border-color: #4a7552; }
+  main { font-size: 1.28em; }
+  th { white-space: nowrap; }
+  figure { margin: 0; }
+===
+
++++
+
+---
+layout: content
+---
+
+[title: Weekday library use]
+
+[subtitle: Operations brief · visits and opening hours]
+
+[main:
+  [col weight=2:
+    # Measurement window
+
+    Five weekdays at Central, North and West. Staff logged arrivals in three time bands, from opening through closing.
+
+    | Branch | Morning | Afternoon | Evening |
+    | --- | ---: | ---: | ---: |
+    | Central | 180 | 240 | 310 |
+    | North | 72 | 96 | 83 |
+    | West | 65 | 110 | 102 |
+    | **Total** | **317** | **446** | **495** |
+  ]
+  [col:
+    [box .metric:
+      **1,258 entries**
+
+      Across three branches and five weekdays.
+    ]
+
+    [box .takeaway:
+      **Question for operations**
+
+      Which branch should test longer evening opening?
+    ]
+  ]
+]
+
+"""
+Introduce the three branches and clarify that the records are entries, including repeat visits.
+"""
+
++++
+
+---
+layout: content
+---
+
+[title: Visits by time of day]
+
+[subtitle: More than half of evening entries were at Central]
+
+[main:
+  [col weight=2:
+    [figure h=400px:
+      [chart h=330px type=bar:
+        Time band,Entries
+        Morning,317
+        Afternoon,446
+        Evening,495
+      ]
+      Entries across all three branches by time band.
+    ]
+
+    Entries were counted at the door.[^1]
+  ]
+  [col:
+    [box .metric:
+      **63% of evening visits**
+
+      Central recorded 310 of 495 evening entries.
+    ]
+
+    [box .takeaway:
+      **Start at Central**
+
+      A two-week trial will show whether later hours match demand.
+    ]
+  ]
+]
+
+[^1]: Entries include repeat visits. The survey did not measure the time spent inside.
+
+"""
+Compare Central with the combined other branches. Do not infer the number of distinct visitors.
+"""
+
++++
+
+---
+layout: content
+---
+
+[title: Trial plan and evaluation]
+
+[subtitle: Two weeks · one branch · one decision]
+
+[main:
+  [col weight=2:
+    | Measure | Record | Compare |
+    | --- | --- | --- |
+    | Late visits | Entries after 18:00 | Matched weekdays |
+    | Staffing | Extra staff-hours | Cost per hour |
+    | Repeat demand | Share of nights with ≥20 entries | Week 1 vs Week 2 |
+
+    Log holidays and events as these can change arrivals.
+  ]
+  [col:
+    [box .takeaway:
+      **Decision rule**
+
+      Continue when visits justify the additional staffed time.
+    ]
+
+    [box .metric:
+      **Review at day 10**
+
+      Compare demand against the extra hours before expanding.
+    ]
+  ]
+]
+
+"""
+Explain what would change the recommendation, including event nights.
+"""

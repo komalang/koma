@@ -1,0 +1,25 @@
+import { documentType, type PageSize } from '../core/model/page'
+
+/**
+ * The inline style of anything drawn at a page's own size and scaled to fit:
+ * a slide (`--page-width`, `--page-height` size it, see `slide.css`) or a
+ * layer laid over one.
+ */
+function pageStyle(page: PageSize, scale: number) {
+  return {
+    '--page-width': `${page.width}px`,
+    '--page-height': `${page.height}px`,
+    transform: `scale(${scale})`,
+    'transform-origin': '0 0',
+  }
+}
+
+/**
+ * The attributes of anything drawn as a page: its style at `scale`, with
+ * `extra` style on top, and its kind, which picks the theme's values for it
+ * (PAGE-004).
+ */
+export const pageFrame = (page: PageSize, scale: number, extra: Record<string, string> = {}) => ({
+  'data-document-type': documentType(page),
+  style: { ...pageStyle(page, scale), ...extra },
+})

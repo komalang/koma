@@ -1,0 +1,16 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 22]
+[title: An id names a box; a class styles it]
+[subtitle: Both are written in the box's tag]
+[box #result .tint x=5% y=45% w=42%:
+  `#result` names this box, so an agent's `setAttributes` can move it. `.tint` gives it the tint style.
+]
+[box #summary .outline x=53% y=45% w=42%:
+  `#summary` and `.card`: an id and a class, written in the box's tag.
+]

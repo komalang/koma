@@ -1,0 +1,125 @@
+===
+title: Fast response, same signal
+lang: en
+theme: talk
+css: |
+  box.metric, box.takeaway {
+    padding: .55em .8em;
+    border-inline-start: .18em solid #2b6c92;
+    background: #edf5f9;
+  }
+  box.takeaway { background: #eef3ec; border-color: #4a7552; }
+  th { white-space: nowrap; }
+  main { font-size: .78em; }
+  figure { margin: 0; }
+===
+
++++
+
+---
+layout: content
+---
+
+[title: Two sensors, one step]
+
+[main:
+  [col weight=2:
+    | Setup | Value |
+    | --- | --- |
+    | Reference input | 1.00 V step |
+    | Sampling | 20 Hz |
+    | Repeats | 10 per sensor |
+    | Trial length | 5 s |
+
+    Both channels used the same trigger and temperature.
+  ]
+  [col:
+    [box .metric:
+      **1.4 s faster**
+
+      Sensor B reached 90% of its final response first.
+    ]
+
+    [box .takeaway:
+      **Decision**
+
+      Compare timing at a shared amplitude, then check whether noise changes.
+    ]
+  ]
+]
+
+"""
+Start with the common input. Both sensors saw the same step, so timing is the difference to watch.
+"""
+
++++
+
+---
+layout: content
+---
+
+[title: A clearer response]
+
+[main:
+  [col weight=2:
+    [figure h=440px:
+      [chart h=365px f="1-exp(-0.65*x); 1-exp(-1.10*x)" labels=("A", "B") domain=(0, 5) range=(0, 1) x-title="Time (s)" y-title="Relative response":]
+      Response to a shared step input.
+    ]
+  ]
+  [col:
+    [box .metric:
+      **90% threshold**
+
+      A: 3.5 s
+
+      B: 2.1 s
+    ]
+
+    [box .takeaway:
+      **Read the curve**
+
+      The gap opens in the first two seconds.
+    ]
+  ]
+]
+
+"""
+[[ Point to the left edge of the chart ]] Follow each trace to the same height. Both traces approach one, but B gets there first.
+"""
+
++++
+
+---
+layout: content
+---
+
+[title: Use B for short events]
+
+[main:
+  [col weight=2:
+    | Criterion | A | B |
+    | --- | ---: | ---: |
+    | 90% response | 3.5 s | 2.1 s |
+    | Final response | 0.96 | 1.00 |
+    | Repeat scatter | 0.04 | 0.04 |
+
+  ]
+  [col:
+    [box .takeaway:
+      **Next run**
+
+      Repeat at three temperatures and add a dark control.
+    ]
+
+    [box .metric:
+      **Same scatter**
+
+      The quicker response leaves the repeat scatter unchanged.
+    ]
+  ]
+]
+
+"""
+The bench result supports short events. Temperature is the next variable to test.
+"""

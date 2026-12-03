@@ -1,0 +1,141 @@
+===
+title: Unit 4 · Linear functions
+type: article
+size: A4
+lang: en
+theme: ./themes/worksheet
+===
+
+[ws-sheet:
+  [ws-head .span:
+    [col weight=3:
+      # Unit 4 · Linear functions
+
+      Worksheet A · practice · 30 minutes
+    ]
+    [col weight=2:
+      [Name]{.blank}
+
+      [Score (out of 30)]{.blank}
+    ]
+  ]
+  [ws-topic .span: Topic 1 · Slope and intercept]
+  [ws-key:
+    # Key points
+
+    A linear function is $y = ax + b$. The slope $a$ is the change in $y$ for each step of 1 in $x$; the intercept $b$ is the value of $y$ at $x = 0$.
+
+    Through two points: $a = \dfrac{y_2 - y_1}{x_2 - x_1}$.
+  ]
+  [ws-problem:
+    # Problem 1 · Reading a line
+
+    A line passes through $(0, -1)$ and $(2, 3)$.
+    [ws-step: (1) Find its slope.]
+    [ws-step: (2) Write its equation.]
+  ]
+  [ws-problem:
+    # Problem 2 · Two points
+
+    A line passes through $(1, 4)$ and $(3, 2)$.
+    [ws-step: (1) Find its slope.]
+    [ws-step: (2) Write its equation.]
+    [ws-step:
+      (3) Where does it cross the $x$-axis?
+    ]
+  ]
+  [ws-problem:
+    # Problem 3 · Where two lines meet
+
+    Find the point where $y = 2x - 1$ and $y = -x + 5$ cross.
+  ]
+  [ws-problem:
+    # Problem 4 · A table of values
+
+    | $x$ | 0 | 1 | 2 | 3 |
+    | --- | --- | --- | --- | --- |
+    | $y$ | 7 | 4 | 1 |   |
+
+    [ws-step:
+      (1) Show that $y$ changes by the same amount each step.
+    ]
+    [ws-step:
+      (2) Write $y$ in terms of $x$ and fill the empty cell.
+    ]
+  ]
+  [ws-problem .space-6:
+    # Problem 5 · A draining tank
+
+    An invented water tank holds 40 L and loses 2.5 L each minute.
+    [ws-step:
+      (1) Write the volume $V$ after $t$ minutes.
+    ]
+    [ws-step: (2) After how many minutes is it empty?]
+  ]
+]
+
++++
+
+[ws-sheet .plain:
+  [ws-head .span:
+    [col weight=3:
+      # Answers and explanations
+
+      Unit 4 · Worksheet A
+    ]
+    [col weight=2:
+      Marks: 6 per problem
+    ]
+  ]
+  [ws-topic .span: Answers · Problems 1–5]
+  [ws-answer:
+    # Problem 1
+
+    (1) $a = \dfrac{3 - (-1)}{2 - 0} = 2$
+
+    (2) The intercept is $-1$, so $y = 2x - 1$.
+  ]
+  [ws-answer:
+    # Problem 2
+
+    (1) $a = \dfrac{2 - 4}{3 - 1} = -1$
+
+    (2) $4 = -1 \cdot 1 + b$ gives $b = 5$, so $y = -x + 5$.
+
+    (3) Put $y = 0$: $x = 5$, the point $(5, 0)$.
+  ]
+  [ws-answer:
+    # Problem 3
+
+    Set the two right-hand sides equal: $2x - 1 = -x + 5$, so $3x = 6$ and $x = 2$. Then $y = 2 \cdot 2 - 1 = 3$. They cross at $(2, 3)$.
+  ]
+  [figure:
+    [chart f="2*x - 1; -x + 5" labels=("y = 2x − 1", "y = −x + 5") domain=(-1, 6) range=(-3, 7) x-title="$x$" y-title="$y$":]
+    The lines of Problems 1 and 2 cross at $(2, 3)$.
+  ]
+  [ws-answer:
+    # Problem 4
+
+    (1) Each step of 1 in $x$ lowers $y$ by 3.
+
+    (2) $y = -3x + 7$; at $x = 3$, $y = -2$.
+  ]
+  [ws-answer:
+    # Problem 5
+
+    (1) $V = 40 - 2.5t$
+
+    (2) $40 - 2.5t = 0$ gives $t = 16$: empty after 16 minutes.
+  ]
+  [ws-topic: Summary]
+  [ws-key:
+    # Three ways to write a line
+
+    | Known | Equation |
+    | --- | --- |
+    | Slope $a$, intercept $b$ | $y = ax + b$ |
+    | Slope $a$, point $(x_1, y_1)$ | $y - y_1 = a(x - x_1)$ |
+    | Two points | $a = \frac{y_2 - y_1}{x_2 - x_1}$ first |
+  ]
+  [ws-note: A slope of 0 gives a level line; lines with the same slope never meet.]
+]

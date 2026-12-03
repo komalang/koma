@@ -1,0 +1,208 @@
+/*
+ * Koma text's colours (LANG-018), for the source pane and for samples shown as text alike: one
+ * class per tag the tagger gives, coloured from the appearance's syntax tokens. The tagger says
+ * what a piece is; only this sheet says how it looks.
+ */
+/* Slot payload keeps the ordinary foreground and weight; only lexical syntax styles it. */
+.koma-syntax-bracket,
+.koma-syntax-separator {
+  color: var(--ui-syntax-mark);
+  font-weight: 400;
+}
+
+/* The delimiters (`+++`, `===`, a page's `---`, `"""`, a memo's `:::`): structure, so marks drawn heavier. */
+.koma-syntax-front-rule,
+.koma-syntax-page-break,
+.koma-syntax-notes-rule,
+.koma-syntax-memo-rule {
+  color: var(--ui-syntax-mark);
+  font-weight: 600;
+}
+
+.koma-syntax-name {
+  color: var(--ui-syntax-directive);
+  font-weight: 600;
+}
+
+/* A class and an id select, as in CSS: one selector colour, apart from the element's name. */
+.koma-syntax-id,
+.koma-syntax-class {
+  color: var(--ui-syntax-id);
+}
+
+.koma-syntax-attr-name,
+.koma-syntax-flag,
+.koma-syntax-setting-key {
+  color: var(--ui-syntax-attribute);
+}
+
+.koma-syntax-attr-number {
+  color: var(--ui-syntax-number);
+}
+
+.koma-syntax-attr-string {
+  color: var(--ui-syntax-string);
+}
+
+.koma-syntax-setting-string,
+.koma-syntax-setting-value {
+  color: var(--ui-syntax-value);
+}
+
+.koma-syntax-setting-number {
+  color: var(--ui-syntax-number);
+}
+
+.koma-syntax-setting-bool,
+.koma-syntax-setting-null {
+  color: var(--ui-syntax-directive);
+}
+
+.koma-syntax-comment {
+  color: var(--ui-syntax-meta);
+}
+
+/* Notes and memos: words for the author, which the audience never sees (LANG-004, LANG-048). */
+.koma-syntax-notes,
+.koma-syntax-memo {
+  color: var(--ui-syntax-notes);
+  font-weight: 400;
+}
+
+.koma-syntax-code,
+.koma-syntax-code-block {
+  font-weight: 400;
+  color: var(--ui-syntax-code);
+}
+
+.koma-syntax-math {
+  font-weight: 400;
+  color: var(--ui-syntax-math);
+}
+
+.koma-syntax-notes-direction {
+  color: var(--ui-syntax-meta);
+  background: var(--ui-code-bg);
+  border-radius: var(--ui-space-1);
+  box-decoration-break: clone;
+}
+
+.koma-syntax-notes-direction-mark {
+  color: var(--ui-syntax-mark);
+}
+
+.koma-syntax-notes-aside {
+  color: var(--ui-syntax-meta);
+}
+
+/* Inside the text (LANG-018): as the Markdown colours look, from the reader's own marks. */
+.koma-syntax-heading {
+  color: var(--ui-syntax-heading);
+  font-weight: 700;
+}
+
+.koma-syntax-strong {
+  font-weight: 700;
+}
+
+.koma-syntax-highlight {
+  color: var(--ui-syntax-heading);
+}
+
+.koma-syntax-em {
+  font-style: italic;
+}
+
+.koma-syntax-strike {
+  text-decoration: line-through;
+}
+
+.koma-syntax-link,
+.koma-syntax-image {
+  color: var(--ui-syntax-link);
+}
+
+.koma-syntax-url {
+  color: var(--ui-syntax-link);
+  text-decoration: underline;
+}
+
+.koma-syntax-mark {
+  color: var(--ui-syntax-mark);
+  font-weight: 400;
+}
+
+/* The CSS in the deck settings' `css:`, by the CSS parser's roles (LANG-018). */
+.tok-className,
+.tok-labelName {
+  color: var(--ui-syntax-id);
+}
+
+.tok-typeName,
+.tok-tagName {
+  color: var(--ui-syntax-class);
+}
+
+.tok-propertyName,
+.tok-variableName {
+  color: var(--ui-syntax-attribute);
+}
+
+.tok-number,
+.tok-keyword {
+  color: var(--ui-syntax-number);
+}
+
+.tok-string,
+.tok-atom,
+.tok-literal {
+  color: var(--ui-syntax-string);
+}
+
+.tok-comment,
+.tok-punctuation {
+  color: var(--ui-syntax-meta);
+}
+
+/* Roles within formulas and quoted element styles (SRC-003, LANG-018). */
+[class*="koma-syntax-tex-"] {
+  font-weight: 400;
+}
+
+.koma-syntax-tex-command,
+.koma-syntax-css-function {
+  color: var(--ui-syntax-directive);
+}
+
+.koma-syntax-tex-bracket,
+.koma-syntax-css-punctuation {
+  color: var(--ui-syntax-mark);
+}
+
+.koma-syntax-tex-operator,
+.koma-syntax-css-property {
+  color: var(--ui-syntax-attribute);
+}
+
+.koma-syntax-tex-number,
+.koma-syntax-css-number {
+  color: var(--ui-syntax-number);
+}
+
+.koma-syntax-tex-comment,
+.koma-syntax-css-comment {
+  color: var(--ui-syntax-meta);
+}
+
+.koma-syntax-css-value {
+  color: var(--ui-syntax-string);
+}
+
+.koma-syntax-css-variable,
+.koma-syntax-css-color {
+  color: var(--ui-syntax-id);
+}
+
+.koma-syntax-css-important {
+  color: var(--ui-syntax-heading);
+}

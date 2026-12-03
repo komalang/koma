@@ -1,0 +1,329 @@
+.slide .value[data-value="page"] {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * A figure (FMT-021): its pictures, then the caption, which a theme can put
+ * above with `order: -1`. A grid (FMT-022) lays its blocks out in columns; a table's `grid`
+ * style (TBL-008) is a class of the same name that rules the table's cells instead.
+ */
+.slide .grid:not(:where(.koma[data-tag="table"])) {
+  display: grid;
+  grid-template-columns: var(--grid-template, repeat(var(--grid-cols, 2), minmax(0, 1fr)));
+  gap: var(--koma-block-gap) var(--koma-column-gap, var(--koma-block-gap));
+  align-items: start;
+  margin: 0 0 var(--block-gap);
+}
+
+.slide .grid:not(:where(.koma[data-tag="table"])) > * {
+  margin: 0;
+}
+
+.slide .figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 0 var(--block-gap);
+}
+
+.slide .figure > :not(figcaption) {
+  margin-bottom: 0;
+}
+
+.slide .figure figcaption {
+  order: 1;
+  margin-top: var(--caption-gap-under);
+}
+
+/*
+ * A caption's look weighs nothing, so a theme's or a deck's `figcaption` and `caption` rules set
+ * it (THM-001). Captions and a table's notes are in the body's colour unless a theme or a deck
+ * sets `--koma-caption-color`.
+ */
+:where(.slide .figure figcaption) {
+  font-size: var(--koma-caption-size);
+  color: var(--koma-caption-color, inherit);
+  text-align: center;
+}
+
+.slide .figure figcaption > * {
+  margin: 0;
+}
+
+/*
+ * A caption is as far from its picture or its table as the theme's `--koma-caption-gap`, from
+ * its letters, whatever its size: its line's leading, which is more in larger text, is taken off.
+ * Letters leave a little more room above them in their line than below (0.06em in Noto Sans CJK),
+ * so a caption under its picture comes that much closer (THM-001). The notes under a table are
+ * smaller text and sit a quarter closer.
+ */
+.slide :is(figcaption, table > caption, .koma-table-notes) {
+  --caption-leading: calc((1lh - 1em) / 2);
+  --caption-gap-under: calc(var(--koma-caption-gap) - var(--caption-leading) - 0.06em);
+  --caption-gap-over: calc(var(--koma-caption-gap) - var(--caption-leading));
+}
+
+/*
+ * Authored figure elements keep the image and caption inside their own rectangle (FMT-021). The
+ * picture and its caption are one group: the caption sits right under the picture as painted,
+ * and the group starts at the frame's top, centred across it. The group is the one row of a
+ * grid as tall as the group, or as the frame when the frame is lower, so the figure's own
+ * `align-content` (start, center, end) moves it in a taller frame.
+ */
+.slide .koma[data-tag="figure"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: fit-content(100%);
+}
+
+:where(.slide .koma[data-tag="figure"]) {
+  align-content: start;
+}
+
+.slide .koma-figure {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+}
+
+/* The picture's area is as tall as the picture, and gives way when the frame is lower. */
+.slide .koma-figure-media {
+  display: flex;
+  flex: 0 1 auto;
+  justify-content: center;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.slide .koma-figure-media > :is(img, .koma-crop-size) {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* A width-only figure fills its specified width while retaining its natural ratio. */
+.slide
+  :where(
+    .koma[data-figure-fit="width"] > .koma-figure > .koma-figure-media > :is(img, .koma-crop-size)
+  ) {
+  width: 100%;
+  height: auto;
+}
+
+/*
+ * A figure with an authored height draws its picture as large as the frame lets it: as wide as
+ * the frame, or as tall as what is left above the caption, painted to fit without stretching.
+ */
+.slide
+  :where(
+    .koma[data-figure-fit="contain"] > .koma-figure > .koma-figure-media > :is(img, .koma-crop-size)
+  ) {
+  width: 100%;
+  height: auto;
+  object-position: center top;
+}
+
+.slide .koma-figure > figcaption {
+  flex: none;
+  margin-top: var(--caption-gap-under);
+}
+
+:where(.slide .koma-figure > figcaption) {
+  text-align: center;
+  color: var(--koma-caption-color, inherit);
+}
+
+/* A caption over its pictures (FMT-026), as far from them as one below. */
+.slide .figure[data-caption="top"] > figcaption {
+  order: -1;
+  margin: 0 0 var(--caption-gap-over);
+}
+
+.slide .koma-figure > figcaption > * {
+  margin: 0;
+}
+
+/*
+ * A table's caption over it and its notes under it (TBL-007): the notes at 0.8 of the table's
+ * text, in the captions' colour (the body's, THM-001), from the table's left edge, as far as the
+ * caption gap says.
+ */
+.slide table > caption {
+  caption-side: top;
+  padding-bottom: var(--caption-gap-over);
+}
+
+:where(.slide table > caption) {
+  color: var(--koma-caption-color, inherit);
+}
+
+.slide table > caption > * {
+  margin: 0;
+}
+
+.slide table:has(+ .koma-table-notes) {
+  margin-bottom: 0;
+}
+
+.slide .koma-table-notes {
+  margin-top: calc(var(--koma-caption-gap) * 0.75 - var(--caption-leading) - 0.06em);
+  font-size: 0.8em;
+  color: var(--koma-caption-color, inherit);
+  text-align: start;
+}
+
+.slide .koma-table-notes > * {
+  margin: 0;
+}
+
+/* Paragraphs in a caption or a table's notes are set apart as paragraphs anywhere are. */
+.slide
+  :is(.figure figcaption, .koma-figure > figcaption, table > caption, .koma-table-notes)
+  > :not(.heading)
+  + * {
+  margin-top: var(--koma-paragraph-gap, 0.5em);
+}
+
+.slide :is(.footnote-ref, .footnote-label)::before {
+  content: "[";
+}
+
+.slide :is(.footnote-ref, .footnote-label)::after {
+  content: "]";
+}
+
+.slide h1 {
+  font-size: var(--koma-h1-size);
+  margin: 0 0 var(--block-after, var(--koma-h1-gap));
+}
+
+.slide h2 {
+  font-size: var(--koma-h2-size);
+  margin: 0 0 var(--block-after, var(--koma-h2-gap));
+}
+
+/*
+ * Block roles (ADR-0013): a line written in a slot carries its block's role, and takes
+ * the drawn element's look from the same rules, so writing in a slot changes nothing of
+ * it. The space between blocks is the editor's blank lines (ADR-0007), not margins.
+ */
+.slide :is(h1, h2, h3, h4, h5, h6),
+.slide .cm-line:is(.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6) {
+  font-weight: 700;
+}
+
+.slide .cm-line.md-h1 {
+  font-size: var(--koma-h1-size);
+}
+
+.slide .cm-line.md-h2 {
+  font-size: var(--koma-h2-size);
+}
+
+.slide :is(h3, .cm-line.md-h3):where(:not(.heading, .md-koma-heading)) {
+  font-size: 1.17em;
+}
+
+.slide :is(h5, .cm-line.md-h5):where(:not(.heading, .md-koma-heading)) {
+  font-size: 0.83em;
+}
+
+.slide :is(h6, .cm-line.md-h6):where(:not(.heading, .md-koma-heading)) {
+  font-size: 0.67em;
+}
+
+/*
+ * The last block keeps the space it has after it; the editor's blank lines give the others'.
+ * It is the editor's own margin, in the slot's flow as the drawn block's is, so it counts
+ * where the drawn margin counts and not where it does not, as in fitting the text (LYT-017).
+ */
+.slide [data-in-slot-editor]:has(.cm-line.md-h1:last-child) > .cm-editor {
+  margin-bottom: var(--block-after, var(--koma-h1-gap));
+}
+
+.slide [data-in-slot-editor]:has(.cm-line.md-h2:last-child) > .cm-editor {
+  margin-bottom: var(--block-after, var(--koma-h2-gap));
+}
+
+.slide [data-in-slot-editor]:has(.cm-line.md-koma-heading:last-child) > .cm-editor {
+  margin-bottom: var(--koma-local-heading-gap, 0.2em);
+}
+
+.slide
+  [data-in-slot-editor]:has(:is(.cm-line:is(.md-p, .md-li), .cm-math-display):last-child)
+  > .cm-editor {
+  margin-bottom: var(--block-after, var(--block-gap));
+}
+
+/*
+ * An item is a list item, its marker drawn by the browser, in a written line as on the slide:
+ * as far in as its list and each list it is nested in, with the item's own gap after its marker.
+ * In a slot or laid over a box alike (LYT-005).
+ */
+:is(.slide, .box-editor) .cm-line.md-li {
+  display: list-item;
+  list-style: disc outside;
+  margin-inline-start: calc(
+    var(--koma-list-indent) *
+    (var(--md-depth) + 1) +
+    0.3em *
+    var(--md-depth)
+  );
+  padding-inline-start: 0.3em;
+}
+
+/*
+ * The gap an item is set apart by, the one rule for every kind of item (LYT-017): the wide value,
+ * or, in a slide's box whose text runs out, as far towards the tight one as fitting has taken it
+ * (`--list-gap-share`, 1 to 0). Taken on the item itself, in its em, so the share is the one its
+ * box was given. A tight value above the wide one is read as the wide one. A document or a poster
+ * is never fitted so, and keeps the wide value, its kind's (PAGE-004).
+ */
+/* biome-ignore lint/style/noDescendingSpecificity: sets only custom properties the subtitle rule above does not, so their order does not matter */
+.slide dl > *,
+.slide li,
+.slide:not([data-document-type="article"], [data-document-type="poster"])
+  :not(li, figcaption, .koma-table-notes, .footnote)
+  > :is(p, ul, ol, dl):has(+ :is(p, ul, ol, dl)),
+.slide:not([data-document-type="article"], [data-document-type="poster"])
+  :not(li, figcaption, .koma-table-notes, .footnote)
+  > :is(ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure, .grid),
+:is(.slide, .box-editor) .cm-line.md-li,
+:is(.slide:not([data-document-type="article"], [data-document-type="poster"]), .box-editor)
+  .cm-line:is(.cm-gap-paragraph, .cm-heading-list, .cm-gap-list) {
+  --item-gap-wide: var(--koma-item-gap, 0.8em);
+  --item-gap-tight: min(var(--koma-item-gap-min, 0.35em), var(--item-gap-wide));
+  --list-item-gap: calc(
+    var(--item-gap-tight) +
+    (var(--item-gap-wide) - var(--item-gap-tight)) *
+    var(--list-gap-share, 1)
+  );
+}
+
+/*
+ * The block gap around display blocks (LANG-017) closes up with the items' gap, from the theme's
+ * `--koma-block-gap` towards `--koma-block-gap-min` (0.35em, never above the wide value).
+ */
+.slide,
+.slide :is(.koma, .slot, .box) {
+  --block-gap-tight: min(var(--koma-block-gap-min, 0.35em), var(--koma-block-gap));
+  --block-gap: calc(
+    var(--block-gap-tight) +
+    (var(--koma-block-gap) - var(--block-gap-tight)) *
+    var(--list-gap-share, 1)
+  );
+}
+
+:is(.slide :is(figcaption, .koma-table-notes, .footnote), .box-editor.figure-caption)
+  .cm-line.cm-gap-paragraph {
+  --list-item-gap: 0.5em;
+}
+
+:is(.slide :is(figcaption, .koma-table-notes, .footnote), .box-editor.figure-caption)
+  .cm-line.cm-heading-list {
+  --list-item-gap: 0px;
+}

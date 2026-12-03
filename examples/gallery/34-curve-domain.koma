@@ -1,0 +1,11 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[title: Plot a sine function]
+[subtitle: Horizontal range −π to π, vertical range −1 to 1]
+[line .muted x1=153.6px y1=615.6px x2=1766.4px y2=615.6px:]
+[curve .primary x=8% y=32% w=84% h=50% f="x -> sin(x)" domain=(-pi, pi) range=(-1, 1):]

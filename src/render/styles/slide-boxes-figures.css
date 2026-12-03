@@ -1,0 +1,444 @@
+.slide .koma-span[data-koma-classes~="accent"] {
+  color: var(--koma-accent, var(--koma-primary, inherit));
+}
+
+.slide span.muted,
+.slide span.koma-text-style-muted,
+.slide-layer .box-editor span.koma-text-style-muted {
+  color: var(--koma-muted);
+}
+
+/*
+ * The six styles every theme has (THM-008): none, tint, fill, outline, bar and card, for a box,
+ * a callout and a shape alike. Each draws in the theme's accent unless the element's own fields
+ * say otherwise: its border colour, width and style draw the line, its background colour the
+ * inside, and its text colour the text. `bar` lines the left side only and makes its light tint
+ * from the line colour (`--_koma-box-line`, written from the border colour by the renderer); `fill`
+ * letters white, and the renderer writes dark text when its own fill leaves white below 4.5:1.
+ * A theme sets the room inside and the corners through `--koma-style-pad-block`,
+ * `--koma-style-pad-inline` and `--koma-style-radius`. The room is in `em`, the box's own type
+ * size, so it grows with the text in every theme alike. Their padding sits inside the box's width.
+ * A koma inside another takes them too (LANG-023).
+ *
+ * The room inside goes with what is seen: a box shows a surface when a style draws one, or when
+ * its own style gives it a fill, a line or a shadow (`data-surface`, written by the renderer). Each
+ * takes the same room, whichever draws it, and a style's own line is drawn inside that room, so
+ * the text stays where it is when the style changes. A box that shows nothing has no room, so
+ * its text lines up with the text round it. A padding written in the box's style wins.
+ */
+.slide {
+  /* In the box's own type size: three quarters of it above and below, one at the sides. */
+  --koma-style-pad-block: 0.75em;
+  --koma-style-pad-inline: 1em;
+  /* One layer, so PowerPoint draws it as it is (EXP-002). */
+  --koma-card-shadow: 0 4px 16px rgb(15 23 42 / 0.14);
+}
+
+/*
+ * Line breaking (THM-001). Text avoids a last line of one word or character; a title and a
+ * subtitle share their lines out evenly. Japanese breaks between phrases (文節), so a word is
+ * not split at a line end, table cells included, except where a box is too narrow for that to
+ * read well: a block narrower than 8 of its own characters (`data-short-lines`, set in `fit.ts`)
+ * breaks anywhere. These rules weigh nothing (`:where`), so a theme or the deck's `css:` sets any
+ * of them with a plain selector such as `page`, `box` or `table`.
+ */
+:where(.slide) {
+  text-wrap-style: pretty;
+}
+
+:where(.slide [data-slot="title"], .slide [data-slot="subtitle"]) {
+  text-wrap-style: balance;
+}
+
+:where(.slide:lang(ja)) {
+  word-break: auto-phrase;
+}
+
+:where(.slide:lang(ja) [data-short-lines]) {
+  word-break: normal;
+}
+
+/*
+ * Where the browser has no `auto-phrase`, the drawn text carries a `<wbr>` at each phrase boundary
+ * (`auto-phrase-fallback.ts`), and its elements break only there; a word longer than its line
+ * still breaks. A block too narrow for phrases keeps breaking anywhere, as above.
+ */
+:where(.slide:lang(ja) [data-auto-phrase-fallback]:not([data-short-lines], [data-short-lines] *)) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * A fullwidth bracket at a line's edge (THM-020). A Japanese page takes the theme's
+ * `--koma-ja-text-spacing-trim` (the official themes write `trim-both`), else `normal`; unweighted,
+ * so the deck's CSS or an element's `style` sets `text-spacing-trim` over it. The custom property
+ * beside it carries the same value where a browser drops a word it does not know.
+ */
+:where(.slide:lang(ja)) {
+  text-spacing-trim: var(--koma-ja-text-spacing-trim, normal);
+  --koma-text-spacing-trim: var(--koma-ja-text-spacing-trim, normal);
+}
+
+/*
+ * Where the browser does not trim, the opening bracket that starts a paragraph and the closing one
+ * that ends it (`[data-koma-trim]`, `text.ts`) lose the empty half of their fullwidth glyph. Each
+ * word has its own condition, so a browser that trims natively is never trimmed twice. Remove these
+ * and the marked spans once the Chromium Koma draws with supports `trim-both` (THM-020).
+ */
+@supports not (text-spacing-trim: trim-start) {
+  @container style(--koma-text-spacing-trim: trim-start) {
+    .slide [data-koma-trim="start"] {
+      margin-inline-start: -0.5em;
+    }
+  }
+}
+
+@supports not (text-spacing-trim: trim-both) {
+  @container style(--koma-text-spacing-trim: trim-both) {
+    .slide [data-koma-trim="start"] {
+      margin-inline-start: -0.5em;
+    }
+
+    .slide [data-koma-trim="end"] {
+      margin-inline-end: -0.5em;
+    }
+  }
+}
+
+@supports not (text-spacing-trim: trim-all) {
+  @container style(--koma-text-spacing-trim: trim-all) {
+    .slide [data-koma-trim="start"] {
+      margin-inline-start: -0.5em;
+    }
+
+    .slide [data-koma-trim="end"] {
+      margin-inline-end: -0.5em;
+    }
+  }
+}
+
+/* An inline formula and the marks written against it stay on one line (`typeset.ts`). */
+.slide .koma-math-run {
+  white-space: nowrap;
+}
+
+/* A callout with no style of its own is tinted (LANG-028). */
+.slide :is(.box, .koma):is(.tint, .fill, .outline, .bar, .card, [data-tag="callout"]):not(.shape),
+.slide
+  :is(.box, .koma)[data-surface]:not(
+    .shape,
+    .line,
+    .curve,
+    [data-tag="figure"],
+    [data-tag="table"],
+    [data-slot]
+  ) {
+  --koma-pad-block: var(--koma-style-pad-block);
+  --koma-pad-inline: var(--koma-style-pad-inline);
+  box-sizing: border-box;
+  --koma-fit-pad-block: initial;
+  padding-block: var(
+    --koma-fit-pad-block,
+    calc(var(--koma-pad-block) - var(--koma-edge-block, 0px))
+  );
+  padding-inline: calc(var(--koma-pad-inline) - var(--koma-edge-start, 0px))
+    calc(var(--koma-pad-inline) - var(--koma-edge-end, 0px));
+}
+
+/*
+ * Their corners weigh nothing, so a theme's or a deck's `border-radius` on the styled boxes and
+ * callouts sets them as plain CSS does (THM-022). A box whose own style shows a surface has no
+ * class a theme can select; every one of them takes the internal --koma-surface-radius where a
+ * built-in theme sets one, as Report does (THM-008), and 12px otherwise. A deck's former
+ * --koma-style-radius still wins over both until 0.1.0 (LANG-040).
+ */
+:where(
+  .slide :is(.box, .koma):is(.tint, .fill, .outline, .bar, .card, [data-tag="callout"]):not(.shape),
+  .slide
+    :is(.box, .koma)[data-surface]:not(
+      .shape,
+      .line,
+      .curve,
+      [data-tag="figure"],
+      [data-tag="table"],
+      [data-slot]
+    )
+) {
+  border-radius: var(--koma-style-radius, var(--koma-surface-radius, 12px));
+}
+
+/*
+ * The room inside is the padding alone, as much below the text as above: the last block's own
+ * space after it, which keeps it from the next block in a flow, stops at the edge, whatever the
+ * block is: a paragraph, a list, a box inside, a row, a figure or a table.
+ */
+.slide
+  :is(.box, .koma):is(.tint, .fill, .outline, .bar, .card, [data-tag="callout"]):not(.shape)
+  > :last-child,
+.slide
+  :is(.box, .koma)[data-surface]:not(
+    .shape,
+    .line,
+    .curve,
+    [data-tag="figure"],
+    [data-tag="table"],
+    [data-slot]
+  )
+  > :last-child {
+  margin-block-end: 0;
+}
+
+/*
+ * A free-placed `[box:]` or one aligned with `align-content` drops its trailing block's bottom
+ * margin so single- and multi-paragraph text centres evenly inside its frame (INS-001, LANG-023).
+ */
+.slide
+  :is(
+    .box.koma[data-tag="box"]:not([data-slot]),
+    .koma[data-tag="box"][data-free],
+    .koma[data-tag="box"][style*="align-content"]
+  )
+  > :last-child,
+.slide
+  :is(
+    .box.koma[data-tag="box"]:not([data-slot]),
+    .koma[data-tag="box"][data-free],
+    .koma[data-tag="box"][style*="align-content"]
+  )
+  > [data-in-slot-editor]:last-child
+  > .cm-editor {
+  margin-block-end: 0;
+}
+
+/*
+ * An empty box given its height is as tall as written (THM-016): the room inside is for its text,
+ * and with none it would make a thin band as tall as a line.
+ */
+.slide .koma[data-tag="box"][data-fixed-box-height]:empty {
+  padding-block: 0;
+}
+
+/* Nor does a space before the first block, whatever it is, add to the room above. */
+.slide
+  :is(.box, .koma):is(.tint, .fill, .outline, .bar, .card, [data-tag="callout"]):not(.shape)
+  > :first-child,
+.slide
+  :is(.box, .koma)[data-surface]:not(
+    .shape,
+    .line,
+    .curve,
+    [data-tag="figure"],
+    [data-tag="table"],
+    [data-slot]
+  )
+  > :first-child {
+  margin-block-start: 0;
+}
+
+/*
+ * A callout holds its text in its middle, as high as it is low, when it is taller than its text:
+ * with a height written, or stretched to its column's. Its icon goes with the first line. A
+ * box's text starts at its top. An `align-content` the callout's own style gives wins.
+ */
+.slide :is(.box, .koma)[data-tag="callout"]:not(.shape) {
+  align-content: safe center;
+}
+
+.slide
+  :is(.box, .koma):is(.tint, [data-tag="callout"]:not(.fill, .outline, .bar, .card)):not(.shape) {
+  /* Soft tint mixes primary 6% into the page background; legacy --koma-soft still overrides (THM-028, THM-030). */
+  background: var(
+    --koma-soft,
+    color-mix(in srgb, var(--koma-primary) 6%, var(--koma-background, #fff))
+  );
+}
+
+/* `fill` is the theme's primary colour with the text set on it (THM-008, THM-027). */
+.slide :is(.box, .koma).fill:not(.shape) {
+  --_koma-box-ink: initial;
+  background: var(--koma-primary);
+  color: var(
+    --_koma-box-ink,
+    var(--_koma-on-primary, var(--koma-on-primary, var(--koma-on-accent, white)))
+  );
+}
+
+/*
+ * `outline` is a neutral line in the theme's line colour (a theme without one mixes its text
+ * colour 22% into the page), so it frames without colouring (THM-008); a border colour written
+ * in `style` still colours it.
+ */
+.slide :is(.box, .koma).outline:not(.shape) {
+  --koma-edge-block: 2px;
+  --koma-edge-start: 2px;
+  --koma-edge-end: 2px;
+  border: 2px solid
+    var(
+      --_koma-box-line,
+      var(--koma-line, color-mix(in srgb, var(--koma-color) 22%, var(--koma-background)))
+    );
+}
+
+.slide :is(.box, .koma).bar:not(.shape) {
+  --koma-edge-start: 6px;
+  border-radius: 0;
+  background: color-mix(
+    in srgb,
+    var(--_koma-box-line, var(--koma-secondary, var(--koma-primary))) 8%,
+    transparent
+  );
+}
+
+/* biome-ignore-start lint/complexity/noImportantStyles: a bar keeps only its left edge whatever border a theme gives boxes */
+.slide :is(.box, .koma).bar {
+  border-left: 6px solid var(--_koma-box-line, var(--koma-secondary, var(--koma-primary)));
+  border-top-style: none !important;
+  border-right-style: none !important;
+  border-bottom-style: none !important;
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: end of the rule above */
+
+.slide :is(.box, .koma).card:not(.shape) {
+  background: var(--koma-background);
+  box-shadow: var(--koma-card-shadow);
+}
+
+/*
+ * A figure takes `card`, a white mat with a shadow, or `outline`, a line round its picture
+ * (FP-015). Its picture fills it as before.
+ */
+.slide .koma[data-tag="figure"].card {
+  --koma-style-pad-block: 8px;
+  --koma-style-pad-inline: 8px;
+}
+
+.slide .koma[data-tag="figure"].outline {
+  padding: 0;
+  overflow: hidden;
+}
+
+/*
+ * A callout's marker (LANG-028, `marker=`) hangs in a column of its own at its top left: one
+ * emoji or symbol a quarter larger than the text, in the text's colour (an emoji keeps its own).
+ * Everything the callout holds runs in the column to its right, never under the marker. The
+ * column is part of the callout's padding, so an editor opened over its text starts where the
+ * text is drawn (LYT-005). Its width is the symbol's 1.25em (`--koma-marker-width`), then half a
+ * letter before the text.
+ */
+@property --koma-marker-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --koma-marker-column {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --koma-marker-line {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.slide :is(.box, .koma)[data-marker="symbol"] {
+  --koma-marker-width: 1.25em;
+}
+
+.slide :is(.box, .koma)[data-marker]:not(.shape) {
+  --koma-marker-gap: 0.5em;
+  /* Lengths taken here, in the callout's own letters and lines, and read as such by its marker. */
+  --koma-marker-column: calc(var(--koma-marker-width) + var(--koma-marker-gap));
+  --koma-marker-line: 1lh;
+  padding-inline-start: calc(
+    var(--koma-pad-inline, 0px) -
+    var(--koma-edge-start, 0px) +
+    var(--koma-marker-column)
+  );
+}
+
+.slide :is(.box, .koma)[data-marker]::before {
+  content: var(--koma-marker, none);
+  float: inline-start;
+  box-sizing: border-box;
+  /* Hangs in the column the padding leaves: it takes no width from the text beside it. */
+  width: var(--koma-marker-width);
+  margin-inline: calc(-1 * var(--koma-marker-column)) 0;
+  overflow: visible;
+  white-space: nowrap;
+  /* As tall as a line of the text, so it sits level with the first line and adds no height. */
+  line-height: var(--koma-marker-line);
+}
+
+.slide :is(.box, .koma)[data-marker="symbol"]::before {
+  font-size: 1.25em;
+}
+
+/*
+ * A heading band across a styled box's top, as a Beamer block has, is drawn by none of the
+ * themes yet. One would be a rule on
+ * `:is(.box, .koma):is(.tint, .fill, .outline, .bar, .card, [data-tag="callout"]) > :is(h1, h2, h3, h4,
+ * h5, h6, .heading):first-child` with margins of `calc(-1 * var(--koma-pad-block))` and
+ * `calc(-1 * var(--koma-pad-inline))`, starting at 0 beside a callout's marker column.
+ */
+
+/*
+ * Shapes and lines (INS-003 to INS-005): a thin line in the text's colour
+ * and no fill unless a class says otherwise: .accent and .muted pick the
+ * colour, .tint tints the inside, .dashed and .thick change the line. Text
+ * in a shape sits in its middle; a line's text is a label at its middle.
+ */
+.slide :is(.box, .koma).shape,
+.slide :is(.box, .koma):is(.line, .curve) {
+  --shape-color: currentColor;
+  --shape-line: var(--koma-shape-line);
+}
+
+/* Line label (INS-017): horizontal text beside the line, caption size, body text colour, no fill. */
+:where(.slide :is(.box, .koma).line > .line-label) {
+  position: absolute;
+  writing-mode: horizontal-tb;
+  background: transparent;
+  font-size: var(--koma-caption-size);
+  line-height: var(--koma-line-height);
+  color: var(--koma-color);
+  text-align: center;
+  white-space: pre;
+  pointer-events: auto;
+}
+:where(.slide :is(.box, .koma).line > .line-label > p) {
+  margin: 0;
+}
+
+.slide :is(.box, .koma.shape, .koma.line, .koma.curve).accent {
+  --shape-color: var(--koma-accent, var(--koma-primary));
+}
+
+.slide :is(.box.shape, .koma.shape, .koma.line, .koma.curve).primary {
+  --shape-color: var(--koma-primary);
+}
+
+.slide :is(.box.shape, .koma.shape, .koma.line, .koma.curve).secondary {
+  --shape-color: var(--koma-secondary, var(--koma-primary));
+}
+
+.slide :is(.box, .koma.shape, .koma.line, .koma.curve).muted {
+  --shape-color: var(--koma-muted);
+}
+
+.slide :is(.box, .koma.shape, .koma.line, .koma.curve).thick {
+  --shape-line: calc(2 * var(--koma-shape-line));
+}
+
+/*
+ * A shape's text is in the middle of the rectangle inside its outline (LANG-041); its corners are
+ * set where it is drawn, from its radius alone (shape-text.ts).
+ */
+.slide :is(.box, .koma).shape {
+  box-sizing: border-box;
+  text-align: center;
+  align-content: safe center;
+  border: var(--shape-line) solid var(--shape-color);
+}

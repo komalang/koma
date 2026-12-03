@@ -1,0 +1,65 @@
+% A fictional talk about tide pools.
+\documentclass[aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usepackage{amsmath}
+\newcommand{\pool}{\textbf{pool}}
+\title[Tides]{Counting Snails in Tide Pools}
+\subtitle{A fictional survey}
+\author{Rin Sato \and Ola Berg}
+\date{Spring term}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Why count snails?}
+  Snails are \emph{easy} to find and \textbf{slow} to leave --- a good start.
+  \begin{itemize}
+    \item Low tide every 12~hours
+    \item Pools from $1$ to $5\,\mathrm{m^2}$
+      \begin{enumerate}
+        \item North shore
+        \item South shore
+      \end{enumerate}
+  \end{itemize}
+  \note{Mention the weather that morning.}
+\end{frame}
+
+\begin{frame}[fragile]
+  \frametitle{Method}
+  \framesubtitle{Quadrats and code}
+  \begin{columns}
+    \begin{column}{0.4\textwidth}
+      \includegraphics[width=\linewidth]{figures/quadrat.png}
+    \end{column}
+    \begin{column}{0.6\textwidth}
+      \begin{equation}
+        N = \frac{1}{k}\sum_{i=1}^{k} n_i \label{eq:mean}
+      \end{equation}
+      See \href{https://example.org/tides}{the tide table}.
+    \end{column}
+  \end{columns}
+\begin{lstlisting}[language=Python]
+count = sum(pools) / len(pools)
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{Results}
+  \begin{tabular}{lr}
+    \toprule
+    Pool & Snails \\
+    \midrule
+    North & 12 \\
+    South & 7 \\
+    \bottomrule
+  \end{tabular}
+  \begin{align*}
+    a &= b + c \\
+    d &= e
+  \end{align*}
+\end{frame}
+\note{Thank the volunteers.}
+
+\end{document}

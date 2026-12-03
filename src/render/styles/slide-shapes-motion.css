@@ -1,0 +1,304 @@
+/*
+ * A rectangle takes the room an outlined box takes inside its line, so its text never touches
+ * it; the inset of its rounded corners comes on top. An ellipse's inscribed rectangle already
+ * keeps its text off the outline, and takes none (LANG-041).
+ */
+.slide :is(.box, .koma).shape-rect {
+  padding: var(--koma-style-pad-block) var(--koma-style-pad-inline);
+}
+
+.slide :is(.box, .koma).shape.dashed {
+  border-style: dashed;
+}
+
+.slide :is(.box, .koma).shape.tint {
+  background: color-mix(in srgb, var(--shape-color) 14%, transparent);
+}
+
+/*
+ * A filled shape is solid in its colour, the accent unless a colour class names another, and
+ * lettered white, or in its own text colour.
+ */
+.slide :is(.box, .koma).shape.fill:not(.accent, .primary, .secondary, .muted) {
+  --shape-color: var(--koma-primary);
+}
+
+.slide :is(.box, .koma).shape.fill {
+  --_koma-box-ink: initial;
+  background: var(--shape-color);
+  color: var(--_koma-box-ink, var(--_koma-on-primary, var(--koma-on-primary, white)));
+}
+
+.slide :is(.box, .koma).shape.fill.accent {
+  color: var(--koma-on-accent, var(--_koma-on-primary, var(--koma-on-primary, white)));
+}
+
+.slide :is(.box, .koma).shape.fill.secondary {
+  color: var(--_koma-on-secondary, var(--koma-on-secondary, var(--koma-color)));
+}
+
+.slide :is(.box, .koma).shape.outline {
+  border-width: calc(2 * var(--koma-shape-line));
+}
+
+.slide :is(.box, .koma).shape.bar {
+  border-left-color: var(--shape-color);
+  background: color-mix(in srgb, var(--shape-color) 8%, transparent);
+}
+
+.slide :is(.box, .koma).shape.card {
+  background: var(--koma-background);
+  box-shadow: var(--koma-card-shadow);
+}
+
+.slide :is(.box, .koma):is(.line, .curve) {
+  overflow: visible;
+}
+
+/*
+ * A curve in the flow (in a column, with no x or y) is the box its stroke is drawn in, so the
+ * stroke stays where the flow put it, not at the corner of the element holding it (LANG-031).
+ */
+.slide .koma.curve:not(.box, [data-free]) {
+  position: relative;
+}
+
+.slide :is(.box, .koma):is(.line, .curve) .line-stroke {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.slide :is(.box, .koma):is(.line, .curve) :is(line, .line-path) {
+  stroke: var(--shape-color);
+  stroke-width: var(--shape-line);
+  stroke-linecap: round;
+}
+
+/* An elbow line turns at right angles with rounded corners; a curved one bends (INS-012). */
+.slide :is(.box, .koma):is(.line, .curve) .line-path {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+/* A curve's fill lies under its line and is not what selects it (LANG-031). */
+.slide .koma.curve .curve-fill {
+  stroke: none;
+  pointer-events: none;
+}
+
+.slide :is(.box, .koma):is(.line, .curve) :is(polyline, path).line-hit {
+  fill: none;
+}
+
+.slide :is(.box, .koma):is(.line, .curve) :is(line, polyline, path).line-hit {
+  stroke: transparent;
+  stroke-width: 24px;
+  pointer-events: stroke;
+}
+
+.slide :is(.box, .koma):is(.line, .curve) .line-head {
+  fill: var(--shape-color);
+}
+
+/* An open head is two strokes, as thick as its line (INS-011). */
+.slide :is(.box, .koma):is(.line, .curve) .line-head[data-head="open"] {
+  fill: none;
+  stroke: var(--shape-color);
+  stroke-width: var(--shape-line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The filled triangle starts exactly where the visible stroke ends (INS-004, LANG-031). */
+.slide
+  :is(.box, .koma):is(.line, .curve)
+  .line-stroke:has(> [data-head="triangle"])
+  > :is(line, .line-path):not(.line-hit) {
+  stroke-linecap: butt;
+}
+
+.slide :is(.box, .koma):is(.line, .curve).dashed :is(line, .line-path) {
+  stroke-dasharray: calc(3 * var(--shape-line)) calc(2 * var(--shape-line));
+}
+
+/* Koma structural margins are removed by the reader; remaining spaces are authored text. */
+.slide .koma p,
+.slide .koma [data-koma-semantic] {
+  white-space: pre-wrap;
+}
+
+/* The text in a shape keeps no margins of its own (INS-003). */
+.slide :is(.box, .koma).shape p {
+  margin: 0;
+}
+
+/* Explicit subtitle emphasis requests Bold, independently of face matching. */
+:where(.slide .koma[data-tag="subtitle"]) strong {
+  font-weight: 700;
+}
+
+/* References rise above the baseline without increasing the paragraph's line box (LANG-024). */
+.slide .footnote-ref,
+.box-editor .footnote-ref {
+  position: relative;
+  top: -0.5em;
+  font-size: 0.65em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+
+.box-editor .footnote-ref::before {
+  content: "[";
+}
+
+.box-editor .footnote-ref::after {
+  content: "]";
+}
+
+.slide svg[data-pdf-page] {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/*
+ * A PDF picture (AST-005) is the picture of its figure as a picture file is: its drawing stands
+ * where an image would, at its own size, or as wide as the figure fits an image, keeping its
+ * proportions (LANG-004), alone in a column too (LANG-023).
+ */
+.slide .koma-figure-media > .pdf-figure {
+  display: contents;
+}
+
+.slide .koma-figure-media > .pdf-figure > svg[data-pdf-page] {
+  width: auto;
+  height: auto;
+}
+
+.slide
+  .koma[data-figure-fit]
+  > .koma-figure
+  > .koma-figure-media
+  > .pdf-figure
+  > svg[data-pdf-page] {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+}
+
+:where(.slide .koma[data-tag="footer"]) {
+  font-size: var(--koma-footnote-size);
+  line-height: 1.3;
+  color: var(--koma-footer-color, var(--koma-footnote-color));
+}
+
+/* The highlighter paints each line separately in the editor and in exports (THM-018). */
+.slide mark {
+  background-color: transparent;
+  color: inherit;
+}
+
+.slide mark,
+.slide-layer .box-editor .cm-highlight {
+  background-image: linear-gradient(
+    to top,
+    var(
+        --koma-mark,
+        color-mix(
+          in srgb,
+          var(--koma-secondary, var(--koma-primary)) 50%,
+          var(--koma-background, #fff)
+        )
+      )
+      0% var(--koma-mark-height, 40%),
+    transparent var(--koma-mark-height, 40%)
+  );
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* The same underline on a rendered slide and in its in-place editor (LANG-011). */
+.slide .koma-span[data-koma-classes~="underline"],
+.slide-layer .box-editor .koma-span[data-koma-classes~="underline"] {
+  text-decoration-line: underline;
+}
+
+/* Chart series default to primary, secondary, then alternating 35%/60% paper tints (THM-026). */
+.slide {
+  --_koma-chart-1: var(--koma-chart-1, var(--koma-primary));
+  --_koma-chart-2: var(--koma-chart-2, var(--koma-secondary, var(--koma-primary)));
+  --_koma-chart-3: var(
+    --koma-chart-3,
+    color-mix(in srgb, var(--koma-primary) 65%, var(--koma-background, #fff))
+  );
+  --_koma-chart-4: var(
+    --koma-chart-4,
+    color-mix(in srgb, var(--koma-secondary, var(--koma-primary)) 65%, var(--koma-background, #fff))
+  );
+  --_koma-chart-5: var(
+    --koma-chart-5,
+    color-mix(in srgb, var(--koma-primary) 40%, var(--koma-background, #fff))
+  );
+  --_koma-chart-6: var(
+    --koma-chart-6,
+    color-mix(in srgb, var(--koma-secondary, var(--koma-primary)) 40%, var(--koma-background, #fff))
+  );
+}
+
+/*
+ * A chart (CHT-003): its text in the body's face, smaller than the body; axes and ticks thin
+ * lines of the text's colour; each series a colour of the theme, `--koma-chart-1` to `-6` in
+ * turn, made from the accent by its lightness where the theme writes none (UI-004).
+ */
+.slide .koma[data-tag="chart"] {
+  min-width: 0;
+  min-height: 0;
+}
+
+.slide .koma-chart {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  font-size: 0.7em;
+  line-height: 1;
+}
+
+.slide .koma-figure-media[data-chart-media] {
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.slide .koma-figure-media[data-chart-media] > .koma[data-tag="chart"] {
+  width: 100%;
+  flex: 1 1 auto;
+}
+
+/* Two or more shown elements inside one figure sit side by side in equal columns (LANG-034). */
+.slide .koma-figure-media[data-multi-media] {
+  display: grid;
+  grid-template-columns: repeat(var(--figure-media-cols, 2), minmax(0, 1fr));
+  gap: var(--koma-block-gap);
+  align-items: center;
+  width: 100%;
+}
+
+.slide .koma-figure-media[data-multi-media] > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.slide .koma-figure-media[data-multi-media] > .koma-figure-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide .koma-figure-media[data-multi-media] > .koma-figure-item > :is(img, .koma-crop-size) {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}

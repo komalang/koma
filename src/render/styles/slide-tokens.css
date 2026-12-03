@@ -1,0 +1,341 @@
+/*
+ * The plain theme. A slide is a page whose size the viewer sets (--page-width and
+ * --page-height, 1920×1080 unless given); everything inside is in logical pixels.
+ * The sizes and gaps are variables so that anything laid over a slide (an editor
+ * opened in place, ADR-0007) can use the same values; `.slide-layer` is a layer
+ * laid over a slide that shares them.
+ */
+
+@property --_koma-primary-local {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --_koma-secondary-local {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --_koma-on-primary-local {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --_koma-on-secondary-local {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* The slide theme's tokens; `.slide-tokens` lends them to what shows slide content elsewhere. */
+.slide,
+.slide-layer,
+.slide-tokens {
+  --koma-background: #ffffff;
+  /* Neutral by default: black on white, the order told by size, weight and space (THM-001). */
+  --koma-color: #000000;
+  --koma-font-family: "Noto Sans CJK JP", system-ui, "Hiragino Sans", sans-serif;
+  --koma-font-size: 40px;
+  /* How much larger a theme draws its titles for the page's kind (PAGE-004): a poster's are read from afar. */
+  --koma-title-scale: 1;
+  --koma-line-height: 1.4;
+  --koma-padding-block: 96px;
+  --koma-padding-inline: 120px;
+  --koma-h1-size: 96px;
+  --koma-h1-gap: 40px;
+  --koma-h2-size: 72px;
+  --koma-h2-gap: 32px;
+  --koma-subheading-size: 48px;
+  --koma-subheading-2-size: 44px;
+  --koma-lead-size: 48px;
+  --koma-lead-color: var(--koma-color);
+  --koma-footnote-size: 22px;
+  /* Weak text, quieter than the body yet readable, 7:1 on white: footnotes, the footer, the page
+     number, labels and muted text take this one grey (THM-001). A theme sets it to its own ink-2.
+     Captions and a table's notes are not weak text: they keep the body's colour. */
+  --koma-footnote-color: #595959;
+  /* Keep a theme override inherited; each footer role supplies its own fallback. */
+  --koma-footer-color: inherit;
+  /* One physical inset on both axes, derived from the page's height. */
+  --koma-counter-margin: calc(var(--page-height, 1080px) * 0.03);
+  --koma-label-size: 28px;
+  /* A cover's authors. */
+  --koma-authors-size: 32px;
+  --koma-primary: #2563eb;
+  --koma-secondary: var(--koma-primary);
+  /* Read an authored accent during migration; an unwritten one takes each role's default. */
+  --koma-accent: initial;
+  --koma-muted: var(--koma-footnote-color);
+  --koma-shape-line: 3px;
+  --koma-gap: 48px;
+  --koma-caption-size: 28px;
+  --koma-label-color: #595959;
+  /* A page's subtitle: a quiet dark blue, apart from the black title yet as plain, 8.6:1 on white.
+     A theme gives it a brand's colour, and only it (THM-001). */
+  --koma-subtitle-color: #2b4c7e;
+  /* Links: underlined, in the subtitle's colour. */
+  --koma-link-color: var(--koma-subtitle-color);
+  /* Between blocks: a figure, a table, display math, a box, and a paragraph and any of them. */
+  --koma-block-gap: 28px;
+  /* Between two paragraphs (a blank line), in the text's own em, so smaller text sits closer:
+     in the body, a box, a callout, a caption, a table's notes and a footnote alike (THM-001). */
+  /* Footnotes, captions, table notes, and article paragraphs default to 0.5em unless overridden by --koma-paragraph-gap. */
+  /* From a caption's letters to its picture or its table's rule, figure and table alike: the
+     caption's own leading is taken off, so the gap seen is this whatever its size (THM-001). */
+  --koma-caption-gap: 28px;
+  --koma-code-size: 32px;
+  --koma-code-padding-block: 24px;
+  --koma-code-padding-inline: 32px;
+  --koma-code-background: #f6f8fa;
+  --koma-code-muted-opacity: 0.4;
+  --koma-code-number-color: #8c959f;
+  --koma-code-added-background: #dafbe1;
+  --koma-code-removed-background: #ffebe9;
+  --koma-list-indent: 40px;
+  /* The space between one item and the next, in a list, an outline or a definition list, more
+   * than between the lines of an item; half of it between the items of a list inside an item
+   * (LYT-005). It is a pair, `--koma-item-gap` (wide) and `--koma-item-gap-min` (tight), in
+   * the items' own em, which a theme sets; a box whose text runs out takes it down towards the
+   * tight value before it makes its text smaller (LYT-017), and both the same never change.
+   * Unset, 0.8em and 0.35em. */
+  /* The photo of a cover or a body beside a picture, from the right edge (LYT-014). */
+  --koma-photo-width: 50%;
+  --koma-error-color: #dc2626;
+  /* Tables (TBL-002): rules above and below and under the header, none between columns. */
+  --koma-table-rule: currentColor;
+  --koma-table-rule-heavy: 3px;
+  --koma-table-rule-light: 1.5px;
+  --koma-table-header-background: transparent;
+  --koma-table-stripe: transparent;
+  --koma-table-cell-padding: 0.3em 0.8em;
+}
+
+/*
+ * The page's padding (LANG-008): the room around its header, body and footer bands (THM-023). A
+ * `page` rule's `padding` sets these; a side no rule sets is the page kind's own, except the
+ * bottom. Weightless, so any rule wins.
+ */
+:where(.slide) {
+  --page-padding-top: var(--koma-padding-block);
+  --page-padding-right: var(--koma-padding-inline);
+  /* The page number's margin: the footer band keeps the rest of the kind's (THM-024). */
+  --page-padding-bottom: var(--koma-counter-margin);
+  --page-padding-left: var(--koma-padding-inline);
+}
+
+/*
+ * The theme's values for other kinds of page (PAGE-004): a document is read
+ * at arm's length, a poster from across a room. A theme sets these the same
+ * way, for the same kinds.
+ */
+.slide[data-document-type="article"],
+.slide-layer[data-document-type="article"] {
+  --koma-font-size: 16px;
+  --koma-line-height: 1.5;
+  --koma-padding-block: 96px;
+  --koma-padding-inline: 96px;
+  --koma-h1-size: 32px;
+  --koma-h1-gap: 16px;
+  --koma-h2-size: 24px;
+  --koma-h2-gap: 12px;
+  --koma-subheading-size: 20px;
+  --koma-subheading-2-size: 18px;
+  --koma-lead-size: 20px;
+  --koma-footnote-size: 10px;
+  --koma-label-size: 12px;
+  --koma-caption-size: 13px;
+  --koma-block-gap: 12px;
+  --koma-caption-gap: 12px;
+  --koma-code-size: 13px;
+  --koma-code-padding-block: 12px;
+  --koma-code-padding-inline: 16px;
+  --koma-list-indent: 24px;
+}
+
+/*
+ * A document's and a poster's text is set as on paper (PAGE-004): its spacing is the kind's, in
+ * the text's own em, and never closed up or opened out to fill its box (LYT-017). From tightest
+ * to widest: a heading and what follows it, items in a list (half that in a nested list),
+ * paragraphs and a paragraph and a list, display blocks (`--koma-block-gap`), and the space
+ * before a heading. A theme sets these for the kind, and a document or an element overrides them.
+ */
+.slide:is([data-document-type="article"], [data-document-type="poster"]),
+.slide-layer:is([data-document-type="article"], [data-document-type="poster"]) {
+  --koma-local-heading-gap: 0.125em;
+  --koma-item-gap: 0.25em;
+  --koma-paragraph-gap: 0.5em;
+}
+
+.slide[data-document-type="poster"],
+.slide-layer[data-document-type="poster"] {
+  --koma-font-size: 48px;
+  --koma-title-scale: 1.75;
+  --koma-line-height: 1.4;
+  --koma-padding-block: 160px;
+  --koma-padding-inline: 160px;
+  --koma-h1-size: 144px;
+  --koma-h1-gap: 64px;
+  --koma-h2-size: 96px;
+  --koma-h2-gap: 40px;
+  --koma-subheading-size: 58px;
+  --koma-subheading-2-size: 52px;
+  --koma-lead-size: 64px;
+  --koma-footnote-size: 32px;
+  --koma-label-size: 40px;
+  --koma-caption-size: 36px;
+  --koma-block-gap: 40px;
+  --koma-caption-gap: 40px;
+  --koma-code-size: 40px;
+  --koma-list-indent: 56px;
+}
+
+.slide,
+.slide-layer {
+  /* Slides keep their theme's look whatever the app's appearance (UI-004),
+     and whatever holds them, such as a thumbnail's button (RND-013). */
+  color-scheme: light;
+  text-align: start;
+  position: relative;
+  box-sizing: border-box;
+  width: var(--page-width, 1920px);
+  height: var(--page-height, 1080px);
+  overflow: hidden;
+  background: var(--koma-background);
+  color: var(--koma-color);
+  font-family: var(--koma-font-family);
+  font-size: var(--koma-font-size);
+  line-height: var(--koma-line-height);
+  /* Its own stacking context, so an astray element can sit under the fields yet above the page. */
+  isolation: isolate;
+}
+
+/*
+ * A page cuts off what reaches past it and never scrolls: a part that runs over, such as a
+ * picture too tall for its room, is not scrolled into view by the browser, which would move
+ * the whole page up over its title (LANG-004).
+ */
+.slide {
+  overflow: clip;
+}
+
+/*
+ * The line along the page's edges (PAGE-008): `page { border-bottom: … }` and a page's own
+ * `style:` draw it on this layer, inside the page and under all on it, so nothing moves.
+ */
+.slide > .page-border {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/*
+ * What the theme draws behind every page of a layout (THM-016): under the line along the edges
+ * and all the page holds, as PowerPoint draws a slide layout's shapes. It is inert, so nothing
+ * on it takes a pointer and nothing selects it.
+ */
+.slide > .page-decorations {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* An element naming a slot its layout lacks never covers the layout's own fields (BOX-001). */
+.slide .koma[data-astray] {
+  z-index: -1;
+}
+
+/* The layer has the slide's size and look but none of its paint, and lets clicks through. */
+.slide-layer {
+  position: absolute;
+  inset: 0 auto auto 0;
+  background: none;
+  pointer-events: none;
+}
+
+.slide-layer > * {
+  pointer-events: auto;
+}
+
+.slide .slot {
+  min-width: 0;
+  min-height: 0;
+}
+
+.slide .footnote {
+  margin: 0;
+}
+
+.slide a {
+  color: var(--koma-link-color);
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.15em;
+}
+
+/*
+ * A link in a footnote reads as the footnote's own text, in its colour and
+ * without an underline, in every theme; it still opens as a link (LANG-024).
+ */
+.slide .footnote a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* A Koma page's references, gathered from its footnotes (LANG-024): in the footnotes' type. */
+.slide .koma[data-slot="references"] {
+  grid-column: 1;
+  min-width: 0;
+  height: auto;
+  font-size: var(--koma-footnote-size);
+  line-height: 1.3;
+  color: var(--koma-footnote-color);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: end;
+  align-items: last baseline;
+  column-gap: 1em;
+  row-gap: var(--koma-paragraph-gap, 0.5em);
+}
+
+.slide .koma[data-slot="references"] > .footnote {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+
+/* Keep the same last-line trim when CodeMirror supplies the rendered line box. */
+.slide .koma[data-slot="references"] > .footnote,
+.slide .koma[data-slot="references"] > .footnote :where(.box-editor.in-slot .cm-line) {
+  text-box-trim: trim-end;
+  text-box-edge: text;
+}
+
+.slide :is(.footnote-label, .footnote-ref) {
+  overflow-wrap: anywhere;
+}
+
+/*
+ * A picture (LYT-014) fills the right half of the page to its edges, cut to
+ * fit; on a cover the title and subtitle keep to the left half. A theme can
+ * lay something over it, such as a fade, with `.bleed-image::after`.
+ */
+.slide .bleed-image {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--koma-photo-width);
+  overflow: hidden;
+}
+
+.bleed-image > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

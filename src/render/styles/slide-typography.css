@@ -1,0 +1,474 @@
+:is(.slide, .box-editor) .cm-line.md-li[data-follows] {
+  padding-top: var(--list-item-gap);
+}
+
+:is(.slide, .box-editor) .cm-line.md-li[data-follows]:not([style*="--md-depth: 0"]) {
+  padding-top: calc(var(--list-item-gap) / 2);
+}
+
+:is(.slide, .box-editor) .cm-line.md-li:not([data-ordered])[style*="--md-depth: 1"] {
+  list-style-type: circle;
+}
+
+:is(.slide, .box-editor)
+  .cm-line.md-li:not([data-ordered]):not([style*="--md-depth: 0"], [style*="--md-depth: 1"]) {
+  list-style-type: square;
+}
+
+/*
+ * A counted list inside another counts in letters, and one deeper in roman numerals (LYT-005),
+ * in the editor as on the page. A theme, deck or element that sets its own marker for a nested
+ * list keeps it (THM-008): the page's rules weigh no more than one element name.
+ */
+:is(.slide, .box-editor) .cm-line.md-li[data-ordered] {
+  list-style-type: lower-roman;
+}
+
+:is(.slide, .box-editor) .cm-line.md-li[data-ordered][style*="--md-depth: 1"] {
+  list-style-type: lower-alpha;
+}
+
+:where(.slide li) ol {
+  list-style-type: lower-alpha;
+}
+
+:where(.slide li li) ol {
+  list-style-type: lower-roman;
+}
+
+/*
+ * A list right inside an element or a page takes the marker the nearest of them sets, in its
+ * `style`, the theme's CSS or the deck's (THM-008), carried by `--koma-list-marker`; a browser
+ * would give every list its own. With none set, a bullet list is drawn with discs and a counted
+ * one with numbers. A nested list keeps its own marker.
+ */
+.slide ul:not(li *),
+:is(.slide, .box-editor) .cm-line.md-li:not([data-ordered])[style*="--md-depth: 0"] {
+  list-style-type: var(--koma-list-marker, disc);
+}
+
+.slide ol:not(li *),
+:is(.slide, .box-editor) .cm-line.md-li[data-ordered][style*="--md-depth: 0"] {
+  list-style-type: var(--koma-list-marker, decimal);
+}
+
+/*
+ * An element that writes its own list-style-type gives its marker to the lists right inside it,
+ * written as drawn (THM-008, LYT-005); a nested list keeps its own marker. The box editor is
+ * given the element's value when it lies over the element.
+ */
+:is(.slide, .box-editor) [style*="list-style-type"] .cm-line.md-li[style*="--md-depth: 0"],
+.box-editor[style*="list-style-type"] .cm-line.md-li[style*="--md-depth: 0"],
+.slide [style*="list-style-type"] :is(ul, ol):not(li *) {
+  list-style-type: inherit;
+}
+
+.slide p,
+.slide ul,
+.slide ol,
+.slide pre,
+.slide table,
+.slide blockquote {
+  margin: 0 0 var(--block-after, var(--block-gap));
+}
+
+.slide ul,
+.slide ol {
+  padding-inline-start: var(--koma-list-indent);
+}
+
+/* A gap after the marker, as wide as the item has while it is written (LYT-005). */
+.slide li {
+  padding-inline-start: 0.3em;
+}
+
+.slide li > :is(p, ul, ol) {
+  margin: 0;
+}
+
+/* An item with no words keeps a line, so its marker does not fall on the next one (LYT-005). */
+.slide li > p:empty::before {
+  content: "\200b";
+}
+
+/*
+ * Items are set apart by more than the lines of an item, as the written item is (LYT-005). It is
+ * the space above an item, so the measured paragraphs carry it to PowerPoint as space before.
+ */
+.slide li + li {
+  margin-top: var(--list-item-gap);
+}
+
+.slide li :is(ul, ol) > li:is(:first-child, li + li) {
+  margin-top: calc(var(--list-item-gap) / 2);
+}
+
+/*
+ * A definition list (LANG-030): terms on the left, in bold, as wide as the longest up to three
+ * tenths of the box, and their descriptions beside them, starting in line. Terms are set apart as
+ * list items are, so fitting closes them up first (LYT-017). A box of class `stack-terms` puts
+ * each description under its term, indented.
+ */
+.slide dl {
+  display: grid;
+  grid-template-columns: fit-content(30%) minmax(0, 1fr);
+  column-gap: 1em;
+  margin: 0 0 var(--block-after, var(--block-gap));
+}
+
+/*
+ * Paragraphs (a blank line between) on slides share `--list-item-gap` (0.8em -> 0.35em, LYT-017)
+ * with list items unless overridden by `--koma-paragraph-gap`. Documents and posters, which set
+ * it for their kind (PAGE-004), footnotes, captions, and table notes keep 0.5em (THM-001). A
+ * paragraph and a figure, table, math, or box keep the block gap.
+ */
+.slide :not(li) > :is(p, ul, ol, dl):has(+ :is(p, ul, ol, dl)) {
+  margin-bottom: var(--block-after, var(--koma-paragraph-gap, var(--list-item-gap, 0.5em)));
+}
+
+.slide dt {
+  grid-column: 1;
+  font-weight: 700;
+}
+
+.slide dd {
+  grid-column: 2;
+  margin: 0;
+}
+
+.slide dl > dd + dd {
+  margin-top: calc(var(--list-item-gap) / 2);
+}
+
+.slide .stack-terms dd {
+  margin-inline-start: var(--koma-list-indent);
+}
+
+.slide dl > dt:not(:first-child),
+.slide dl > dt:not(:first-child) + dd {
+  margin-top: var(--list-item-gap);
+}
+
+.slide .stack-terms dl {
+  display: block;
+}
+
+.slide .stack-terms dl > dt:not(:first-child) + dd {
+  margin-top: 0;
+}
+
+.slide pre {
+  font-size: var(--koma-code-size);
+  padding: var(--koma-code-padding-block) var(--koma-code-padding-inline);
+  background: var(--koma-code-background);
+  border-radius: 12px;
+}
+
+.slide code {
+  font-family: "Noto Sans Mono CJK JP", ui-monospace, monospace;
+}
+
+/* Code lines (CODE-001 to CODE-003): each line spans the block, so a diff colours the whole line. */
+.slide code .line {
+  display: inline-block;
+  width: 100%;
+}
+
+.slide code .line-dim {
+  opacity: var(--koma-code-muted-opacity);
+}
+
+.slide code .line-add {
+  background: var(--koma-code-added-background);
+}
+
+.slide code .line-del {
+  background: var(--koma-code-removed-background);
+}
+
+.slide code.line-numbers .line::before {
+  content: attr(data-line);
+  display: inline-block;
+  width: calc(var(--line-digits, 1) * 1ch);
+  margin-inline-end: 2ch;
+  text-align: end;
+  color: var(--koma-code-number-color);
+  user-select: none;
+}
+.math-display {
+  text-align: center;
+}
+
+.slide .math-display {
+  margin: 0 0 var(--block-gap);
+}
+
+/* Temporary/error TeX uses a system fallback; SVG math owns its em metrics and paths. */
+.math-render[data-math-status="pending"],
+.math-render[data-math-status="error"] {
+  font-family: system-ui, sans-serif;
+}
+
+/* The formula may extend outside its viewport; nested delimiter pieces use their own clips (RND-003). */
+.math-render > svg {
+  overflow: visible;
+}
+.math-render[data-math-status="error"] {
+  color: var(--koma-error-color);
+  text-decoration: underline wavy;
+}
+
+/* A diagram (DGM-001) is centred in its block; its own width is set in ems when it is drawn. */
+.slide .diagram {
+  margin: 0 0 var(--block-gap);
+  text-align: center;
+}
+
+.slide .diagram svg {
+  height: auto;
+}
+
+.slide .diagram-error {
+  color: var(--koma-error-color);
+  outline: 4px dashed var(--koma-error-color);
+}
+
+.slide .box {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+/*
+ * Komas (LANG-009, ADR-0015): the file places each one, on the element itself, so a theme gives
+ * only its look, here by role. A title holds the page's heading, a subtitle and a label
+ * paragraphs, set as a title, a lead and a label.
+ */
+.slide .koma {
+  box-sizing: border-box;
+}
+
+/*
+ * Splits (LANG-023): what holds one lays out what it holds one under the next; text keeps its own
+ * height and each split shares what is left. A split's regions share its length by their weight,
+ * once the gap, the theme's unless the file writes one, is taken; what they hold never changes it.
+ */
+.slide .koma-splits {
+  display: flex;
+  flex-direction: column;
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: sets nothing the subtitle rule above sets, so their order does not matter */
+.slide .koma-splits > * {
+  flex: none;
+}
+
+.slide .koma-splits > .koma-split[data-fill="room"] {
+  flex: 1 1 0%;
+  min-height: 0;
+}
+
+/* Rows alone in a column are at least as tall as what they hold and grow to the column's height. */
+.slide .koma-splits > .koma-split[data-fill="column"] {
+  flex: 1 1 auto;
+}
+
+/*
+ * A column lays out what it holds from the top, one vertical flex, whatever it holds (LANG-039):
+ * what is to be as tall as the column says so in its own style, as `flex: 1` does.
+ */
+.slide .koma-split[data-axis="x"] > .koma {
+  display: flex;
+  flex-direction: column;
+}
+
+/*
+ * A cropped picture (LANG-004, 7m). A stand-in as large as the part shown takes the picture's
+ * place and is sized by the rules a picture is, so the figure never draws it larger than its
+ * room; the part shown is drawn over the stand-in's area, as large as fits there with its own
+ * proportions, as `object-fit: contain` draws a picture, and its frame cuts off the rest. The
+ * original file is drawn as it is.
+ */
+.slide .koma-figure-media[data-cropped] {
+  position: relative;
+}
+
+/* The stand-in is a blank canvas: it paints nothing. */
+.slide .koma-figure-media > .koma-crop-size {
+  display: block;
+}
+
+.slide .koma-crop-room {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+
+/* Where the figure sets a picture at the top or the foot of its area, the part shown goes there. */
+.slide .koma[data-figure-fit="contain"] .koma-crop-room {
+  align-items: flex-start;
+}
+
+.slide .koma-figure-media[data-row-area] > .koma-crop-room {
+  align-items: flex-end;
+}
+
+.slide .koma-crop {
+  --crop-across: calc(1 - var(--crop-left) - var(--crop-right));
+  --crop-down: calc(1 - var(--crop-top) - var(--crop-bottom));
+  position: relative;
+  display: block;
+  flex: none;
+  box-sizing: content-box;
+  overflow: clip;
+  /* A figure's line round its picture takes room of its own, inside the area (LANG-004). */
+  --crop-room-across: calc(100cqw - var(--crop-frame-across, 0px));
+  --crop-room-down: calc(100cqh - var(--crop-frame-down, 0px));
+  --crop-ratio: calc(var(--crop-across-size) / var(--crop-down-size));
+  width: min(var(--crop-room-across), var(--crop-room-down) * var(--crop-ratio));
+  aspect-ratio: var(--crop-across-size) / var(--crop-down-size);
+}
+
+.slide .koma-crop > img,
+.slide .koma-crop > .pdf-figure > svg[data-pdf-page] {
+  position: absolute;
+  left: calc(-100% * var(--crop-left) / var(--crop-across));
+  top: calc(-100% * var(--crop-top) / var(--crop-down));
+  width: calc(100% / var(--crop-across));
+  height: calc(100% / var(--crop-down));
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+}
+
+/*
+ * One gap in a flow (LANG-023): what a frame, an element or a column holds one under the next is
+ * set apart by the theme's flow gap, never less than an element's inner padding, wherever an
+ * element, a split, a figure or a table meets anything; text after text keeps its own spacing.
+ */
+.slide {
+  --koma-flow-gap: 1em;
+}
+
+/*
+ * What a flow reads off what it holds belongs to that one element and is never inherited: the
+ * gap its parent sets it apart by, and the space a theme or a document writes before and after
+ * it (LANG-033, THM-032). A rule that sets one wins over this.
+ */
+:where(.slide *) {
+  --koma-flow-between: initial;
+  --koma-margin-before: initial;
+  --koma-margin-after: initial;
+  --koma-margin-prev: initial;
+}
+
+/*
+ * The space a document's CSS writes before and after an element, which it gives to the flow
+ * (THM-032), is the element's margin where nothing in its flow sets it apart: the first and the
+ * last of a flow, and an element in a grid or alone.
+ */
+:where(.slide .koma) {
+  margin-block-start: var(--koma-margin-before, 0px);
+  margin-block-end: var(--koma-margin-after, 0px);
+}
+
+/*
+ * An element placed with x or y (`data-free`) is out of the flow: it neither takes the gap nor
+ * sets one apart, so the flow holds the gap between the neighbours it does have. The space a
+ * theme or a document writes after the element before it and before this one adds to the gap
+ * (THM-032).
+ */
+:is(
+    .slide .koma:not([data-tag="figure"], [data-tag="table"], .line),
+    .slide .koma-content,
+    .slide .koma-page-flow
+  )
+  > :is(.koma, .koma-split, table, .figure, .grid):not([data-slot], [data-free])
+  + *:not([data-slot], [data-free]),
+:is(
+    .slide .koma:not([data-tag="figure"], [data-tag="table"], .line),
+    .slide .koma-content,
+    .slide .koma-page-flow
+  )
+  > :is(.koma, .koma-split, table, .figure, .grid):not([data-slot], [data-free])
+  + [data-free]
+  + *:not([data-slot], [data-free]),
+:is(
+    .slide .koma:not([data-tag="figure"], [data-tag="table"], .line),
+    .slide .koma-content,
+    .slide .koma-page-flow
+  )
+  > *:not([data-slot], [data-free])
+  ~ :is(.koma, .koma-split, table, .figure, .grid):not([data-slot], [data-free]) {
+  margin-top: calc(
+    var(--koma-flow-between, max(var(--koma-flow-gap), var(--koma-style-pad-block, 0px))) +
+    var(--koma-margin-prev, 0px) +
+    var(--koma-margin-before, 0px)
+  );
+}
+
+/*
+ * An element whose `style` writes a `gap` and holds no split sets that gap between what its flow
+ * holds, in place of the theme's, and its inner padding is no least gap (LANG-033). The value is
+ * set on what it holds directly and taken back from anything deeper, which follows its own flow.
+ */
+/* biome-ignore lint/style/noDescendingSpecificity: sets only the flow's own gap variable, which no rule before it sets */
+.slide :is([data-flow-gap], [data-flow-gap] > .koma-content) > * {
+  --koma-flow-between: var(--koma-own-gap);
+}
+
+/*
+ * The written gap is the space seen between what the flow holds: a plain element in it (no
+ * padding, line or surface, `data-trim`) has the space above its first block and below its last
+ * taken away, through plain elements as deep as they go. One with an edge keeps its inside.
+ */
+.slide [data-trim~="top"] > :first-child,
+.slide [data-trim~="top"] > .koma-content > :first-child {
+  margin-block-start: 0;
+}
+
+.slide [data-trim~="bottom"] > :last-child,
+.slide [data-trim~="bottom"] > .koma-content > :last-child {
+  margin-block-end: 0;
+}
+
+:is(
+    .slide .koma:not([data-tag="figure"], [data-tag="table"], .line),
+    .slide .koma-content,
+    .slide .koma-page-flow
+  )
+  > *:not([data-slot], [data-free]):has(
+    + :is(.koma, .koma-split, table, .figure, .grid):not([data-slot], [data-free])
+  ),
+:is(
+    .slide .koma:not([data-tag="figure"], [data-tag="table"], .line),
+    .slide .koma-content,
+    .slide .koma-page-flow
+  )
+  > :is(.koma, .koma-split, table, .figure, .grid):not([data-slot], [data-free]):has(
+    + *:not([data-slot], [data-free])
+  ) {
+  margin-bottom: 0;
+}
+
+/* A figure given no size takes what is left of a parent with room, shared with the others. */
+.slide .koma-splits > .koma[data-figure-rest] {
+  flex: 1 1 0%;
+  min-height: 0;
+}
+
+/* So does a paragraph of pictures alone, as a figure with no caption: its pictures side by side,
+ * each fitted inside its share at its own proportions. */
+.slide .koma-splits > p[data-picture-rest] {
+  display: grid;
+  flex: 1 1 0%;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--koma-gap);
+  min-height: 0;
+  margin: 0;
+  line-height: 0;
+}

@@ -1,0 +1,37 @@
+===
+title: Syntax gallery
+size: 16:9
+theme: report
+lang: en
+paginate: true
+===
+
+[title: The report theme]
+[subtitle: The same editable content, a different appearance]
+[main:
+  A shared theme sets the appearance without changing this text.
+
+  Inline math $x^2+y^2$ uses the same math font as display math.
+
+  $$
+  x^2+y^2=z^2
+  $$
+]
+
++++
+
+[title: Table styles]
+[subtitle: Rules, stripes, an accent header and row headers, combined]
+[main:
+  [table .accent .grid .striped .row-heads:
+    Fictional platform comparison
+
+    | Platform | Qubits | Two-qubit error |
+    | --- | --: | --: |
+    | Superconducting | 105 | 0.3% |
+    | Trapped ion | 56 | 0.1% |
+    | Neutral atom | 256 | 0.5% |
+
+    All values are invented.
+  ]
+]

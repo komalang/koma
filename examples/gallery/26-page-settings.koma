@@ -1,0 +1,30 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 26]
+[title: Every page starts from the deck]
+[subtitle: The deck sets no layout here, so this page is content]
+[main:
+  A page starts with `---`; page settings follow and close with a second `---`. A blank line after the first means there are no settings.
+]
+
++++
+
+---
+layout: cover
+id: turning-point
+---
+
+[label: Example 26]
+[title: This page alone is a cover]
+[subtitle: layout: cover, set for this page only]
+
++++
+
+[label: Example 26]
+[title: And the next page is back to the default]
+[subtitle: A bare --- starts a page with no settings: nothing carries over]

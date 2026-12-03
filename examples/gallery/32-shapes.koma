@@ -1,0 +1,18 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[title: Circles, ellipses and lines]
+[shape x=100px y=220px w=160px h=160px type=ellipse:
+]
+[shape x=330px y=220px w=240px h=120px type=ellipse:
+]
+[line x1=100px y1=460px x2=450px y2=460px:
+]
+[line x1=100px y1=540px x2=450px y2=540px arrow=end:
+]
+[line x1=100px y1=620px x2=450px y2=620px arrow=both:
+]

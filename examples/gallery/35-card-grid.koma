@@ -1,0 +1,66 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 35]
+[title: Cards in a grid, with no places]
+[subtitle: rows share the body's height; each card fills its row, its parts apart by its own gap]
+[main style="gap: 24px":
+  [row style="gap: 32px":
+    [col:
+      [box #card-1 style="border-top: 4px solid #2d5fa8; border-left: 1px solid #c9d3e3; padding: 16px 20px; gap: 8px; flex: 1":
+        [box style="color: #2d5fa8; font-weight: 700; padding: 0 0 6px; border-bottom: 1px solid #c9d3e3":
+          Survey
+        ]
+        Forty invented sites answered the first round.
+      ]
+    ]
+    [col:
+      [box #card-2 style="border-top: 4px solid #2d5fa8; border-left: 1px solid #c9d3e3; padding: 16px 20px; gap: 8px; flex: 1":
+        [box style="color: #2d5fa8; font-weight: 700; padding: 0 0 6px; border-bottom: 1px solid #c9d3e3":
+          Sampling
+        ]
+        Each site sent three samples a week.
+      ]
+    ]
+  ]
+  [row style="gap: 32px":
+    [col:
+      [box #card-3 style="border-top: 4px solid #2d5fa8; border-left: 1px solid #c9d3e3; padding: 16px 20px; gap: 8px; flex: 1":
+        [box style="color: #2d5fa8; font-weight: 700; padding: 0 0 6px; border-bottom: 1px solid #c9d3e3":
+          Storage
+        ]
+        Samples waited at four degrees for two days.
+      ]
+    ]
+    [col:
+      [box #card-4 style="border-top: 4px solid #2d5fa8; border-left: 1px solid #c9d3e3; padding: 16px 20px; gap: 8px; flex: 1":
+        [box style="color: #2d5fa8; font-weight: 700; padding: 0 0 6px; border-bottom: 1px solid #c9d3e3":
+          Analysis
+        ]
+        Two readers scored every sample blind.
+      ]
+    ]
+  ]
+  [row style="gap: 32px":
+    [col:
+      [box #card-5 style="border-top: 4px solid #2d5fa8; border-left: 1px solid #c9d3e3; padding: 16px 20px; gap: 8px; flex: 1":
+        [box style="color: #2d5fa8; font-weight: 700; padding: 0 0 6px; border-bottom: 1px solid #c9d3e3":
+          Review
+        ]
+        A third reader settled each disagreement.
+      ]
+    ]
+    [col:
+      [box #card-6 style="border-top: 4px solid #2d5fa8; border-left: 1px solid #c9d3e3; padding: 16px 20px; gap: 8px; flex: 1":
+        [box style="color: #2d5fa8; font-weight: 700; padding: 0 0 6px; border-bottom: 1px solid #c9d3e3":
+          Report
+        ]
+        The made-up results go to every site.
+      ]
+    ]
+  ]
+]

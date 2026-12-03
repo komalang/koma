@@ -1,0 +1,32 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[title: A table from CSV]
+[main:
+  [table src="assets/comparison.csv":
+    Fictional sensor signals.
+  ]
+]
+
++++
+
+[title: The same values from TSV]
+[main:
+  [table src="assets/comparison.tsv":
+    A tab-separated source.
+  ]
+]
+
++++
+
+[title: A small table inside text]
+[main:
+  | Label | Value |
+  | --- | ---: |
+  | A | 6 |
+  | Pipe | a\|b |
+]

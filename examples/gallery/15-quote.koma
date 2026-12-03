@@ -1,0 +1,15 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 15]
+[title: A quotation]
+[subtitle: As in Markdown, a line that starts with >]
+[main:
+  > Measure what can be measured. (An invented attribution.)
+
+  Text after the quotation.
+]

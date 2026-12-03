@@ -1,0 +1,681 @@
+# Writing Koma
+
+> The complete writing reference for Koma, a plain-text language for slides, articles and posters, in one file for language models and other programs. Every Koma example below passes `koma check` with the same version of the language.
+
+Koma is new and is probably not in your training data. It looks like Markdown but is not Markdown, Marp, reveal.js or Pandoc slides: do not guess its syntax from them. Follow this file, keep what is already in a document, and run `koma check` before you hand a file back. The specification at https://komalang.org/spec/ is normative where this summary is shorter.
+
+A Koma document is one UTF-8 text file ending in `.koma`. Elements in square brackets say where content goes, and Markdown and LaTeX inside them say what it is. The same file becomes HTML, PDF, PowerPoint or pictures.
+
+## A whole document
+
+```koma
+===
+title: Night Light and Moths
+theme: default
+size: 16:9
+paginate: true
+===
+
+---
+layout: cover
+---
+
+[title: Night Light and Moths]
+[subtitle: A fictional survey of three streets]
+[authors: Rin Asano]
+[date: 12 June]
+
++++
+
+[label: Survey]
+[title: Warm light draws fewer moths]
+[subtitle: Counts per lamp over one night]
+[main:
+  [col:
+    | Street | Lamp | Moths |
+    | --- | --- | ---: |
+    | Elm | cool white | 48 |
+    | Oak | warm white | 17 |
+    | Ash | amber | 6 |
+  ]
+  [col:
+    - Counted from 21:00 to 23:00
+    - The same lamp height on every street
+    - **Every number here is invented**
+  ]
+]
+
+"""
+Start with the amber lamp. [[Point to the last row]]
+"""
+
++++
+
+---
+layout: section
+---
+
+[title: What we will try next]
+[subtitle: Dimmer lamps on Elm Street]
+```
+
+## Document structure
+
+A file is document settings, then pages.
+
+- Document settings are YAML between two `===` lines at the very top. They belong to no page.
+- `+++` alone on a line, in column 0, ends one page and starts the next. Write one blank line before and after it. The first page needs no `+++`.
+- A page may start with page settings: YAML between two `---` lines, before any of the page's content.
+- `---` is never a horizontal rule and never a page break. A horizontal rule is `***`.
+- `"""` lines enclose speaker notes, and a `:::` line with attributes opens a memo for the author. Both start in column 0 directly on a page.
+- A line starting with `;` is a comment: kept in the source, never shown or exported. Write `; comment` with one space. `//` is ordinary text.
+- Indentation is two spaces per level. Tabs never count as indentation.
+
+### Document settings
+
+```koma
+===
+title: Harbour Ferry Timetable
+type: slide
+size: 16:9
+theme: talk
+lang: en
+paginate: true
+total-duration: 20:00
+===
+
+[title: Harbour Ferry Timetable]
+```
+
+- `title`: the document's name.
+- `type`: `slide` (the default), `article` or `poster`. The kind never follows from the size.
+- `size`: `16:9` (the default), `4:3`, a paper size with its kind (`type: article` and `size: A4`), or pixels such as `1080 x 1920`.
+- `theme`: `default`, `talk`, `report`, or the path of a `theme.koma`, such as `./themes/harbour/theme.koma`.
+- `lang`: the language of the text, such as `en` or `ja`.
+- `paginate`: `true` shows page numbers.
+- `total-duration`: the planned length of a talk in minutes and seconds, `20:00`.
+- `css`: the document's own CSS (see Looks).
+- `functions`: named formulas for curves (see Lines, shapes and curves).
+- Settings are YAML 1.2. Quote a string that YAML would read as something else (`title: "2024"`). A YAML comment starts with `#`.
+
+### Page settings
+
+```koma
+[title: Harbour Ferry Timetable]
+
++++
+
+---
+layout: section
+class: night
+duration: 1:30
+---
+
+[title: Night crossings]
+```
+
+- `layout`: `cover`, `section`, `content` (the default), `blank` (no frames), and the layouts a theme adds; the official themes add `outline`, a numbered contents page.
+- `class`: a class for the page, which the document's CSS selects as `page.night`.
+- `id`, `paginate: false` (hide this page's number), `skip: true` (leave the page out of presenting and audience exports), `duration: 1:30` (the time planned for this page), `transition: fade` (`none`, `fade` or `push`).
+- `title`, `type` and `size` belong to the document. Written in a page's `---`, they are reported as `setting-out-of-scope`.
+
+## Elements
+
+An element is written in square brackets: a tag, a colon, then content.
+
+```koma
+[title: Harbour Ferry Timetable]
+[main:
+  Ferries leave every **twenty minutes**.
+
+  [box #fare .tint:
+    Fares are paid on board.
+  ]
+]
+[box .card x=62% y=70% w=30%:
+  Last boat at 23:40.
+]
+```
+
+- One line: `[title: content]`.
+- Several lines: the opening line ends with `:`, the content is indented two spaces deeper, and `]` alone closes it at the opening's depth. Nested elements are indented two more spaces each.
+- The tag always ends with `:`. An element without content ends `:]`, as in `[image src="figures/route.svg" alt="The ferry route":]`.
+- The standard tag is `name #id .class .class key=value`, separated by spaces.
+- A value of a kind may go unquoted: a word, a number, a length such as `40%` or `240px`, or `#id`. Anything else is quoted: `alt="Ferry at the pier"`, `src="figures/pier.png"`. Several values are a list in parentheses: `widths=(2, 1, 1)`.
+- A bracketed line without the colon, such as `[TODO]` or `[1]`, is text. To write a line that looks like an element as text, start it with a backslash: `\[theorem: literal]`.
+- Positions and sizes carry a unit: `%` of the parent, or `px`. Only `0` may leave its unit out.
+- Attributes of your own start with `data-`, as in `data-source=fig3`; any other unknown attribute is reported.
+
+### Slots and roles
+
+The theme's layout has frames, and slot elements put content in them by role.
+
+- `[label: …]`: a short context line, such as the chapter or the event.
+- `[title: …]`: what the page is about, usually a one-line noun phrase.
+- `[subtitle: …]`: the one sentence the page wants to say. With the title it forms the page's heading.
+- `[main: …]`: the body: text, lists, figures, tables, columns.
+- `[footer: …]`: an optional footer.
+- On a cover only: `authors`, `affiliations` and `date`, written as they should appear.
+
+Write each slot once per page. A second one is drawn on top of the first and reported as `duplicate-slot`. Page numbers are not written: use `paginate`. References come from footnotes.
+
+Elements with no fixed frame:
+
+- `[box: …]`: a plain container, placed in the flow or with `x`, `y`, `w`, `h`.
+- `[callout: …]`: a box with a marker on its left (see Boxes and callouts).
+- `[shape: …]`: a rectangle or ellipse with text inside its outline.
+- `[group: …]`: keeps elements together; it has no place, size or look of its own.
+- `[col: …]` and `[row: …]`: columns and rows inside the element that holds them.
+- `figure`, `image`, `table`, `math`, `code`, `diagram`, `line` and `curve`: described below.
+
+A theme may define its own tags, whose names contain a hyphen. Any other name is `unknown-tag`.
+
+### Placement
+
+Without `x` and `y`, an element flows: a slot goes to its frame, and anything else follows the content before it. With `x` and `y` it is placed on its parent, which is the page itself when it stands directly on the page.
+
+```koma
+[title: Ferry routes]
+[main:
+  [col weight=2:
+    The north route stops at **four** piers.
+  ]
+  [col .ruled:
+    The south route runs at night only.
+  ]
+]
+[box .fill x=74% y=78% w=20% h=12% style="text-align: center; align-content: center":
+  Free on Sundays
+]
+```
+
+- `[col:]` side by side makes columns, and `[row:]` makes rows. `weight` sets their proportions.
+- The space between columns or rows is `gap` in the `style` of the element that holds them: `[main style="gap: 24px":`.
+- The class `ruled` on one column draws a thin line in each gap.
+- `align-content` in `style` (`start`, `center` or `end`) places content down a column or box that is taller than it.
+- Text written directly on a page, outside any element, flows in the page's padding. Put visible text in `[main: …]` or a box instead.
+
+## Text
+
+Text inside an element is Markdown.
+
+```koma
+[title: Pier rules]
+[main:
+  # Before boarding
+
+  Keep *bicycles* at the **lower deck**; __never__ on the stairs.
+
+  1. Buy a ticket.
+  2. Wait behind the ==yellow line==.
+
+  Price
+  : Two coins a crossing
+
+  Sunday ferries are free.[^sun]
+
+  [^sun]: A fictional rule for this example.
+
+  ***
+
+  Water temperature 14 °C, wind 3 m s^{-1}, [On time]{.chip}.
+]
+```
+
+- `#` at the start of a line is a heading inside the body. Use `#` only; `##` and deeper are reported as `deep-heading`.
+- `*emphasis*`, `**strong**`, `__underline__`, `~~strike-through~~`, `==highlight==`, `` `code` ``, links `[text](https://example.com)`.
+- Superscript `^{…}` and subscript `_{…}`: `H_{2}O`, `1^{st}`.
+- A class on a span: `[On time]{.chip}`. `.chip` draws a small rounded label in the official themes; other classes need the document's CSS, or are reported as `unknown-class`. A span may also take `style`: `[late]{style="color: #b42318"}`.
+- A definition list is a term on one line, then a line starting with `: `.
+- Footnotes are `[^label]` with `[^label]: text` in the same element; they collect at the foot of the page.
+- `***` is a horizontal rule. A line break inside a paragraph is kept as a line break.
+- Do not add no-break spaces or zero-width characters to steer line breaks; the renderer keeps numbers with their units.
+- A backslash keeps a character as text: `\*`, `\[`, `\;`.
+
+## Math
+
+Math is LaTeX: `$…$` inside text, and `$$` on lines of their own around display math.
+
+```koma
+[title: How fast the wake fades]
+[main:
+  The wave height falls as $h(t) = h_0\,e^{-t/\tau}$.
+
+  $$
+  \tau = \frac{2 m}{\rho C_d A v}
+  $$
+
+  The model ignores $\text{wind}$ and tides; $\ce{H2O}$ at $14\,^\circ\mathrm{C}$.
+]
+```
+
+- Write names inside math with `\text{…}`, so that they take the face of the text around them.
+- `\ce{…}` writes chemistry as mhchem does.
+- A formula standing on its own, outside any text, is a `math` element.
+- `style="--math-font: fira"` on an element draws its math in another face: `fira`, `stix2` or `newcm`.
+- `$5 and $10` is not math, as in Pandoc. A root sign outside math, as in `√2`, is reported: write `$\sqrt{2}$`.
+
+## Figures and pictures
+
+```koma
+[title: The north route]
+[main:
+  [col:
+    [figure:
+      [image src="figures/north-route.svg" alt="Map of the north route with four piers":]
+      The north route, with its four piers
+    ]
+  ]
+  [col:
+    ![Ferry leaving the pier](figures/ferry.jpg)
+  ]
+]
+```
+
+- A captioned picture is a `figure` holding an `image`, then its caption on the following lines.
+- A picture with no caption is `[image src="…" alt="…":]` alone, or a Markdown picture alone on its line.
+- `src` is relative to the document's folder and stays inside it. Keep the picture files beside the document.
+- `alt` says what the picture shows; `alt=""` marks a decorative picture.
+- Without `w` or `h`, a figure fills the space left in what holds it, keeping its proportions.
+- `crop=(10%, 0, 5%, 20%)` on an image cuts the top, right, bottom and left, in that order; the file is not changed.
+- Add the class `card` or `outline` to a figure for a frame.
+
+## Tables
+
+A Markdown table is written directly in the text. Wrap it in a `table` element for widths, a caption, notes or a style.
+
+```koma
+[title: Crossings this week]
+[main:
+  [table .grid .striped widths=(2, 1, 1):
+    Crossings by pier, Monday to Friday
+
+    | Pier | Boats | Passengers |
+    | --- | ---: | ---: |
+    | North | 40 | 1,210 |
+    | South | 25 | 640 |
+
+    Counts are invented.
+  ]
+]
+```
+
+- In a `table` element, one paragraph before the table is its caption, and paragraphs after it are notes.
+- `widths=(2, 1, 1)` shares the width by ratio, one number for each column.
+- Styles are classes, which combine: `grid` (rule every row and column), `striped`, `accent`, `row-heads` (each row's first cell is its header).
+- `<br>` breaks a line inside a cell.
+- A table read from data: `[table src="data/piers.csv":` with its caption on the next line, then `]`. A `.tsv` file is separated by tabs. Cells are plain text.
+
+## Diagrams
+
+A fenced `mermaid` block draws a diagram with Mermaid.
+
+````koma
+[title: How a ticket is checked]
+[main:
+  ```mermaid
+  flowchart LR
+    A[Buy ticket] --> B[Board]
+    B --> C{Inspector}
+    C -->|valid| D[Ride]
+    C -->|missing| E[Pay fare]
+  ```
+]
+````
+
+- A `diagram` element holds a diagram on its own; its body is Mermaid.
+- Mermaid's `accTitle` and `accDescr` give the diagram its alternative text.
+- An invalid diagram shows its source with an error and does not stop the other pages.
+
+## Code
+
+````koma
+[title: Counting passengers]
+[main:
+  ```python {2}
+  def total(counts):
+      return sum(counts)
+  ```
+]
+````
+
+- Name the language after the opening fence.
+- `{2,4-5}` after the language highlights lines; `{1|2-3}` highlights groups one step at a time; `showLineNumbers` numbers the lines; `diff` marks additions and deletions.
+- Everything inside a code or math fence is content: no element, setting or comment starts there. Only a `+++` in column 0 still breaks the page.
+- A `code` element holds code on its own, outside any text.
+
+## Boxes and callouts
+
+```koma
+[title: Before you sail]
+[main:
+  [callout marker="⚠":
+    Life jackets are under every seat.
+  ]
+
+  [box .outline:
+    Ask the crew about **bicycles**.
+  ]
+]
+```
+
+- The style classes, quietest first: `outline` (a thin line), `card` (a raised card), `tint` (a light ground), `bar` (a line down the left) and `fill` (solid accent with white text). With none, a box has no border or ground.
+- A callout's `marker` is one emoji or one symbol (`marker="∴"`, `marker="※"`), or `none`; without it, 💡. A word is not a marker: `marker=Cost` is reported as `text-marker`. A callout with no style class is drawn `tint`.
+- A `shape` with `type=ellipse` draws an ellipse with its text inside; `type=rect` with `radius=16px` makes a rounded rectangle.
+
+## Lines, shapes and curves
+
+```koma
+===
+functions:
+  swell(t): 0.5*(1-cos(2*pi*t))
+===
+
+[title: Pier to pier]
+[box #north x=8% y=40% w=24%:
+  North pier
+]
+[box #south x=68% y=40% w=24%:
+  South pier
+]
+[line from=#north to=#south arrow=end:]
+[curve x=30% y=70% w=40% h=12% f="swell(t)*sin(2*pi*5*t)":]
+```
+
+- A line joins two points, `x1`, `y1`, `x2`, `y2` in `px`, or two elements on the same page by their ids, as in `[line from=#a to=#b arrow=end:]`. `route=elbow` turns it at right angles and `route=curve` bends it.
+- `arrow` is `start`, `end` or `both`. Head shapes are the classes `.stealth-head`, `.open-head`, `.dot-head` and `.diamond-head`.
+- Width and dashes are `style="stroke-width: 4px; stroke-dasharray: 12px 8px"`. A line has no text: put a label in a box.
+- A curve draws a formula of `t` from 0 at its left to 1 at its right; its values run from -1 at the bottom to 1 at the top. Write `*` for every product.
+
+## Looks: classes, style and CSS
+
+Attributes say what an element is and where it goes; classes and `style` say how it looks.
+
+```koma
+===
+title: Harbour notices
+css: |
+  title { color: #245b78; }
+  page.night { background: #10202c; color: #f2f5f7; }
+  .late { color: #b42318; }
+===
+
+[title: Day crossings]
+[main:
+  The 08:20 boat is [late]{.late} today.
+]
+
++++
+
+---
+class: night
+---
+
+[title: Night crossings]
+[main:
+  [box style="font-size: 28px; padding: 16px":
+    Two boats an hour after 22:00.
+  ]
+]
+```
+
+- Never write a look as an attribute: `color=`, `fill=`, `opacity=`, `gap=` have no effect on a box and are reported as `presentation-attribute`. Put them in `style`.
+- `style` takes CSS declarations such as `color`, `background-color`, `font-size`, `font-weight`, `padding`, `border-bottom`, `text-align`, `align-content`, `opacity` and `gap`.
+- The document's `css:` styles elements by tag, id and class, pages with `page` and `page.class`, and one layout with `@layout cover { title { … } }`. Inside elements it reaches Markdown's parts by their HTML names: `p`, `li`, `h3`, `img`, `th`, `td`.
+- `css:` may also name a CSS file inside the document's folder, or a list of files and literal blocks.
+- There is no per-page CSS: give the page a `class` and select it.
+
+## Themes
+
+- `theme: default` is a quiet general starting point; `talk` has larger text and more space; `report` fits more figures and notes. A document that names no theme uses `default`.
+- A theme is itself a Koma document, `theme.koma`. `koma theme copy default -o themes/harbour` makes an editable copy; then write `theme: ./themes/harbour/theme.koma`.
+- `koma theme freeze talk.koma` copies the document's theme beside it and pins `theme:` to that copy, so the document keeps its look when the built-in theme changes.
+- A theme's sample pages define its layouts and their frames. Positions written in the document win over the theme's.
+
+## Speaker notes
+
+Notes are Markdown for the presenter, between two lines of `"""`, written directly on the page after its content, with a blank line before and after. They never reach the audience's HTML, PDF or pictures; PowerPoint keeps them as speaker notes.
+
+```koma
+[title: Night crossings]
+
+"""
+Mention the new lamps on the pier. [[Point to the map]]
+
+[[
+  If someone asks about fares:
+
+  - Night fares match day fares.
+  - Children ride free.
+]]
+"""
+
++++
+
+[title: Questions]
+```
+
+- Inside notes, `[[Point to the map]]` on a line is a stage direction: the presenter sees it, and it is never read aloud. It is plain words, never a pause or a command.
+- A line of `[[` alone opens an unspoken block and a line of `]]` alone closes it, both in column 0; indent the lines between by two spaces.
+- Several notes on one page join in order.
+- A page's planned time belongs in its settings, `duration: 1:30`, not in its notes.
+- Notes are not an element: there is no `[notes: …]`.
+
+## Memos
+
+A memo is a note for the author, placed on the page in the editor and shown by no presentation or export. It opens with `:::` and attributes in column 0, and closes with `:::` alone.
+
+```koma
+[title: Night crossings]
+
+::: x=64% y=18% w=28%
+Check the timetable against the harbour office.
+:::
+```
+
+- `x` and `y` place it (`%` of the page or `px`, and may lie off the page), `w` and `h` size it, and `collapsed` set to `true` folds it to a pin.
+- Its text is plain text, never Markdown, elements or settings.
+- Keep the memos you find in a document unless you are asked to resolve them. A bare `:::` with no attributes is not a memo and is reported.
+
+## Steps and transitions
+
+- `step=1`, `step=2` on an element reveals it on that step while presenting.
+- `step-effect` is `appear`, `fade` or `rise`, on an element or in the settings.
+- A page's `transition` is `none`, `fade` or `push`, in the document or page settings.
+
+## The koma command
+
+`koma` has eleven commands. Install it with `npm i -g @komalang/koma`, or run it once with `npx @komalang/koma`. Every command takes `--help`.
+
+| Command | What it does |
+| --- | --- |
+| `koma new <file>` | Write a new document; `--type slide\|article\|poster`, `--size`, `--name` |
+| `koma import <file.md> -o <file.koma>` | Translate Markdown to Koma source |
+| `koma check <file>` | Report problems and formatting differences; `--write` applies safe fixes and the standard form; `--layout` also draws the pages |
+| `koma lint <file>` | Report problems only |
+| `koma format <file>` | Check the standard form; `--write` rewrites the file |
+| `koma parse <file>` | Print the Koma syntax tree; `--json` for programs, with its `astVersion` |
+| `koma export <file> -o <out>` | Write HTML, PDF or PowerPoint by the ending of `-o`, or `--to png` a picture per page into a folder |
+| `koma pack <file> -o <out.komadoc>` | Collect the document, its files and its theme into one `.komadoc` |
+| `koma theme copy` and `koma theme freeze` | Make an editable copy of a theme, or pin the document's theme beside it |
+| `koma mcp <file>…` | Serve the named files to an MCP client over stdio, read-only: reading, drawing and checking |
+| `koma lsp` | A Language Server for editors over stdio: problems, formatting, outline, completion and hover |
+
+- Exit codes: 0 done, 1 a condition not met (findings above a note, or not in the standard form), 2 usage, I/O or internal errors.
+- `--json` prints one JSON object with `file`, `digest` and `findings`.
+- `export` and `check --layout` draw with Google Chrome, Chromium or Microsoft Edge already installed; `--browser <path>` names one. They never download a browser, never write over a file without `--force`, and never change the input.
+
+### Check your work
+
+1. Write or edit the `.koma` file.
+2. Run `koma check talk.koma`. Each finding has a level, a code, a line and a message; it changes nothing.
+3. Fix the errors and warnings it reports. `koma check --write talk.koma` applies the fixes that keep the meaning and writes the standard form (indentation, spacing around `+++` and `"""`).
+4. Fixes that may change the meaning are applied only with `--write --unsafe`. Use it only when the person asked for that change.
+5. When a browser is available, run `koma check --layout talk.koma` to find text that overflows its frame and pictures that cannot be read.
+6. Repeat until `koma check` exits with 0.
+
+## Typical mistakes and fixes
+
+Each wrong example below is shown with the code `koma check` reports for it.
+
+A tag without its colon is not an element (`missing-colon`):
+
+```koma expect=missing-colon
+[title Night Light and Moths]
+```
+
+Write `[title: Night Light and Moths]`.
+
+`---` after content is not a page break or a rule (`misplaced-settings`):
+
+```koma expect=misplaced-settings
+[title: Day crossings]
+
+---
+
+[main: Two boats an hour.]
+```
+
+Write `+++` to start a new page, or `***` for a horizontal rule.
+
+`---` inside an element is not a rule either (`dashes-not-rule`):
+
+```koma expect=dashes-not-rule
+[main:
+  Day crossings
+
+  ---
+
+  Night crossings
+]
+```
+
+Write `***`.
+
+A look written as an attribute has no effect (`presentation-attribute`):
+
+```koma expect=presentation-attribute
+[box color=red:
+  Last boat at 23:40.
+]
+```
+
+Write `[box style="color: red":`.
+
+A position or size without its unit has no effect (`missing-unit`):
+
+```koma expect=missing-unit
+[box x=10 w=30%:
+  Last boat at 23:40.
+]
+```
+
+Write `x=10%` or `x=10px`.
+
+An element that is never closed hides the rest of its page (`unclosed-element`):
+
+```koma expect=unclosed-element
+[main:
+  Two boats an hour.
+```
+
+Close it with `]` alone at the opening's depth.
+
+Notes that are never closed (`unclosed-notes`):
+
+```koma expect=unclosed-notes
+[title: Night crossings]
+
+"""
+Mention the new lamps.
+```
+
+Close them with a line of `"""`.
+
+Speaker notes are not an element (`unknown-tag`):
+
+```koma expect=unknown-tag
+[title: Night crossings]
+[notes: Mention the new lamps.]
+```
+
+Write them between `"""` lines.
+
+A second title on one page is drawn on top of the first (`duplicate-slot`):
+
+```koma expect=duplicate-slot
+[title: Day crossings]
+[title: Night crossings]
+```
+
+Keep one title per page, or start a new page with `+++`.
+
+Document settings written in a page's `---` (`setting-out-of-scope`):
+
+```koma expect=setting-out-of-scope
+---
+title: Harbour Ferry Timetable
+---
+
+[title: Harbour Ferry Timetable]
+```
+
+Write `title`, `type`, `size` and `theme` between `===` lines at the top.
+
+Markdown's deeper headings (`deep-heading`):
+
+```koma expect=deep-heading
+[main:
+  ## Night crossings
+]
+```
+
+Write `# Night crossings`: a heading inside a page's text is always one `#`.
+
+A word as a callout marker (`text-marker`):
+
+```koma expect=text-marker
+[callout marker=Cost:
+  Two coins a crossing.
+]
+```
+
+Choose one emoji or symbol, or write the heading as a definition list.
+
+A planned time written in the notes (`notes-time`):
+
+```koma expect=notes-time
+[title: Night crossings]
+
+"""
+0:59 + 0:04 = 1:03
+"""
+```
+
+Write `duration: 1:03` in the page's settings.
+
+Content that is not indented under its element (`not-formatted`):
+
+```koma expect=not-formatted
+[main:
+Two boats an hour.
+]
+```
+
+Indent it two spaces, or run `koma check --write`.
+
+Other things to avoid:
+
+- `//` is not a comment; it is drawn as text. Use `;`.
+- Do not wrap a whole page in `[main: …]` with its title inside; write `[title: …]` beside `[main: …]`.
+- Do not invent elements such as `slide` or `columns`: an unknown tag is reported as `unknown-tag` and drawn as a plain box. Use the elements in this file.
+- Do not reformat or migrate a document you were asked to change in one place. Change only what was asked, and keep comments, memos, unknown settings and attributes as they are.
+
+## Before you finish
+
+- Each page is separated by `+++` with a blank line on either side.
+- Every element's tag ends with `:`, and every multi-line element closes with `]`.
+- Each page has at most one of each slot.
+- Looks are in classes or `style`, never in attributes.
+- Pictures and data files are inside the document's folder, and every picture that carries meaning has `alt` text.
+- `koma check` exits with 0.

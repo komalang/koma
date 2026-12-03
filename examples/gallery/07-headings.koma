@@ -1,0 +1,23 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 07]
+[title: The page title is the title slot]
+[subtitle: A heading in the text is bold, at the size of the text around it]
+[main:
+  [col:
+    # A heading in a region
+    Text under it.
+
+    # Another heading
+    Text under that.
+  ]
+  [col:
+    # One mark for every heading
+    Write a heading with one #, in a region or at the page's top level. It stays smaller than the page title.
+  ]
+]

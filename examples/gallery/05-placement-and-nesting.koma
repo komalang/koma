@@ -1,0 +1,33 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 05]
+[title: Boxes placed freely]
+[subtitle: x and y place a box, in % of the page]
+[box #left x=5% y=40% w=40% h=30%:
+  Placed at x=5% y=40%, 40% wide and 30% high
+]
+[box #right .outline x=55% y=40% w=40%:
+  A card, as tall as its text
+]
+
++++
+
+[label: Example 05]
+[title: Boxes inside boxes]
+[subtitle: Inside a box, x and y are in % of its content, inside its padding]
+[box #steps x=5% y=40% w=50% h=50%:
+  [box .outline: Build]
+  [box .outline: Measure]
+  [box .outline: Share]
+]
+[box #frame .outline x=60% y=40% w=35% h=50%:
+  # A frame
+  [box #tag x=0 y=60% w=100% h=30%:
+    Placed inside the frame, in % of it
+  ]
+]

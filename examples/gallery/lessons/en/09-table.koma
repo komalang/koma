@@ -1,0 +1,5 @@
+[main:
+  [table src="assets/comparison.csv":
+    Sensor signals by condition.
+  ]
+]

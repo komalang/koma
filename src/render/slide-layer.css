@@ -1,0 +1,6 @@
+/*
+ * The built-in slide rules, in the theme layer (THM-021): a theme's rules follow them in the same
+ * layer, and the deck's own CSS and an element's style, outside it, win over both.
+ * The layer's name is THEME_LAYER in theme-layer.ts.
+ */
+@import "./slide.css" layer(koma-theme);

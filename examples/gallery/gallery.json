@@ -1,0 +1,778 @@
+{
+  "title": "Syntax reference",
+  "note": "Syntax examples pair editable source with its rendered slide. Values and figures are fictional.",
+  "common": "===\nname: Syntax gallery\nsize: 16:9\nlang: en\npaginate: true\n===\n",
+  "commonNote": "Every example starts with these document settings, between === lines. Later --- lines start pages. Download each complete file with its accompanying assets.",
+  "baseline": "",
+  "alsoChecked": [],
+  "coverage": [
+    {
+      "status": "in-this-build",
+      "items": [
+        "Document settings use ===; --- starts a later page and optionally opens its settings",
+        "The three page roles: cover, section and content; longer subtitles use explicit geometry",
+        "Label, title, subtitle; page numbers with `paginate`; footnotes gathered as references; a logo with its alternative text",
+        "`[col]` and `[row]` with `weight` and `gap`",
+        "Lengths in `%` and `px`",
+        "Explicit [main: …] containers for prose, lists, code, links, math, tables, pictures and diagrams",
+        "figure src and caption; table src with CSV/TSV; line and circle; standard/talk/report themes"
+      ]
+    },
+    {
+      "status": "planned",
+      "items": ["A page's own `theme` (read and reported as not applied yet)"]
+    }
+  ],
+  "examples": [
+    {
+      "file": "00-file-head.koma",
+      "title": "The head of a file",
+      "status": "current",
+      "specs": ["LANG-002"],
+      "expected": [
+        "The lines between two === lines at the top set the document.",
+        "A `#` comment in settings is kept in the file and not drawn.",
+        "The first page follows the headmatter directly. Later pages begin with `---`."
+      ],
+      "limitations": [],
+      "ownHead": "This example is about the head itself, so it is shown whole.",
+      "group": "reference"
+    },
+    {
+      "file": "01-title-and-text.koma",
+      "title": "A label, a title, a subtitle and inline Markdown",
+      "status": "current",
+      "specs": ["LANG-011", "LANG-006"],
+      "expected": [
+        "Label (a chapter, event or other context), title (the topic) and subtitle (what the slide says) in their places; inline Markdown and lists in the body.",
+        "Brackets that hold no role, id, class or attribute stay text."
+      ],
+      "limitations": [],
+      "group": "reference"
+    },
+    {
+      "file": "03-math-and-figure.koma",
+      "title": "Math and a figure",
+      "status": "current",
+      "specs": ["LANG-011", "RND-006"],
+      "expected": [
+        "Inline and display TeX; a figure src path with a separate authored caption and alternative text."
+      ],
+      "limitations": [],
+      "group": "reference"
+    },
+    {
+      "file": "04-table.koma",
+      "title": "A table",
+      "status": "current",
+      "specs": ["LANG-011"],
+      "expected": [
+        "A table reads a CSV or TSV asset; its body is a caption. Ordinary Markdown tables remain available inside text."
+      ],
+      "limitations": [
+        "CSV/TSV cells are read-only in the canvas. Edit the source data separately; a source download needs the data files too."
+      ],
+      "group": "reference"
+    },
+    {
+      "file": "06-japanese.koma",
+      "title": "Japanese text",
+      "status": "current",
+      "specs": ["LANG-011"],
+      "expected": ["Japanese text wraps within the line; emphasis is drawn bold, not italic."],
+      "limitations": [],
+      "ownHead": "Its language is Japanese, set in its own head.",
+      "group": "reference"
+    },
+    {
+      "file": "07-headings.koma",
+      "title": "Headings in a region",
+      "status": "current",
+      "specs": ["LANG-011", "LANG-017"],
+      "expected": [
+        "The page title is the `title` slot; a `#` heading in a region stays smaller than it."
+      ],
+      "limitations": [],
+      "group": "reference"
+    },
+    {
+      "file": "08-cover.koma",
+      "title": "Example 08 · A cover",
+      "status": "current",
+      "specs": ["LANG-010", "LANG-007"],
+      "expected": [
+        "`layout: cover` in the page's own settings places the title, subtitle, authors, affiliations and date. This example omits the optional label slot.",
+        "Its page number shows, as the deck's `paginate: true` asks; example 28 shows a page turning its own off."
+      ],
+      "limitations": [],
+      "group": "reference"
+    },
+    {
+      "file": "09-section.koma",
+      "title": "A section page",
+      "status": "current",
+      "specs": ["LANG-010"],
+      "expected": [
+        "`layout: section` for a chapter's first page: its label and title, and the page number."
+      ],
+      "limitations": [],
+      "group": "reference"
+    },
+    {
+      "file": "10-free-placement.koma",
+      "title": "Free placement",
+      "status": "current",
+      "specs": ["LANG-010"],
+      "expected": ["Explicit coordinates place free boxes independently of the page layout."],
+      "limitations": [],
+      "group": "advanced"
+    },
+    {
+      "file": "12-slot-override.koma",
+      "title": "Moving a slot",
+      "status": "current",
+      "specs": ["LANG-008"],
+      "expected": ["A slot written with `x y w h` leaves the place its layout gives it."],
+      "limitations": [],
+      "group": "advanced"
+    },
+    {
+      "file": "13-code.koma",
+      "title": "Code",
+      "status": "current",
+      "specs": ["LANG-012"],
+      "expected": [
+        "Three backticks and a language colour a code block.",
+        "Advanced: a fence of four backticks holds one of three; nothing inside a fence is a setting, a page or a box."
+      ],
+      "limitations": [],
+      "group": "advanced"
+    },
+    {
+      "file": "14-lists.koma",
+      "title": "Lists",
+      "status": "current",
+      "specs": ["LANG-011"],
+      "expected": ["Numbered and bulleted lists, nested by their indent."],
+      "limitations": [],
+      "group": "reference"
+    },
+    {
+      "file": "15-quote.koma",
+      "title": "A quotation",
+      "status": "current",
+      "specs": ["LANG-011"],
+      "expected": ["A line that starts with `>` is a quotation."],
+      "limitations": [
+        "Horizontal rules inside a page are not supported; three asterisks remain text."
+      ],
+      "group": "reference"
+    },
+    {
+      "file": "16-notes.koma",
+      "title": "Speaker notes",
+      "status": "current",
+      "specs": ["LANG-004"],
+      "expected": [
+        "A block between triple-double-quote lines holds the speaker's notes: not drawn on the page, shown in the presenter view, exported to PowerPoint."
+      ],
+      "limitations": [],
+      "group": "reference"
+    },
+    {
+      "file": "17-theme-talk.koma",
+      "title": "The talk theme",
+      "status": "current",
+      "specs": ["THM-001", "LANG-009"],
+      "expected": ["`theme: talk` changes the look; the places and sizes stay as written."],
+      "limitations": [],
+      "ownHead": "A theme is a setting of the deck, so it is shown in its own head.",
+      "group": "reference"
+    },
+    {
+      "file": "18-page-4-3.koma",
+      "title": "A 4:3 page",
+      "status": "current",
+      "specs": ["PAGE-001"],
+      "expected": ["`size: 4:3`: places in % follow the page."],
+      "limitations": [],
+      "ownHead": "A page size is a setting of the deck, so it is shown in its own head.",
+      "group": "reference"
+    },
+    {
+      "file": "19-agenda.koma",
+      "title": "An outline",
+      "status": "current",
+      "specs": ["LANG-010"],
+      "expected": ["An outline is an ordinary content page with a short list."],
+      "limitations": [],
+      "group": "reference"
+    },
+    {
+      "file": "20-units.koma",
+      "title": "Units",
+      "status": "current",
+      "specs": ["LANG-004"],
+      "expected": [
+        "Every length says its unit: `%` of the page or logical `px`; `0` alone needs none."
+      ],
+      "limitations": [],
+      "group": "advanced"
+    },
+    {
+      "file": "22-ids-and-classes.koma",
+      "title": "Ids and classes",
+      "status": "current",
+      "specs": ["LANG-004", "MCP-006"],
+      "expected": [
+        "`#id` names a box for MCP `setAttributes`; `.class` gives it a style the theme defines."
+      ],
+      "limitations": [],
+      "group": "advanced"
+    },
+    {
+      "file": "23-figure-sizes.koma",
+      "title": "Figure sizes",
+      "status": "current",
+      "specs": ["RND-006"],
+      "expected": ["A picture takes the width of its box."],
+      "limitations": [],
+      "group": "reference"
+    },
+    {
+      "file": "24-fit.koma",
+      "title": "Room for text in a box",
+      "status": "current",
+      "specs": ["LANG-009"],
+      "expected": [
+        "Both passages fit their boxes at full size. The longer one shows how to check for text that shrinks or overflows."
+      ],
+      "limitations": [
+        "Text is never set smaller than half its size; past that, the check is what finds it, and the page is drawn as it runs out."
+      ],
+      "expectLayout": ["overflow"],
+      "group": "advanced"
+    },
+    {
+      "file": "25-diagram.koma",
+      "title": "A diagram",
+      "status": "current",
+      "specs": ["DGM-001"],
+      "expected": ["A `mermaid` fence is drawn as a diagram."],
+      "limitations": [],
+      "group": "reference"
+    },
+    {
+      "file": "26-page-settings.koma",
+      "title": "Page settings",
+      "status": "current",
+      "specs": ["LANG-020"],
+      "expected": [
+        "A page's settings follow its opening `---` and close with `---`; without settings a blank line follows the separator."
+      ],
+      "limitations": [],
+      "group": "reference"
+    },
+    {
+      "file": "27-footnotes.koma",
+      "title": "Footnotes",
+      "status": "current",
+      "specs": ["LANG-024"],
+      "expected": [
+        "`[^1]` marks the text; `[^1]: …` on a line of its own is its note, gathered in the page's references at its foot, the body ending above it.",
+        "The next page uses the label `[^1]` again for its own note: each page's notes are its own."
+      ],
+      "limitations": [],
+      "group": "reference"
+    },
+    {
+      "file": "28-page-numbers.koma",
+      "title": "Page numbers",
+      "status": "current",
+      "specs": ["LANG-002", "LANG-020"],
+      "expected": [
+        "`paginate: true` in the deck numbers every page; `paginate: false` on a page turns its own number off, and it still counts."
+      ],
+      "limitations": [],
+      "group": "reference"
+    },
+    {
+      "file": "29-cols-and-rows.koma",
+      "title": "Rows inside a column",
+      "status": "current",
+      "specs": ["LANG-023"],
+      "expected": [
+        "`[row]` splits a column down, as `[col]` splits across; text before the split keeps its own height."
+      ],
+      "limitations": [],
+      "group": "reference"
+    },
+    {
+      "file": "30-gap.koma",
+      "title": "The space between columns (advanced)",
+      "status": "current",
+      "specs": ["LANG-023", "LANG-004"],
+      "expected": [
+        "`style=\"gap: 96px\"` on what holds the columns sets the space between them; without it, the theme's."
+      ],
+      "limitations": [],
+      "group": "advanced"
+    },
+    {
+      "file": "31-long-subtitle.koma",
+      "title": "Room for a longer subtitle",
+      "status": "current",
+      "specs": ["LANG-010"],
+      "expected": [
+        "A content page keeps its role; explicit subtitle height and body position give a longer sentence room."
+      ],
+      "limitations": [],
+      "group": "reference"
+    },
+    {
+      "file": "32-shapes.koma",
+      "title": "Circles, ellipses and arrows",
+      "status": "current",
+      "specs": ["INS-004", "INS-005"],
+      "expected": [
+        "Equal width and height in px make a circle; different dimensions make an ellipse. A line has independent endpoints; arrow can be omitted, start, end or both."
+      ],
+      "limitations": [
+        "Lines are freely placed, not attached to other elements. PowerPoint exports them as SVG images, not editable connectors; nested lines remain unsupported."
+      ],
+      "group": "reference"
+    },
+    {
+      "file": "33-theme-default.koma",
+      "title": "The Default theme",
+      "status": "current",
+      "specs": ["THM-001", "TBL-008"],
+      "expected": [
+        "The second page combines the four table styles (TBL-008) in the theme's own line, accent and ground colours.",
+        "An official theme changes appearance while preserving source content.",
+        "Default uses Noto Sans CJK JP and New Computer Modern math. Its theme does not add a document outline."
+      ],
+      "limitations": [
+        "PowerPoint does not embed the bundled text fonts; identical appearance in Office is not guaranteed."
+      ],
+      "ownHead": "The theme belongs in document settings, so the complete file is shown.",
+      "group": "reference"
+    },
+    {
+      "file": "33-theme-talk.koma",
+      "title": "The talk theme",
+      "status": "current",
+      "specs": ["THM-001", "TBL-008"],
+      "expected": [
+        "The second page combines the four table styles (TBL-008) in the theme's own line, accent and ground colours.",
+        "An official theme changes appearance while preserving source content."
+      ],
+      "limitations": [
+        "PowerPoint does not embed the bundled text fonts; identical appearance in Office is not guaranteed."
+      ],
+      "ownHead": "The theme belongs in document settings, so the complete file is shown.",
+      "group": "reference"
+    },
+    {
+      "file": "33-theme-report.koma",
+      "title": "The report theme",
+      "status": "current",
+      "specs": ["THM-001", "TBL-008"],
+      "expected": [
+        "The second page combines the four table styles (TBL-008) in the theme's own line, accent and ground colours.",
+        "An official theme changes appearance while preserving source content."
+      ],
+      "limitations": [
+        "PowerPoint does not embed the bundled text fonts; identical appearance in Office is not guaranteed."
+      ],
+      "ownHead": "The theme belongs in document settings, so the complete file is shown.",
+      "group": "reference"
+    },
+    {
+      "file": "34-curve-domain.koma",
+      "title": "A function drawn over its domain",
+      "status": "current",
+      "specs": ["LANG-031"],
+      "expected": [
+        "The sine takes its input from the left endpoint to the right endpoint.",
+        "The horizontal domain and vertical range are separate from the box placement."
+      ],
+      "limitations": [],
+      "group": "reference"
+    },
+    {
+      "file": "35-card-grid.koma",
+      "title": "Cards in a grid, with no places",
+      "status": "current",
+      "specs": ["LANG-033", "LANG-023"],
+      "expected": [
+        "Three rows share the body's height and each holds two columns; every card stretches to its row's height, so its side line runs to the row's foot.",
+        "Each card's `style=\"gap: 8px\"` sets the space between its tag and its text, and its padding is no least gap."
+      ],
+      "limitations": [],
+      "group": "reference"
+    }
+  ],
+  "lessons": {
+    "title": {
+      "en": "Learn by editing",
+      "ja": "編集しながら覚える"
+    },
+    "groups": {
+      "basics": {
+        "en": "Basics",
+        "ja": "基本"
+      },
+      "layout": {
+        "en": "Layout",
+        "ja": "配置"
+      },
+      "content": {
+        "en": "Text and figures",
+        "ja": "文章と図"
+      },
+      "gui": {
+        "en": "On the canvas",
+        "ja": "画面で操作"
+      },
+      "save": {
+        "en": "Save and return",
+        "ja": "保存と再開"
+      }
+    },
+    "assets": ["figs/sensor-comparison.svg", "assets/comparison.csv"],
+    "items": [
+      {
+        "id": "01-title",
+        "group": "basics",
+        "locales": {
+          "en": {
+            "title": "Edit a title",
+            "subtitle": "A small edit changes the slide immediately.",
+            "body": "lessons/en/01-title.koma",
+            "exercise": "Replace the title with “Sensor comparison”.",
+            "success": "The title on the slide changes; the subtitle stays the same."
+          },
+          "ja": {
+            "title": "タイトルを変える",
+            "subtitle": "一文字の編集がスライドにすぐ反映されます。",
+            "body": "lessons/ja/01-title.koma",
+            "exercise": "title の中を「センサーの比較」に変えます。",
+            "success": "スライドのタイトルだけが変わり、subtitle はそのままです。"
+          }
+        }
+      },
+      {
+        "id": "02-subtitle",
+        "group": "basics",
+        "locales": {
+          "en": {
+            "title": "Topic and subtitle",
+            "subtitle": "Sensor B detects weaker signals.",
+            "body": "lessons/en/02-subtitle.koma",
+            "exercise": "Change only the subtitle to a different finding.",
+            "success": "The colored sentence changes independently of the title."
+          },
+          "ja": {
+            "title": "話題とサブタイトル",
+            "subtitle": "センサーBは弱い信号を検出できます。",
+            "body": "lessons/ja/02-subtitle.koma",
+            "exercise": "subtitle だけを別の結論に書き換えます。",
+            "success": "色の付いた一文だけが変わります。"
+          }
+        }
+      },
+      {
+        "id": "03-list",
+        "group": "basics",
+        "locales": {
+          "en": {
+            "title": "Three observations",
+            "subtitle": "Short items make a comparison easier to follow.",
+            "body": "lessons/en/03-list.koma",
+            "exercise": "Add one item beginning with “- ”.",
+            "success": "A fourth bullet appears."
+          },
+          "ja": {
+            "title": "3つの観測",
+            "subtitle": "短い箇条書きで比較が読みやすくなります。",
+            "body": "lessons/ja/03-list.koma",
+            "exercise": "「- 」で始まる項目を1つ加えます。",
+            "success": "4つ目の項目が表示されます。"
+          }
+        }
+      },
+      {
+        "id": "04-page-break",
+        "group": "basics",
+        "locales": {
+          "en": {
+            "title": "One page at a time",
+            "subtitle": "An unindented line of three hyphens separates slides.",
+            "body": "lessons/en/04-page-break.koma",
+            "exercise": "Add a new page: write --- on a line, a blank line, and [title: New page].",
+            "success": "One additional thumbnail appears with the title “New page”.",
+            "referenceBody": "Outside protected blocks, an unindented `---` followed by a blank line starts a page. An indented `---` inside an element remains a Markdown thematic break."
+          },
+          "ja": {
+            "title": "ページを区切る",
+            "subtitle": "0 列のハイフン3つの行でページを区切ります。",
+            "body": "lessons/ja/04-page-break.koma",
+            "exercise": "末尾に --- だけの行、空行、[title: 新しいページ] を加えます。",
+            "success": "「新しいページ」のサムネイルが1つ増えます。",
+            "referenceBody": "保護領域の外では 0 列の `---` の次に空行を置くとページが始まります。要素内で字下げした `---` は水平線です。"
+          }
+        }
+      },
+      {
+        "id": "05-columns",
+        "group": "layout",
+        "locales": {
+          "en": {
+            "title": "Equal columns",
+            "subtitle": "Two columns share the available width equally.",
+            "body": "lessons/en/05-columns.koma",
+            "exercise": "Change “9” to “10” in the right column.",
+            "success": "Only the right column changes; both widths stay equal."
+          },
+          "ja": {
+            "title": "等幅の2段",
+            "subtitle": "2つの col が本文の幅を等分します。",
+            "body": "lessons/ja/05-columns.koma",
+            "exercise": "右の段の「9」を「10」に変えます。",
+            "success": "右の段だけが変わり、段の幅は等しいままです。"
+          }
+        }
+      },
+      {
+        "id": "06-weights",
+        "group": "layout",
+        "locales": {
+          "en": {
+            "title": "Room for the evidence",
+            "subtitle": "Weights assign more room to the main result.",
+            "body": "lessons/en/06-weights.koma",
+            "exercise": "Change weight=2 to weight=3.",
+            "success": "The left column receives three shares and the right one share."
+          },
+          "ja": {
+            "title": "証拠を大きく見せる",
+            "subtitle": "weight で主役の段を広くできます。",
+            "body": "lessons/ja/06-weights.koma",
+            "exercise": "weight=2 を weight=3 に変えます。",
+            "success": "左の段が3、右の段が1の割合になります。"
+          }
+        }
+      },
+      {
+        "id": "07-rows",
+        "group": "layout",
+        "locales": {
+          "en": {
+            "title": "Two views of a result",
+            "subtitle": "Rows divide a column vertically.",
+            "body": "lessons/en/07-rows.koma",
+            "exercise": "Change the upper row’s label.",
+            "success": "Only the upper-left region changes."
+          },
+          "ja": {
+            "title": "結果を上下に分ける",
+            "subtitle": "row で段の中を上下に分割できます。",
+            "body": "lessons/ja/07-rows.koma",
+            "exercise": "上の row の説明を書き換えます。",
+            "success": "左上の領域だけが変わります。"
+          }
+        }
+      },
+      {
+        "id": "08-image",
+        "group": "content",
+        "locales": {
+          "en": {
+            "title": "A picture at the right size",
+            "subtitle": "A figure src path and caption stay together.",
+            "body": "lessons/en/08-image.koma",
+            "exercise": "Change w=25% to w=35%.",
+            "success": "The image becomes wider without changing its proportions."
+          },
+          "ja": {
+            "title": "図の大きさを変える",
+            "subtitle": "figure の src 参照とキャプションを一緒に書けます。",
+            "body": "lessons/ja/08-image.koma",
+            "exercise": "w=25% を w=35% に変えます。",
+            "success": "縦横比を保ったまま図が大きくなります。"
+          }
+        },
+        "assets": ["figs/sensor-comparison.svg"]
+      },
+      {
+        "id": "09-table",
+        "group": "content",
+        "locales": {
+          "en": {
+            "title": "Compare values",
+            "subtitle": "A table keeps labels and values aligned.",
+            "body": "lessons/en/09-table.koma",
+            "exercise": "Edit the caption after the colon; the cells come from assets/comparison.csv.",
+            "success": "The caption changes while the CSV cells remain read-only."
+          },
+          "ja": {
+            "title": "値を表で比べる",
+            "subtitle": "表で項目と値を揃えて比較できます。",
+            "body": "lessons/ja/09-table.koma",
+            "exercise": "コロンの後のキャプションを書き換えます。セルの値は assets/comparison.csv から読みます。",
+            "success": "キャプションが変わり、CSVのセルは読み取り専用のままです。"
+          }
+        },
+        "assets": ["assets/comparison.csv"]
+      },
+      {
+        "id": "10-math",
+        "group": "content",
+        "locales": {
+          "en": {
+            "title": "A simple model",
+            "subtitle": "TeX expresses relationships inside the slide.",
+            "body": "lessons/en/10-math.koma",
+            "exercise": "Change S_0 to A in the displayed equation.",
+            "success": "The first coefficient becomes A."
+          },
+          "ja": {
+            "title": "数式でモデルを書く",
+            "subtitle": "TeX でスライド内に関係式を書けます。",
+            "body": "lessons/ja/10-math.koma",
+            "exercise": "独立した数式の S_0 を A に変えます。",
+            "success": "式の最初の係数が A になります。"
+          }
+        }
+      },
+      {
+        "id": "11-footnote",
+        "group": "content",
+        "locales": {
+          "en": {
+            "title": "Keep a source nearby",
+            "subtitle": "A footnote keeps supporting information below the body.",
+            "body": "lessons/en/11-footnote.koma",
+            "exercise": "Edit the text after `[^trial]:`.",
+            "success": "The note at the bottom changes; its marker remains linked."
+          },
+          "ja": {
+            "title": "出典を添える",
+            "subtitle": "脚注で補足情報を本文の下にまとめられます。",
+            "body": "lessons/ja/11-footnote.koma",
+            "exercise": "`[^trial]:` の後の説明を書き換えます。",
+            "success": "下部の注記が変わり、参照記号との対応は維持されます。"
+          }
+        }
+      },
+      {
+        "id": "12-theme",
+        "group": "content",
+        "locales": {
+          "en": {
+            "title": "One theme for the deck",
+            "subtitle": "Document settings apply to all pages.",
+            "body": "lessons/en/12-theme.koma",
+            "exercise": "On desktop, choose All in Source and change theme: default to theme: talk at the top.",
+            "success": "The deck’s appearance changes while its words remain intact.",
+            "referenceBody": "Document-wide settings sit between the two `===` lines at the start of the file. The `theme` setting selects the appearance for every page. Official themes are standard, talk and report."
+          },
+          "ja": {
+            "title": "資料全体のテーマ",
+            "subtitle": "文書設定は全ページに適用されます。",
+            "body": "lessons/ja/12-theme.koma",
+            "exercise": "PCでソースの「全体」を選び、冒頭の theme: default を theme: talk に変えます。",
+            "success": "文章はそのまま、資料全体の見た目が変わります。",
+            "referenceBody": "文書全体の設定はファイル冒頭の2本の `===` の間にあります。`theme` が全ページの見た目を指定します。 公式テーマは standard、talk、report です。"
+          }
+        }
+      },
+      {
+        "id": "13-annotation",
+        "group": "gui",
+        "locales": {
+          "en": {
+            "title": "Point to the result",
+            "subtitle": "A separate text box can explain a part of a figure.",
+            "body": "lessons/en/13-annotation.koma",
+            "exercise": "Drag the annotation on the preview, then use Undo.",
+            "success": "The annotation returns to its original position; the figure does not move."
+          },
+          "ja": {
+            "title": "結果に注釈を置く",
+            "subtitle": "独立した注釈の箱で図の一部を説明できます。",
+            "body": "lessons/ja/13-annotation.koma",
+            "exercise": "プレビューで注釈をドラッグし、取り消します。",
+            "success": "注釈が元の位置に戻り、図は動きません。"
+          }
+        },
+        "assets": ["figs/sensor-comparison.svg"]
+      },
+      {
+        "id": "14-notes",
+        "group": "gui",
+        "locales": {
+          "en": {
+            "title": "Words for the speaker",
+            "subtitle": "Speaker notes stay separate from the audience’s slide.",
+            "body": "lessons/en/14-notes.koma",
+            "exercise": "Edit the sentence between the triple-double-quote lines.",
+            "success": "The note changes without adding text to the audience’s slide."
+          },
+          "ja": {
+            "title": "発表者だけのメモ",
+            "subtitle": "発表者ノートは観客向けのスライドに表示されません。",
+            "body": "lessons/ja/14-notes.koma",
+            "exercise": "三重引用符の行に囲まれたメモを書き換えます。",
+            "success": "ノートが変わり、観客向けのスライドには文字が増えません。"
+          }
+        }
+      },
+      {
+        "id": "15-save",
+        "group": "save",
+        "locales": {
+          "en": {
+            "title": "Keep your work",
+            "subtitle": "A document package keeps edited text and figures together.",
+            "body": "lessons/en/15-save.koma",
+            "exercise": "Choose Export package from the file menu.",
+            "success": "A .komadoc file downloads; your browser draft remains available."
+          },
+          "ja": {
+            "title": "練習を保存する",
+            "subtitle": "資料パッケージに編集した文章と図をまとめます。",
+            "body": "lessons/ja/15-save.koma",
+            "exercise": "ファイルメニューで「パッケージを書き出す」を選びます。",
+            "success": ".komadoc がダウンロードされ、ブラウザーの下書きも残ります。"
+          }
+        },
+        "assets": ["figs/sensor-comparison.svg"]
+      },
+      {
+        "id": "16-reopen",
+        "group": "save",
+        "locales": {
+          "en": {
+            "title": "Continue later",
+            "subtitle": "Open the package to continue with its source and assets.",
+            "body": "lessons/en/16-reopen.koma",
+            "exercise": "Reopen your work using the route available on your device.",
+            "success": "Your edited text and the figure are both present.",
+            "referenceBody": "Open the exported .komadoc using Open. Source and referenced assets travel together. Browser drafts provide a separate recovery route; they are not a backup of unobserved external changes."
+          },
+          "ja": {
+            "title": "保存した資料を開く",
+            "subtitle": "パッケージを開き、原文と素材を使って再開します。",
+            "body": "lessons/ja/16-reopen.koma",
+            "exercise": "「開く」で .komadoc を選びます。",
+            "success": "編集した文章と図が開きます。",
+            "referenceBody": "ファイルメニューで .komadoc を開くと、原文と素材がそろいます。\n\n下書きからも再開できます。"
+          }
+        },
+        "assets": ["figs/sensor-comparison.svg"]
+      }
+    ]
+  }
+}

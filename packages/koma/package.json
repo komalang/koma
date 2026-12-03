@@ -1,0 +1,75 @@
+{
+  "name": "@komalang/koma",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Koma, a plain-text language for slides, articles and posters, and the koma command that checks, formats, packs and exports it",
+  "keywords": [
+    "koma",
+    "slides",
+    "presentation",
+    "markup",
+    "language",
+    "cli",
+    "pdf",
+    "pptx",
+    "lint",
+    "formatter"
+  ],
+  "homepage": "https://komalang.org",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/komalang/koma.git"
+  },
+  "type": "module",
+  "bin": {
+    "koma": "bin/koma"
+  },
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./dist-cli/index.mjs"
+    },
+    "./package.json": "./package.json",
+    "./schemas/*.json": "./schemas/*.json"
+  },
+  "files": [
+    "bin/koma",
+    "dist-cli/koma.mjs",
+    "dist-cli/index.mjs",
+    "index.d.ts",
+    "dist-cli/chunks/",
+    "dist/export.html",
+    "dist/build-info.json",
+    "dist/assets/",
+    "dist/fonts/cjk/",
+    "!dist/fonts/cjk/serif-*",
+    "dist/notices.txt",
+    "dist/pdf-asset-inventory.json",
+    "dist/sources/",
+    "llms.txt",
+    "llms-full.txt",
+    "schemas/",
+    "README.ja.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "npm run build:cli && npm run build:export",
+    "build:cli": "vite build --config vite.config.ts --logLevel warn",
+    "build:export": "cd ../.. && KOMA_SKIP_FONT_SLICES=1 vite build --mode koma --outDir packages/koma/dist --emptyOutDir --logLevel error",
+    "test": "vitest run --config ../../vite.config.ts ../../src/core/lang ../../src/core/notes ../../src/core/model ../../src/core/themes ../../src/import ../../src/io/public"
+  },
+  "dependencies": {
+    "@lezer/markdown": "1.8.1",
+    "css-tree": "3.2.1",
+    "jszip": "3.10.2",
+    "playwright": "1.64.1",
+    "unist-util-inspect": "8.1.0",
+    "yaml": "2.9.1"
+  }
+}

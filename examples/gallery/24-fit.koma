@@ -1,0 +1,16 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 24]
+[title: Give longer text room to fit]
+[subtitle: Fixed-size boxes can shrink text to half its size]
+[box .outline x=5% y=40% w=40% h=30%:
+  A short line.
+]
+[box .outline x=55% y=40% w=40% h=30%:
+  A longer line needs more room. Widen the box or leave more height for wrapping. Use `koma check --layout` to find text that shrinks or overflows.
+]

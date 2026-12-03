@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img">
+  <title>Concept sketch of a decaying echo, not data</title>
+  <rect width="400" height="260" fill="#ffffff"/>
+  <line x1="50" y1="210" x2="380" y2="210" stroke="#333" stroke-width="1.5"/>
+  <line x1="50" y1="210" x2="50" y2="30" stroke="#333" stroke-width="1.5"/>
+  <text x="372" y="230" text-anchor="end" fill="#333">time</text>
+  <text x="30" y="40" text-anchor="end" fill="#333" transform="rotate(-90 30 40)">height</text>
+  <path d="M50 40 C 110 120, 170 170, 380 205" fill="none" stroke="#2f6fde" stroke-width="3"/>
+  <text x="215" y="70" text-anchor="middle" fill="#666" font-style="italic">concept sketch, not data</text>
+</svg>

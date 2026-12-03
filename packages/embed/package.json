@@ -1,0 +1,28 @@
+{
+  "name": "@komalang/embed",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Koma's try-it embeds as standard custom elements: <koma-editor>, <koma-preview> and <koma-playground>, served as static files from any site",
+  "keywords": [
+    "koma",
+    "slides",
+    "web-components",
+    "custom-elements",
+    "embed",
+    "playground"
+  ],
+  "homepage": "https://komalang.org",
+  "type": "module",
+  "exports": {
+    "./loader.js": "./dist/loader.js",
+    "./frame.html": "./dist/frame.html",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/",
+    "README.ja.md"
+  ],
+  "scripts": {
+    "build": "cd ../.. && vite build --config vite.embed.config.ts --outDir ../../packages/embed/dist --emptyOutDir --logLevel warn && node scripts/embed-fonts.mjs --out packages/embed/dist/fonts/cjk && cp packages/koma/notices.txt packages/embed/dist/notices.txt"
+  }
+}

@@ -1,0 +1,6 @@
+[main:
+  [figure w=25%:
+    [image src="figs/sensor-comparison.svg" alt="Comparison of two sensors":]
+    Two measurements on the same scale.
+  ]
+]

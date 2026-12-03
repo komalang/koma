@@ -1,0 +1,99 @@
+===
+theme: talk
+title: Fictional sensor study
+===
+
++++
+
+---
+layout: cover
+---
+
+[title: Comparing two sensors]
+[authors h=5% style="line-height: 0.95":
+  A. Author, B. Author
+]
+[affiliations style="line-height: 0.95":
+  Example Institute
+]
+[date style="line-height: 0.95":
+  3 November 2026
+]
+
++++
+
+---
+layout: section
+---
+
+[title: Detecting a small signal]
+
++++
+
+---
+layout: content
+---
+
+[title: The measurement question]
+[main:
+  Sensor B reached the reference response sooner.
+
+  - Two sensors measured the same reference signal.
+  - Each condition was repeated ten times.
+  - The numbers shown here are invented.
+]
+
++++
+
+---
+layout: content
+---
+
+[title: Study design]
+[main:
+  [col:
+    **Sensor A**
+
+    Standard acquisition
+
+    Ten repeated measurements
+  ]
+  [col:
+    **Sensor B**
+
+    Revised acquisition
+
+    Ten repeated measurements
+  ]
+]
+
++++
+
+---
+layout: content
+---
+
+[title: A clearer response]
+[main:
+  [col weight=2:
+    ![Fictional signal curves](assets/signal.svg)
+  ]
+  [col:
+    Sensor B reaches the same response earlier in this invented example.
+
+    Both traces use the same scale.
+  ]
+]
+
++++
+
+---
+layout: content
+---
+
+[title: Takeaways]
+[main:
+  - Compare sensors under the same conditions.
+  - Repeat measurements to estimate variation.
+  - Validate the result with independent data.
+]

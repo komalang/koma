@@ -1,0 +1,6 @@
+[box #figure x=5% y=52% w=45%:
+  ![Invented signal comparison](figs/sensor-comparison.svg)
+]
+[box #annotation x=60% y=58% w=32%:
+  Sensor B is higher.
+]

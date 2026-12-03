@@ -1,0 +1,19 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 20]
+[title: Places in % and in px]
+[subtitle: Every length says its unit; 0 alone needs none]
+[box .outline x=5% y=40% w=28%:
+  x=5% w=28%: % of the page
+]
+[box .outline x=700px y=40% w=520px:
+  x=700px w=520px: logical pixels, 1920 across
+]
+[box .outline x=0 y=75% w=50%:
+  x=0: zero needs no unit
+]

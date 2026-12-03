@@ -1,0 +1,26 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
++++
+
+---
+layout: cover
+paginate: false
+---
+
+[label: Example 28]
+[title: Page numbers]
+[subtitle: paginate in the deck numbers every page; a page can turn its own off]
+
++++
+
+[label: Example 28]
+[title: This page shows its number]
+[subtitle: Pages are counted from 1, the cover too]
+[main:
+  The cover before this page says `paginate: false`, so it shows none; it still counts.
+]

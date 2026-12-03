@@ -1,0 +1,192 @@
+===
+title: 単元 4・一次関数
+type: article
+theme: report
+size: A4
+lang: ja
+css: |
+  page {
+    --koma-primary: #1b1f24;
+    --koma-secondary: #c9a227;
+    --koma-line: #8a929b;
+    --koma-font-size: 12.5px;
+    --ws-rule: #c3c9d0;
+    --ws-pitch: 24px;
+    --ws-paper: #ffffff;
+    background: var(--ws-paper);
+    color: #1b1f24;
+    font-size: var(--koma-font-size);
+    line-height: 1.5;
+    padding: 36px 40px 44px;
+  }
+  box.ws-sheet {
+    columns: 2;
+    column-gap: 28px;
+    column-rule: 1px solid var(--koma-line);
+    column-fill: balance;
+    row-gap: 12px;
+    background:
+      linear-gradient(to right, transparent calc(50% - 14px), var(--ws-paper) calc(50% - 14px) calc(50% + 14px), transparent calc(50% + 14px)),
+      repeating-linear-gradient(to bottom, transparent 0 calc(var(--ws-pitch) - 1px), var(--ws-rule) calc(var(--ws-pitch) - 1px) var(--ws-pitch));
+  }
+  box.ws-sheet.plain { background: var(--ws-paper); }
+  .span { column-span: all; }
+  box.ws-head { background: var(--ws-paper); border-bottom: 2px solid #1b1f24; padding: 0 0 6px; }
+  box.ws-head p { font-size: 0.92em; }
+  box.ws-head h3 { font-size: 1.55em; margin: 0; }
+  box.ws-topic { break-after: avoid; background: #1b1f24; color: #ffffff; font-weight: 700; padding: 3px 10px; }
+  box.ws-problem, box.ws-answer, box.ws-key, box.ws-note { break-inside: avoid; background: var(--ws-paper); }
+  box.ws-problem { --ws-space: 2; row-gap: 4px; border: 1.5px solid #1b1f24; padding: 6px 12px 10px; margin-block-end: calc(var(--ws-pitch) * var(--ws-space)); }
+  box.ws-problem h3, box.ws-answer h3 { font-size: 1em; margin: 0 0 4px; padding: 2px 0; border-bottom: 1px solid #1b1f24; }
+  .space-6 { --ws-space: 6; }
+  box.ws-answer { border: 1px solid #1b1f24; row-gap: 4px; padding: 4px 10px 8px; }
+  box.ws-step { border-left: 4px solid #1b1f24; background: #f1f3f5; padding: 2px 8px; }
+  box.ws-key { border: 1.5px solid var(--koma-secondary); background: #fff8dc; padding: 6px 10px; }
+  box.ws-key h3 { font-size: 1em; color: #6b5200; margin: 0 0 4px; }
+  box.ws-note { border-top: 1px dashed #6b737c; color: #3d4550; font-size: 0.92em; padding: 4px 0 0; }
+  figure { break-inside: avoid; font-size: 0.9em; background: var(--ws-paper); }
+  th, td { padding: 0.2em 0.5em; }
+  box.ws-name { display: block; min-width: 12em; border-bottom: 1px solid #1b1f24; color: #6b737c; font-size: 0.85em; }
+===
+
+[box .ws-sheet:
+  [box .ws-head .span:
+    [col weight=3:
+      # 単元 4・一次関数
+
+      ワークシート A・練習・30 分
+    ]
+    [col weight=2:
+      [box .ws-name: 名前]
+
+      [box .ws-name: 得点（30 点満点）]
+    ]
+  ]
+  [box .ws-topic .span: トピック 1・傾きと切片]
+  [box .ws-key:
+    # ポイント
+
+    一次関数は $y = ax + b$ と表せます。傾き $a$ は $x$ が 1 増えたときの $y$ の増え方、切片 $b$ は $x = 0$ のときの $y$ の値です。
+
+    2 点を通るとき：$a = \dfrac{y_2 - y_1}{x_2 - x_1}$。
+  ]
+  [box .ws-problem:
+    # 問題 1・直線を読む
+
+    直線が $(0, -1)$ と $(2, 3)$ を通ります。
+    [box .ws-step: (1) 傾きを求めなさい。]
+    [box .ws-step: (2) 直線の式を書きなさい。]
+  ]
+  [box .ws-problem:
+    # 問題 2・2 点を通る直線
+
+    直線が $(1, 4)$ と $(3, 2)$ を通ります。
+    [box .ws-step: (1) 傾きを求めなさい。]
+    [box .ws-step: (2) 直線の式を書きなさい。]
+    [box .ws-step:
+      (3) $x$ 軸と交わる点はどこですか。
+    ]
+  ]
+  [box .ws-problem:
+    # 問題 3・2 直線の交点
+
+    $y = 2x - 1$ と $y = -x + 5$ が交わる点を求めなさい。
+  ]
+  [box .ws-problem:
+    # 問題 4・表から読む
+
+    | $x$ | 0 | 1 | 2 | 3 |
+    | --- | --- | --- | --- | --- |
+    | $y$ | 7 | 4 | 1 |   |
+
+    [box .ws-step:
+      (1) $y$ が同じ量ずつ変わることを示しなさい。
+    ]
+    [box .ws-step:
+      (2) $y$ を $x$ の式で表し、空欄を埋めなさい。
+    ]
+  ]
+  [box .ws-problem .space-6:
+    # 問題 5・水が減るタンク
+
+    水槽に 40 L の水が入っていて、1 分ごとに 2.5 L 減ります。
+    [box .ws-step:
+      (1) $t$ 分後の水の量 $V$ を式で表しなさい。
+    ]
+    [box .ws-step: (2) 何分後に空になりますか。]
+  ]
+]
+
++++
+
+[box .ws-sheet .plain:
+  [box .ws-head .span:
+    [col weight=3:
+      # 解答と解説
+
+      単元 4・ワークシート A
+    ]
+    [col weight=2:
+      配点：各問 6 点
+    ]
+  ]
+  [box .ws-topic .span: 解答・問題 1〜5]
+  [box .ws-answer:
+    # 問題 1
+
+    (1) $a = \dfrac{3 - (-1)}{2 - 0} = 2$
+
+    (2) 切片は $-1$ なので $y = 2x - 1$。
+  ]
+  [box .ws-answer:
+    # 問題 2
+
+    (1) $a = \dfrac{2 - 4}{3 - 1} = -1$
+
+    (2) $4 = -1 \cdot 1 + b$ より $b = 5$、よって $y = -x + 5$。
+
+    (3) $y = 0$ とおくと $x = 5$、点 $(5, 0)$。
+  ]
+  [box .ws-answer:
+    # 問題 3
+
+    右辺どうしを等しいとおくと $2x - 1 = -x + 5$、$3x = 6$ より $x = 2$。このとき $y = 2 \cdot 2 - 1 = 3$。交点は $(2, 3)$ です。
+  ]
+  [figure:
+    [chart f="2*x - 1; -x + 5" labels=("y = 2x − 1", "y = −x + 5") domain=(-1, 6) range=(-3, 7) x-title="$x$" y-title="$y$":]
+    問題 1 と問題 2 の直線は $(2, 3)$ で交わります。
+  ]
+  [box .ws-answer:
+    # 問題 4
+
+    (1) $x$ が 1 増えるごとに $y$ は 3 減ります。
+
+    (2) $y = -3x + 7$。$x = 3$ のとき $y = -2$。
+  ]
+  [box .ws-answer:
+    # 問題 5
+
+    (1) $V = 40 - 2.5t$
+
+    (2) $40 - 2.5t = 0$ より $t = 16$。16 分後に空になります。
+  ]
+  [box .ws-topic: まとめ]
+  [box .ws-key:
+    # 直線の式の 3 つの書き方
+
+    | わかっていること | 式 |
+    | --- | --- |
+    | 傾き $a$、切片 $b$ | $y = ax + b$ |
+    | 傾き $a$、点 $(x_1, y_1)$ | $y - y_1 = a(x - x_1)$ |
+    | 2 点 | まず $a = \frac{y_2 - y_1}{x_2 - x_1}$ |
+  ]
+  [box .ws-note: 傾きが 0 の直線は水平です。傾きが等しい 2 直線は交わりません。]
+  [box .ws-topic: 確認問題]
+  [box .ws-problem:
+    # 別の直線を比べる
+
+    直線 $y = 2x + 1$ と $y = -x + 7$ を比べる。交点を求め、両方の式に代入して確かめる。
+
+    ヒント：2つの式の右辺を等しいと置く。
+  ]
+]

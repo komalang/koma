@@ -1,0 +1,273 @@
+/*
+ * The try-it embeds (EMB-001). Everything here lives in the element's shadow root, so it neither
+ * reaches the page it is placed on nor is reached by it. Sizes and colours are the app's tokens.
+ */
+:host {
+  display: block;
+  container-type: inline-size;
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: var(--ui-text-md);
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.label {
+  margin: 0 0 var(--ui-space-2);
+  color: var(--ui-text-muted);
+  font-size: var(--ui-text-sm);
+}
+
+.label code {
+  font-family: var(--ui-font-mono);
+}
+
+/* The playground: source and output side by side, stacked on a narrow screen. */
+.playground {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
+  gap: var(--ui-space-4);
+  align-items: start;
+}
+
+@container (max-width: 640px) {
+  .playground {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* With source-first, the source is on the left and both halves are equal; narrow, output leads. */
+@container (min-width: 641px) {
+  .playground.source-first {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .playground.source-first > koma-editor {
+    order: -1;
+  }
+}
+
+/* The source: the text as typed, over the same text coloured as the source pane colours it. */
+.field {
+  position: relative;
+  overflow: auto;
+  max-height: 32em;
+  background: var(--koma-embed-surface, var(--ui-bg));
+  border: var(--ui-stroke) solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+}
+
+.field:focus-within {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+
+.layer {
+  position: relative;
+  min-width: 100%;
+  width: max-content;
+}
+
+.highlight,
+textarea {
+  margin: 0;
+  padding: var(--ui-space-3) var(--ui-space-4);
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-sm);
+  font-variant-ligatures: none;
+  line-height: 1.6;
+  white-space: pre;
+  tab-size: 2;
+  letter-spacing: 0;
+  overflow-wrap: normal;
+}
+
+.highlight {
+  color: var(--ui-text);
+}
+
+/* The overlay can change colors, but its text must have the textarea's metrics. */
+.highlight :is(code, span) {
+  font: inherit;
+}
+
+/* Wrap the textarea and its syntax overlay together, without changing the source. */
+:host([wrap-source]) .field {
+  max-height: 40em;
+}
+
+:host([wrap-source]) .layer {
+  width: 100%;
+}
+
+/*
+ * On a phone or another touch screen, the source grows to its full height instead of scrolling
+ * inside the page: a few lines of inner scroll would catch the vertical drags meant for the page.
+ * Long unwrapped lines still pan sideways; wrapped source has nothing to pan. With a mouse on a
+ * wide screen, the source keeps its height limit beside the output. (A viewport query: the
+ * editor's own container is its column, narrow even when side by side.)
+ */
+@media (max-width: 640px), (pointer: coarse) {
+  .field {
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  :host([wrap-source]) .field {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+:host([wrap-source]) :is(.highlight, textarea) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow: hidden;
+  border: 0;
+  outline: 0;
+  color: transparent;
+  background: transparent;
+  caret-color: var(--ui-text);
+}
+
+textarea::selection {
+  color: var(--ui-text);
+  background: var(--ui-selection);
+}
+
+.bar {
+  display: flex;
+  gap: var(--ui-space-3);
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-top: var(--ui-space-2);
+  font-size: var(--ui-text-sm);
+}
+
+.said {
+  min-width: 0;
+}
+
+.hint {
+  margin: 0;
+  color: var(--ui-text-muted);
+}
+
+.diagnostics {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ui-text-muted);
+}
+
+.diagnostics li[data-level="error"] {
+  color: var(--ui-danger);
+}
+
+button {
+  min-height: var(--ui-control-height);
+  padding: 0 var(--ui-space-3);
+  font: inherit;
+  color: var(--ui-text);
+  background: var(--ui-control);
+  border: var(--ui-stroke) solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--ui-control-hover);
+}
+
+button:disabled {
+  opacity: var(--ui-faint);
+  cursor: default;
+}
+
+button:focus-visible,
+.stage:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+.reset {
+  flex: none;
+}
+
+/* The output: one page at a time, at the page's own shape. */
+.stage {
+  position: relative;
+  aspect-ratio: var(--koma-page-ratio, 16 / 9);
+  overflow: hidden;
+  background: #ffffff;
+  border: var(--ui-stroke) solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+}
+
+.stage img,
+.stage iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.stage img[hidden] {
+  display: none;
+}
+
+/*
+ * The frame waiting to show its first drawing is laid out, only unseen: a page drawn in a frame
+ * with no layout measures nothing, so nothing on it would be fitted (curves in a column, text).
+ */
+.stage iframe[hidden] {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.status {
+  position: absolute;
+  right: var(--ui-space-2);
+  bottom: var(--ui-space-2);
+  margin: 0;
+  padding: 0 var(--ui-space-2);
+  font-size: var(--ui-text-sm);
+  color: var(--ui-text-muted);
+  background: var(--ui-bg);
+  border-radius: var(--ui-radius-sm);
+}
+
+.pager[hidden] {
+  display: none;
+}
+
+.pager {
+  display: flex;
+  gap: var(--ui-space-2);
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: var(--ui-space-2);
+  font-size: var(--ui-text-sm);
+}
+
+.count {
+  min-width: 4em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

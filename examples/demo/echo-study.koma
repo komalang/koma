@@ -1,0 +1,91 @@
+===
+title: An echo study (made-up example)
+size: 16:9
+===
+
+; A made-up talk for demonstrations. Every number in it is invented.
+
++++
+
+---
+layout: cover
+---
+
+[label: Example talk]
+[title: Listening for echoes]
+[subtitle: A made-up study, with invented numbers]
+
++++
+
+[label: Set-up]
+[title: How the signal is measured]
+[main:
+  [col weight=3:
+    ![Set-up: source, sample, detector](figs/setup.svg)
+  ]
+  [col weight=2:
+    - A pulse leaves the **source**
+    - The *sample* sends back an echo
+    - The **detector** counts it
+  ]
+]
+
+"""
+Point at each box in turn.
+"""
+
++++
+
+[label: Model]
+[title: The echo fades]
+[main:
+  [col weight=2:
+    The signal falls as
+
+    $$
+    S(t) = S_0 \, e^{-t/T_2}
+    $$
+
+    with $T_2 = 40\,\mathrm{\mu s}$ (made up).
+  ]
+  [col weight=3:
+    ![Echo signal against time, made-up data](figs/decay.svg)
+  ]
+]
+
++++
+
+[label: Comparison]
+[title: Two ways to measure]
+[main:
+  | | Ramsey | Echo |
+  | --- | --- | --- |
+  | Time per point | 12 µs | 40 µs |
+  | Sensitive to drift | yes | less |
+  | Set-up | simple | one more pulse |
+]
+[box #source x=5% y=88% w=90% h=6%:
+  Values are invented for the example.
+]
+
++++
+
+[label: Plan]
+[title: Next steps]
+[main:
+  [box #steps style="gap: 30px":
+    [col #c1 .outline:
+      # Build
+      A second detector
+    ]
+    [col #c2 .outline:
+      # Measure
+      Ten samples, two ways
+    ]
+    [col #c3 .outline:
+      # Share
+      Data and code, together
+    ]
+  ]
+  Build → Measure → Share
+]

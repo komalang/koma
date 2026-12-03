@@ -1,0 +1,17 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 21]
+[title: Three columns, shared by weight]
+[subtitle: 1, 2 and 1: the middle one takes half the width]
+[main:
+  [col .outline: One share]
+  [col .outline weight=2:
+    Two shares
+  ]
+  [col .outline: One share]
+]

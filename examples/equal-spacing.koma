@@ -1,0 +1,42 @@
+===
+title: Equal spacing
+size: 16:9
+===
+
++++
+
+---
+layout: content
+---
+
+; Three boxes in a row, each a different size. Drag the third left until two equal gaps show.
+[box #prepare .outline x=0% y=40% w=15% h=20%:
+  Prepare
+]
+[box #measure .outline x=20% y=35% w=15% h=30%:
+  Measure
+]
+[box #share .outline x=70% y=45% w=25% h=10%:
+  Share
+]
+
+"""
+Invented steps, for the demo.
+"""
+
++++
+
+---
+layout: content
+---
+
+; Three boxes in a column. Drag the third up until two equal gaps show.
+[box #first .tint x=40% y=10% w=20% h=15%:
+  First
+]
+[box #second .tint x=40% y=35% w=20% h=10%:
+  Second
+]
+[box #third .tint x=40% y=75% w=20% h=16%:
+  Third
+]

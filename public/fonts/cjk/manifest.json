@@ -1,0 +1,138 @@
+{
+  "license": "OFL-1.1",
+  "sourceCommit": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+  "conversion": {
+    "fonttools": "4.60.1",
+    "brotli": "1.2.0",
+    "note": "Japanese JIS X 0213 plus U+0020..2FFF and U+FF00..FFEF, intersected with the original cmap. Original family/name records, retained advance widths and sampled outlines preserved. Other glyphs use CSS fallback. No family substitution.",
+    "coverageCodec": "Python shift_jis_2004"
+  },
+  "fonts": [
+    {
+      "id": "sans-400",
+      "role": "sans",
+      "family": "Noto Sans CJK JP",
+      "weight": 400,
+      "version": "2.004",
+      "file": "fonts/cjk/sans-400.woff2",
+      "bytes": 4843760,
+      "sha256": "4e3b825b9ed96879e9f40e59f3a87b1dbbc5cf7212850a565e0021c8ca11c7e0",
+      "source": {
+        "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/Japanese/NotoSansCJKjp-Regular.otf",
+        "bytes": 16467736,
+        "sha256": "68a3fc98800b2a27b371f2fb79991daf3633bd89309d4ffaa6946fd587f375b5"
+      },
+      "copyright": "© 2014-2021 Adobe (http://www.adobe.com/).",
+      "fsType": 0,
+      "cmapGlyphs": 12337
+    },
+    {
+      "id": "sans-500",
+      "role": "sans",
+      "family": "Noto Sans CJK JP",
+      "weight": 500,
+      "version": "2.004",
+      "file": "fonts/cjk/sans-500.woff2",
+      "bytes": 4929300,
+      "sha256": "b5d119d9f1bfc3dc8441ab9de229f53d7b87e3d6ba5f8f032e464d5fcadebc55",
+      "source": {
+        "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/Japanese/NotoSansCJKjp-Medium.otf",
+        "bytes": 16554004,
+        "sha256": "dd523e580e3413c480b2d701bf64e534c20f8419e3cfb6a44c2bdcd8d2a6c052"
+      },
+      "copyright": "© 2014-2021 Adobe (http://www.adobe.com/).",
+      "fsType": 0,
+      "cmapGlyphs": 12337
+    },
+    {
+      "id": "sans-700",
+      "role": "sans",
+      "family": "Noto Sans CJK JP",
+      "weight": 700,
+      "version": "2.004",
+      "file": "fonts/cjk/sans-700.woff2",
+      "bytes": 5095536,
+      "sha256": "876340effee38083587445f8848eec524963a61e5fdf1f0af548ce4514771e43",
+      "source": {
+        "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/Japanese/NotoSansCJKjp-Bold.otf",
+        "bytes": 17032620,
+        "sha256": "e53dcb0dcb2922e45d01aae1ebd2f382bb81d4229b18b6b883bd170678af1f76"
+      },
+      "copyright": "© 2014-2021 Adobe (http://www.adobe.com/).",
+      "fsType": 0,
+      "cmapGlyphs": 12337
+    },
+    {
+      "id": "serif-400",
+      "role": "serif",
+      "family": "Noto Serif CJK JP",
+      "weight": 400,
+      "version": "2.003",
+      "file": "fonts/cjk/serif-400.woff2",
+      "bytes": 6877308,
+      "sha256": "5fca7fd16ddf683016a912904321580e9175e884fcc6bf222d27403c1cc9368a",
+      "source": {
+        "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Serif/OTF/Japanese/NotoSerifCJKjp-Regular.otf",
+        "bytes": 24573864,
+        "sha256": "d9854c7a8ef170b5a7932558856fd64eb8de0b007cd823fed6f9f514ad2803d3"
+      },
+      "copyright": "© 2017-2024 Adobe (http://www.adobe.com/).",
+      "fsType": 0,
+      "cmapGlyphs": 12337
+    },
+    {
+      "id": "serif-700",
+      "role": "serif",
+      "family": "Noto Serif CJK JP",
+      "weight": 700,
+      "version": "2.003",
+      "file": "fonts/cjk/serif-700.woff2",
+      "bytes": 7306612,
+      "sha256": "2a64d258bc137f730068bc02ad4ec2b7586bfc95531f55ff0918863bd89e17ad",
+      "source": {
+        "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Serif/OTF/Japanese/NotoSerifCJKjp-Bold.otf",
+        "bytes": 25552244,
+        "sha256": "861a2b2c0e24b23745c262be8c3fdef63f12628f0492fb120ee51aa55c503af8"
+      },
+      "copyright": "© 2017-2024 Adobe (http://www.adobe.com/).",
+      "fsType": 0,
+      "cmapGlyphs": 12337
+    },
+    {
+      "id": "mono-400",
+      "role": "mono",
+      "family": "Noto Sans Mono CJK JP",
+      "weight": 400,
+      "version": "2.004",
+      "file": "fonts/cjk/mono-400.woff2",
+      "bytes": 4833812,
+      "sha256": "161ec581797d3fd18ba14da159c105826286af04a9ae9f528dfca87c0e954943",
+      "source": {
+        "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/Mono/NotoSansMonoCJKjp-Regular.otf",
+        "bytes": 16424156,
+        "sha256": "4d01725be822d144cf9a56ade981e6fb920cd7a610b8fc24cc601a920beea5b9"
+      },
+      "copyright": "© 2014-2021 Adobe (http://www.adobe.com/).",
+      "fsType": 0,
+      "cmapGlyphs": 12337
+    },
+    {
+      "id": "mono-700",
+      "role": "mono",
+      "family": "Noto Sans Mono CJK JP",
+      "weight": 700,
+      "version": "2.004",
+      "file": "fonts/cjk/mono-700.woff2",
+      "bytes": 5084088,
+      "sha256": "c25d8141045b69616069f60599c9027da1058049bc3743393e93dc27df55a70f",
+      "source": {
+        "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/Mono/NotoSansMonoCJKjp-Bold.otf",
+        "bytes": 16988848,
+        "sha256": "dfdffe149bc6cbf52860dabd8b8dadbca40ae87a4fbe143b55c0258db2dadfb8"
+      },
+      "copyright": "© 2014-2021 Adobe (http://www.adobe.com/).",
+      "fsType": 0,
+      "cmapGlyphs": 12337
+    }
+  ]
+}

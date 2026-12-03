@@ -1,0 +1,73 @@
+/*
+ * A chart's drawing (CHT-003), loaded with it (`chart-draw.ts`): its text in the body's face,
+ * smaller than the body; axes and ticks thin lines of the text's colour; each series a colour of
+ * the theme, `--koma-chart-1` to `-6` in turn, made from the accent by its lightness where the
+ * theme writes none (UI-004). Where a chart sits and how large it is stays in slide.css.
+ */
+.slide .koma-chart-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.slide .koma-chart-svg text {
+  fill: currentColor;
+  font-family: inherit;
+  font-size: 1em;
+}
+
+.slide .koma-chart-svg .chart-axis {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5px;
+}
+
+.slide .koma-chart-svg [data-series="1"] {
+  --chart-colour: var(--_koma-chart-1);
+}
+.slide .koma-chart-svg [data-series="2"] {
+  --chart-colour: var(--_koma-chart-2);
+}
+.slide .koma-chart-svg [data-series="3"] {
+  --chart-colour: var(--_koma-chart-3);
+}
+.slide .koma-chart-svg [data-series="4"] {
+  --chart-colour: var(--_koma-chart-4);
+}
+.slide .koma-chart-svg [data-series="5"] {
+  --chart-colour: var(--_koma-chart-5);
+}
+.slide .koma-chart-svg [data-series="6"] {
+  --chart-colour: var(--_koma-chart-6);
+}
+
+.slide .koma-chart-svg :is(.chart-fill, .chart-swatch) {
+  fill: var(--chart-colour);
+  stroke: none;
+}
+
+.slide .koma-chart-svg[data-series-count="1"] .chart-point {
+  fill: var(--koma-chart-1, var(--koma-secondary, var(--koma-primary)));
+}
+
+.slide .koma-chart-svg .chart-slice {
+  stroke: var(--koma-background, #fff);
+  stroke-width: 2px;
+}
+
+.slide .koma-chart-svg .chart-line {
+  fill: none;
+  stroke: var(--chart-colour);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* An axis title written with math is a line of the page's text in the drawing (CHT-001). */
+.slide .koma-chart-svg .chart-title-html {
+  font-size: 1em;
+  line-height: 1.6;
+  text-align: center;
+  white-space: nowrap;
+}

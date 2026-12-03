@@ -1,0 +1,496 @@
+/* biome-ignore lint/style/noDescendingSpecificity: a lone figure's picture keeps its own sizing: the more specific rule above wins wherever both match */
+.slide .koma-splits > p[data-picture-rest] > img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  object-position: center;
+}
+
+.slide .koma-split {
+  --koma-split-gap: var(--koma-gap);
+  display: flex;
+  gap: var(--koma-gap);
+}
+
+/* In a flow, a split is as tall as what it holds: its columns as tall as the tallest one's
+ * content, what follows right below. Past its parent's room only a picture alone in a column
+ * gives way; text never does, so it shrinks or overflows as text does (LANG-023, LANG-009).
+ * Rows alone in a parent with a height share that height. */
+.slide .koma-splits > .koma-split {
+  flex: 0 1 auto;
+  min-height: min-content;
+}
+
+/*
+ * A ruled split (LANG-023): a rule in the middle of each gap between its regions, in the theme's
+ * line colour, 2px, as long as the split; between columns it stands, between rows it lies.
+ */
+.slide .koma-split[data-ruled] > .koma:not(:first-child) {
+  position: relative;
+}
+
+.slide .koma-split[data-ruled] > .koma:not(:first-child)::after {
+  content: "";
+  position: absolute;
+  background: var(--koma-line, color-mix(in srgb, var(--koma-color) 22%, var(--koma-background)));
+  pointer-events: none;
+}
+
+.slide .koma-split[data-ruled][data-axis="x"] > .koma:not(:first-child)::after {
+  top: 0;
+  bottom: 0;
+  left: calc(-0.5 * var(--koma-split-gap) - 1px);
+  width: 2px;
+}
+
+.slide .koma-split[data-ruled][data-axis="y"] > .koma:not(:first-child)::after {
+  left: 0;
+  right: 0;
+  top: calc(-0.5 * var(--koma-split-gap) - 1px);
+  height: 2px;
+}
+
+.slide .koma-split[data-axis="x"] {
+  flex-direction: row;
+}
+
+.slide .koma-split[data-axis="y"] {
+  flex-direction: column;
+}
+
+.slide .koma-split > .koma {
+  min-width: 0;
+  min-height: 0;
+}
+
+/*
+ * A column or the body frame places its content down by its `align-content` (start, center,
+ * end; from the top unless written), from its own style or its theme's. Holding its content as a
+ * block, the property does it; holding a split or a lone stretched box or picture, it is a flex
+ * column, which `fit.ts` marks `data-align` from the same value. Aligned, its last block keeps no
+ * space below it, so the content as seen is what sits in the middle or at the end (LANG-023).
+ */
+.slide .koma:is([data-tag="col"], [data-tag="main"])[data-align="center"] {
+  justify-content: safe center;
+}
+
+.slide .koma:is([data-tag="col"], [data-tag="main"])[data-align="end"] {
+  justify-content: safe end;
+}
+
+.slide .koma:is([data-tag="title"], [data-tag="subtitle"], [data-tag="label"]) > :last-child {
+  margin-bottom: 0;
+}
+
+/*
+ * A fixed-height frame that centres text alone centres its glyphs, not its line boxes (RND-016):
+ * `fit.ts` measures how far, from the face's cap height or ideographic em box, and its blocks
+ * move by that without being laid out again.
+ */
+/* biome-ignore lint/style/noDescendingSpecificity: sets only translate, which no rule before it sets on these blocks */
+.slide [data-glyph-shift] > * {
+  translate: 0 var(--koma-glyph-shift, 0px);
+}
+
+.slide .koma:is([data-tag="col"], [data-tag="main"])[data-align] > :last-child {
+  margin-block-end: 0;
+}
+
+/* A deck's logo (LANG-025): whole, never cropped or stretched, at the top right of its place. */
+.slide .koma[data-slot="logo"] {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: a lone figure's picture keeps its own sizing: the more specific rule above wins wherever both match */
+.slide .koma[data-slot="logo"] img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/*
+ * The leading of titles and subtitles follows the deck's language (THM-017): Japanese, written as
+ * `lang: ja`, sets them looser than any other language or none, the same on every layout; only
+ * their size changes by place. Unweighted, so a theme's or the deck's CSS, and an element's own
+ * `style`, set their own; one value holds for a whole element, whatever scripts it mixes.
+ */
+:where(.slide) {
+  --koma-title-line-height: 1.15;
+  --koma-subtitle-line-height: 1.3;
+}
+
+:where(.slide:lang(ja):not([data-lang-default])) {
+  --koma-title-line-height: 1.25;
+  --koma-subtitle-line-height: 1.4;
+}
+
+/*
+ * A page's header (LANG-005): its short label, small; its title, the
+ * topic, one line in the heading's size; its subtitle, which goes on from the title, at least as
+ * readable as the body. The title and subtitle are bold, the heaviest weight PowerPoint keeps; the
+ * label is a quiet side note over the title, in the normal weight and the muted colour, so it does
+ * not compete with the title and a `**bold**` part of it still stands out (THM-001). A section
+ * page's label is the chapter heading and the themes set it bold.
+ * Each line is set a little under its place's height, so a face whose line runs taller still fits.
+ */
+:where(.slide .koma[data-tag="label"]) {
+  font-size: var(--koma-label-size);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--koma-label-color);
+}
+
+:where(.slide .koma[data-tag="title"]) {
+  font-size: var(--koma-h2-size);
+  font-weight: 700;
+  line-height: var(--koma-title-line-height);
+  letter-spacing: -0.01em;
+}
+
+:where(.slide .koma[data-tag="subtitle"]) {
+  font-size: var(--koma-font-size);
+  font-weight: 700;
+  line-height: var(--koma-subtitle-line-height);
+  color: var(--koma-subtitle-color);
+}
+
+/*
+ * A cover's own parts (LANG-007): the people who give the talk, then where they are and when, in
+ * supporting type. Each keeps a little under its place.
+ */
+
+:where(.slide .koma[data-tag="authors"]) {
+  font-size: var(--koma-authors-size);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+:where(.slide .koma:is([data-tag="affiliations"], [data-tag="date"])) {
+  font-size: var(--koma-label-size);
+  line-height: 1.15;
+  color: var(--koma-footnote-color);
+}
+
+/*
+ * A cover's and a section divider's title stands alone on its page: larger, and its subtitle a
+ * lead. The title sits at the foot of its place, so one line or two, it stays just over its subtitle
+ * as one group, and a second line grows upward.
+ */
+:where(.slide .koma:is([data-layout="cover"], [data-layout="section"])[data-tag="title"]) {
+  align-content: end;
+  /* Room under the last line for a face whose letters reach below it. */
+  padding-bottom: 0.15em;
+  font-size: var(--koma-h1-size);
+}
+
+:where(.slide .koma:is([data-layout="cover"], [data-layout="section"])[data-tag="subtitle"]) {
+  font-size: var(--koma-lead-size);
+  font-weight: 400;
+}
+
+/*
+ * A theme may stand a cover's or a section's subtitle under a short rule in its primary colour
+ * (THM-014): as wide, as thick and as far above the subtitle's first line as the theme's
+ * `--koma-heading-rule-width`, `-height` and `-gap` say, at the start of the line or, with
+ * `--koma-heading-rule-margin-inline: auto`, in its middle. A theme that sets none draws none, and a
+ * page with no subtitle has none.
+ */
+.slide .koma:is([data-layout="cover"], [data-layout="section"])[data-tag="subtitle"]::before {
+  content: "";
+  display: block;
+  width: var(--koma-heading-rule-width, 0);
+  height: var(--koma-heading-rule-height, 0);
+  margin-bottom: var(--koma-heading-rule-gap, 0);
+  /* `auto` centres the rule, for a theme that centres its subtitles. */
+  margin-inline: var(--koma-heading-rule-margin-inline, 0);
+  background: var(--koma-primary);
+}
+
+/* Only generated semantic roots inherit the shell's typography and have no UA spacing. */
+.slide .koma > [data-koma-semantic] {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+/*
+ * Local headings share the current text size, including captions (LANG-017): a small gap below
+ * binds a heading to what follows, a wider one above sets it apart from the block before.
+ */
+.slide :is(h3, h4, h5, h6).heading {
+  font-size: inherit;
+  font-weight: 700;
+  margin: 0 0 var(--koma-local-heading-gap, 0.2em);
+}
+
+.slide
+  :is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure, .grid)
+  + :is(h3, h4, h5, h6).heading {
+  margin-top: 1.35em;
+}
+
+/*
+ * Slide text is set apart three ways, closed up together by fitting's `--list-gap-share`
+ * (LANG-017, LYT-017): a heading by its own gap, paragraphs and lists by the items' gap, display
+ * blocks (math, code, tables, quotes, diagrams, figures, grids) by the block gap above and below,
+ * the larger where a list meets one. The block before a gap gives up its own margin, so nothing
+ * adds up where margins do not collapse, as in a column's flex. Captions, table notes,
+ * footnotes, documents, posters and the parts of a grid or figure keep their own spacing.
+ */
+.slide:not([data-document-type="article"], [data-document-type="poster"])
+  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
+  > *
+  + :is(.math-display, pre, table, blockquote, .diagram, .figure, .grid) {
+  margin-top: var(--block-gap);
+}
+
+.slide:not([data-document-type="article"], [data-document-type="poster"])
+  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
+  > :is(ul, ol, dl)
+  + :is(.math-display, pre, table, blockquote, .diagram, .figure, .grid),
+.slide:not([data-document-type="article"], [data-document-type="poster"])
+  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
+  > :is(.math-display, pre, table, blockquote, .diagram, .figure, .grid)
+  + :is(ul, ol, dl) {
+  margin-top: max(var(--list-item-gap), var(--block-gap));
+}
+
+.slide:not([data-document-type="article"], [data-document-type="poster"])
+  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
+  > .heading
+  + :is(ul, ol, dl) {
+  margin-top: max(var(--koma-local-heading-gap, 0.2em), var(--list-item-gap));
+}
+
+.slide:not([data-document-type="article"], [data-document-type="poster"])
+  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
+  > :has(+ :is(.math-display, pre, table, blockquote, .diagram, .figure, .grid)),
+.slide:not([data-document-type="article"], [data-document-type="poster"])
+  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
+  > :is(.math-display, pre, table, blockquote, .diagram, .figure, .grid, .heading):has(
+    + :is(ul, ol, dl)
+  ),
+.slide:not([data-document-type="article"], [data-document-type="poster"])
+  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
+  > :is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure, .grid):has(
+    + .heading
+  ) {
+  margin-bottom: 0;
+}
+
+/*
+ * A document's or a poster's text keeps its kind's fixed spacing (PAGE-004): a paragraph or a
+ * list under a heading the heading's own gap, items the items' gap, paragraphs the paragraph gap,
+ * display blocks the block gap below them and below a heading, and a heading the space above it.
+ * The block before a heading gives up its own margin, so nothing adds up where margins do not
+ * collapse, as in a column's flex.
+ */
+.slide:is([data-document-type="article"], [data-document-type="poster"])
+  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
+  > :is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure, .grid):has(
+    + .heading
+  ) {
+  margin-bottom: 0;
+}
+
+.slide:is([data-document-type="article"], [data-document-type="poster"])
+  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
+  > .heading:has(+ :is(.math-display, pre, table, blockquote, .diagram, .figure, .grid)) {
+  margin-bottom: var(--block-gap);
+}
+
+.slide .cm-line.md-koma-heading {
+  font-size: inherit;
+}
+
+.slide .box-invalid {
+  outline: 4px dashed var(--koma-error-color);
+}
+
+.slide .raw {
+  white-space: pre-wrap;
+  font-size: 28px;
+  color: #71717a;
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: a lone figure's picture keeps its own sizing: the more specific rule above wins wherever both match */
+.slide img {
+  max-width: 100%;
+}
+
+/* A freely placed image scales with its content width, without an inline text baseline. */
+.slide .koma-image > p {
+  margin: 0;
+  line-height: 0;
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: a lone figure's picture keeps its own sizing: the more specific rule above wins wherever both match */
+.slide .koma-image > p > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Tables (TBL-001, TBL-002). */
+.slide table {
+  /* A shared bounded grid; columns are equal unless a longest word needs more (TBL-002). */
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border-top: var(--koma-table-rule-heavy) solid var(--koma-table-rule);
+  border-bottom: var(--koma-table-rule-heavy) solid var(--koma-table-rule);
+}
+
+/*
+ * A word longer than its column breaks anywhere rather than overflow it (TBL-002). It is set on
+ * the table element written in the source, or on a Markdown table with none, and weighs nothing,
+ * so that element's own `overflow-wrap` in a theme or the deck's `css:` reaches the cells.
+ */
+:where(.slide .koma[data-tag="table"], .slide table:not(.koma[data-tag="table"] table)) {
+  overflow-wrap: anywhere;
+}
+
+/* Read each column's narrowest width with its words whole (TBL-002, render/table-columns.ts). */
+/* biome-ignore-start lint/complexity/noImportantStyles: the measure must beat any width a theme or the deck's css: sets */
+.slide table.koma-table-measure {
+  width: 0 !important;
+  table-layout: auto !important;
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: end of the rule above */
+
+/* biome-ignore-start lint/complexity/noImportantStyles: the measure must beat any wrapping a theme or the deck's css: sets */
+/* biome-ignore lint/style/noDescendingSpecificity: sets nothing the subtitle rule above sets, so their order does not matter */
+.slide table.koma-table-measure *,
+.slide table.koma-table-measure {
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: end of the rule above */
+
+/*
+ * A dash between digits ("98.61–98.96") is not a place to break (TBL-002, render/digit-dash.ts),
+ * unless the table's longest words do not fit it and its columns stay equal.
+ */
+.slide table:not([data-koma-columns-tight]) .koma-digit-run,
+.slide table.koma-table-measure .koma-digit-run {
+  white-space: nowrap;
+}
+
+.slide th,
+.slide td {
+  padding: var(--koma-table-cell-padding);
+  text-align: start;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * A table filling its written height (TBL-010, render/table-fill.ts) centres its cells' text in
+ * the rows that share the height. It weighs as the rule above, so a theme's `td` rule still wins.
+ */
+.slide :where(.koma[data-tag="table"][data-table-fill]) :is(th, td) {
+  vertical-align: middle;
+}
+
+.slide thead th {
+  border-bottom: var(--koma-table-rule-light) solid var(--koma-table-rule);
+  background: var(--koma-table-header-background);
+}
+
+/* Preserve CSV cell line breaks and spaces as data, without interpreting them as Markdown. */
+.slide .koma-csv-table th,
+.slide .koma-csv-table td {
+  white-space: pre-wrap;
+}
+
+.slide tbody tr:nth-child(even) {
+  background: var(--koma-table-stripe);
+}
+
+/*
+ * Table styles (TBL-008): classes on a `[table]`, any of them together. Their colours and widths
+ * are tokens a theme may set; unset, they come from the theme's line, accent and page colours.
+ *   --koma-table-grid, --koma-table-grid-width: `grid`'s thin rules (the line colour, 1px).
+ *   --koma-table-striped: `striped`'s faint ground (the line colour at 35% on the page).
+ *   --koma-table-accent, --koma-table-accent-width, --koma-table-accent-header: `accent`'s
+ *     line over the table (the accent colour, 6px), the colour of the rule under it (its width
+ *     the table's own) and its header's ground (the accent at 10%).
+ * The grounds are opaque, so PowerPoint fills its cells with the same colour.
+ */
+.slide .koma[data-tag="table"].grid :is(th, td) {
+  border: var(--koma-table-grid-width, 1px) solid
+    var(
+      --koma-table-grid,
+      var(--koma-line, color-mix(in srgb, var(--koma-color) 22%, var(--koma-background)))
+    );
+}
+
+/* The header's rule stays the table's own under `grid`. */
+.slide .koma[data-tag="table"].grid thead th {
+  border-bottom: var(--koma-table-rule-light) solid var(--koma-table-rule);
+}
+
+/* The grounds are the rows', so a scaled table shows no seam between its cells. */
+.slide .koma[data-tag="table"].striped tbody tr:nth-child(even) {
+  background: var(
+    --koma-table-striped,
+    color-mix(in srgb, var(--koma-line, var(--koma-muted)) 35%, var(--koma-background))
+  );
+}
+
+.slide .koma[data-tag="table"].accent table {
+  border-top: var(--koma-table-accent-width, 6px) solid
+    var(--koma-table-accent, var(--koma-accent, var(--koma-primary)));
+  /* The rule under the table takes the same colour, at the table's own thinner width. */
+  border-bottom-color: var(--koma-table-accent, var(--koma-accent, var(--koma-primary)));
+}
+
+.slide .koma[data-tag="table"].accent thead tr {
+  background: var(
+    --koma-table-accent-header,
+    color-mix(
+      in srgb,
+      var(--koma-table-accent, var(--koma-accent, var(--koma-primary))) 10%,
+      var(--_koma-role-paper, var(--koma-background))
+    )
+  );
+}
+
+.slide .koma[data-tag="table"].accent thead th {
+  color: var(--koma-table-accent, var(--koma-accent, var(--koma-primary)));
+  font-weight: 700;
+  text-align: center;
+}
+
+.slide .koma[data-tag="table"].row-heads tbody th {
+  font-weight: 700;
+}
+
+.slide .align-left {
+  text-align: left;
+}
+
+.slide .align-center {
+  text-align: center;
+}
+
+.slide .align-right {
+  text-align: right;
+}
+
+/* Text colour roles (THM-029). The former accent class keeps its colour until migrated. */
+.slide .koma-span[data-koma-classes~="primary"],
+.slide-layer .box-editor .koma-span[data-koma-classes~="primary"] {
+  color: var(--koma-primary);
+}
+
+.slide span.accent,
+.slide span.koma-text-style-accent,
+.slide-layer .box-editor span.koma-text-style-accent {
+  color: var(--koma-accent, var(--koma-primary));
+}

@@ -1,0 +1,6 @@
+[main:
+  [figure w=25%:
+    [image src="figs/sensor-comparison.svg" alt="2台のセンサーの比較":]
+    同じ尺度で示した2台のセンサー。
+  ]
+]

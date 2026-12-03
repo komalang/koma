@@ -1,0 +1,19 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 14]
+[title: Lists inside lists]
+[subtitle: Numbered and bulleted, nested by their indent]
+[main:
+  1. Prepare the sample
+   - Cool it down
+   - Wait until it settles
+  2. Measure
+   1. Send the pulse
+   2. Record the signal
+  3. Write it up
+]

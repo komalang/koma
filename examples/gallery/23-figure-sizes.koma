@@ -1,0 +1,16 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 23]
+[title: A figure takes the width of its box]
+[subtitle: The same picture, in a narrow box and a wide one]
+[box x=5% y=36% w=20%:
+  ![A concept sketch](figs/decay.svg)
+]
+[box x=30% y=36% w=45%:
+  ![The same sketch, wider](figs/decay.svg)
+]

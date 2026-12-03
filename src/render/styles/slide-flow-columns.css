@@ -1,0 +1,24 @@
+/*
+ * Flow columns (LYT-019, LYT-021): an element, a slot or the page's flow whose CSS sets more than
+ * one column (`columns`, `column-count` or `column-width`), marked `data-flow-columns` as it is
+ * drawn, lays out what it holds in CSS columns, in reading order, instead of one flow. It takes
+ * the height its parent leaves below what comes before it, where the parent has a height of its
+ * own, and what does not fit is cut at its edge and said, never shrunk or carried on.
+ */
+.slide [data-flow-columns] {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: clip;
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: lays out only a parent of flow columns, which no rule before it lays out */
+.slide :is(.koma, .koma-content, .koma-page-flow):has(> [data-flow-columns]) {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A container as tall as its content has no column to fill first: its columns are balanced. */
+.slide [data-flow-columns][data-column-fill-unused] {
+  column-fill: balance !important;
+}

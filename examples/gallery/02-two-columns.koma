@@ -1,0 +1,38 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 02]
+[title: Two columns side by side]
+[subtitle: Each [col] is a column; two of them split the body in two]
+[main:
+  [col:
+    # Before
+    - The pulse leaves the source
+    - The sample answers
+  ]
+  [col:
+    # After
+    - The signal is recorded
+    - The signal fades
+  ]
+]
+
++++
+
+[label: Example 02]
+[title: Wider on one side]
+[subtitle: weight shares the width: 2 and 1 make two thirds and one third]
+[main:
+  [col .outline weight=2:
+    # The wide column
+    `weight=2` gives this column two shares of the width.
+  ]
+  [col .outline:
+    # Narrow
+    One share.
+  ]
+]

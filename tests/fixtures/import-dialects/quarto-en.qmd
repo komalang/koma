@@ -1,0 +1,71 @@
+---
+title: "Kelp Forest Notes"
+subtitle: "A fictional dive log"
+author:
+  - name: Ada Brightwater
+  - name: Bo Saltmarsh
+date: 2026-03-14
+format:
+  revealjs:
+    slide-level: 2
+    width: 1600
+    height: 900
+    theme: dark
+---
+
+# Background
+
+## Why kelp
+
+- Kelp grows up to $0.5$ m a day
+- It shelters **many** fish
+
+::: {.notes}
+Stress the growth rate; it surprises people.
+:::
+
+## Two sites {.smaller}
+
+:::: {.columns}
+
+::: {.column width="40%"}
+North reef
+
+- cold water
+- strong current
+:::
+
+::: {.column width="60%"}
+```{.python code-line-numbers="2"}
+sites = ["north", "south"]
+depth = {"north": 12, "south": 8}
+```
+:::
+
+::::
+
+## Results
+
+::: {.incremental}
+- Density rose by 12%
+- Urchins fell
+:::
+
+| Site | Plants |
+| --- | --- |
+| North | 31 |
+| South | 18 |
+
+$$
+d = \frac{N}{A}
+$$
+
+![](img/kelp.png){width=50%}
+
+---
+
+Thank you.
+
+::: {.callout-note}
+Data are fictional.
+:::

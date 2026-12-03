@@ -1,0 +1,27 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 27]
+[title: Footnotes at the foot of the page]
+[subtitle: A mark in the text, its note on a line of its own]
+[main:
+  Sensor A returns a signal of 6 units.[^1] A second trial changes little.[^2]
+]
+
+[^1]: An invented value, for the example.
+[^2]: Measured on three made-up nights.
+
++++
+
+[label: Example 27]
+[title: The same mark on the next page]
+[subtitle: Each page has its own notes]
+[main:
+  A label is only read on its own page, so `[^1]` can mark a new note here.[^1]
+]
+
+[^1]: This page's own first note, also invented.

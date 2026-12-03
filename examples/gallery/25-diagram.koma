@@ -1,0 +1,19 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 25]
+[title: A diagram written as text]
+[subtitle: A mermaid fence is drawn as a diagram]
+[main:
+  ```mermaid
+  flowchart LR
+  source[Pulse source] --> sample[Sample]
+  sample --> readout[Readout]
+  readout --> record[(Record)]
+  ```
+  The parts and their names are invented for the example.
+]

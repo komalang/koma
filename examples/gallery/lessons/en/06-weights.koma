@@ -1,0 +1,12 @@
+[main:
+  [col weight=2:
+    Main result
+
+    The signal rises from 4 to 9 units.
+  ]
+  [col:
+    Conditions
+
+    Same sample, same time.
+  ]
+]

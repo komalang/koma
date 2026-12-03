@@ -1,0 +1,16 @@
+===
+title: A 4:3 page
+size: 4:3
+lang: en
+paginate: true
+===
+
+[label: Example 18]
+[title: A page of 4:3]
+[subtitle: The page size is a setting of the deck]
+[main:
+  `size: 4:3` makes every page 4 wide and 3 high. Places in % follow the page.
+]
+[box .outline x=55% y=70% w=40%:
+  At x=55% y=70%
+]

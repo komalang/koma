@@ -1,0 +1,7 @@
+# Worksheet sample
+
+`worksheet.koma` and `worksheet.ja.koma` are a two-page A4 exercise sheet with its answers, in English and Japanese. They use flow columns ([LYT-019 to LYT-023, THM-032](../../docs/spec/flow-columns.md)): the folder theme in `themes/worksheet/theme.koma` writes `columns: 2` on `ws-sheet`, and each page's problems run down the first column and on into the second. The problems, values and names are fictional.
+
+The source names what each part is: `[ws-sheet:]` holds a page's flow, `[ws-head:]` the sheet header, `[ws-topic:]` a label band, `[ws-problem:]` a problem with its `#` heading as the title, `[ws-step:]` a sub-question, `[ws-answer:]` an explanation, `[ws-key:]` key points and `[ws-note:]` a note. Classes say where a part goes: `.span` crosses both columns (`column-span: all`), `.space-0` to `.space-6` set the answer lines after a problem, and `.plain` drops the ruling. Everything else is ordinary CSS in the theme: `column-fill: auto` fills the first column first, `break-inside: avoid` keeps a problem whole, `row-gap` sets the space between the parts, `margin-block-end` leaves the answer space, and a repeating gradient behind the boxes draws the ruled lines.
+
+From the repository root, run `npm run koma -- check examples/worksheet/worksheet.koma --layout` or `npm run koma -- export examples/worksheet/worksheet.ja.koma -o /tmp/worksheet.pdf`. PowerPoint export refuses the pages for the ruled gradient background, not for the columns; without it, each part is written where it is drawn.

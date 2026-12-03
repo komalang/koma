@@ -1,0 +1,17 @@
+===
+title: The talk theme
+size: 16:9
+theme: talk
+lang: en
+paginate: true
+===
+
+[title: The same text in the talk theme]
+[main:
+  A theme changes the look, never the places
+
+  `theme: talk` in the deck's settings changes the fonts, colours and sizes. The places and sizes of boxes stay as written.
+]
+[box .outline x=55% y=70% w=40%:
+  A card in the talk theme
+]

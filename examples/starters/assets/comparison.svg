@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" role="img" aria-label="Mean scores for condition A and condition B">
+  <rect width="600" height="320" fill="#fff"/>
+  <path d="M90 40V260H550" fill="none" stroke="#596979" stroke-width="3"/>
+  <path d="M170 260V140H280V260" fill="#a5b8ca"/>
+  <path d="M350 260V80H460V260" fill="#294d73"/>
+  <g font-family="sans-serif" font-size="24" fill="#17212d" text-anchor="middle">
+    <text x="225" y="122">2</text><text x="405" y="62">3</text>
+    <text x="225" y="295">A</text><text x="405" y="295">B</text>
+  </g>
+</svg>

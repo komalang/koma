@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Harbour Seals &amp; Tides</title>
+  <link rel="stylesheet" href="dist/reveal.css">
+  <style>.reveal h1 { color: teal; }</style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+      <section>
+        <h1>Harbour Seals</h1>
+        <p>A fictional field report</p>
+      </section>
+      <section data-background-color="#123">
+        <h2>Counts</h2>
+        <ul>
+          <li>North rocks: <strong>14</strong></li>
+          <li class="fragment">South rocks: <em>9</em>
+            <ul><li>two pups</li></ul>
+          </li>
+        </ul>
+        <aside class="notes">Pause after the counts.</aside>
+      </section>
+      <section>
+        <section>
+          <h2>Method</h2>
+          <pre><code class="language-python" data-trim>
+            def mean(counts):
+                return sum(counts) / len(counts)
+          </code></pre>
+        </section>
+        <section>
+          <h2>Map</h2>
+          <img src="images/rocks.png" alt="The rocks at low tide">
+          <p>See <a href="https://example.org/seals">the survey page</a>.</p>
+          <p>\[ \bar{x} = \frac{1}{n}\sum x_i \]</p>
+        </section>
+      </section>
+      <section data-markdown>
+        <textarea data-template>
+          ## Next steps
+
+          - Count again in *May*
+          - Share the data
+
+          Note: Thank the boat crew.
+        </textarea>
+      </section>
+    </div>
+  </div>
+  <script src="dist/reveal.js"></script>
+  <script>Reveal.initialize({ hash: true });</script>
+</body>
+</html>

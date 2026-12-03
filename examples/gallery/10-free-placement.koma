@@ -1,0 +1,16 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[box x=10% y=15% w=80% h=20%:
+  Free boxes use explicit coordinates, independently of the page layout.
+]
+[box .outline x=10% y=45% w=35% h=35%:
+  One card
+]
+[box .outline x=55% y=45% w=35% h=35%:
+  Another card
+]

@@ -1,0 +1,241 @@
+import { execFile } from 'node:child_process'
+import { createReadStream, createWriteStream } from 'node:fs'
+import { appendFile, rm, stat, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { pipeline } from 'node:stream/promises'
+import { promisify } from 'node:util'
+import { SPEECH_SPEEDS } from '../../../core/notes/speech-plan'
+import { ffMetadata, MEDIA_SAMPLE_RATE, type MediaChapter, mediaTimeline } from './media-timeline'
+import { type MediaEncodeRequest, mediaPngName } from './media-types'
+import { SpeechRefusal } from './providers'
+import { runSpeech } from './service'
+import { atomicSpeechFile, readSpeechSettings, type SpeechDirectories } from './storage'
+
+const runFile = promisify(execFile)
+const AUDIO_BIT_RATE = '96k'
+const YUV_FRAME_RATE = 12
+
+class MediaError extends Error {
+  constructor(readonly code: 'encoder' | 'encode' | 'empty' | 'frames') {
+    super(code)
+  }
+}
+
+export function mediaError(error: unknown) {
+  return error instanceof MediaError ? { code: error.code } : undefined
+}
+
+async function ffmpeg(request: MediaEncodeRequest, args: readonly string[], signal: AbortSignal) {
+  try {
+    return await runFile(
+      request.encoder,
+      ['-nostdin', '-hide_banner', '-loglevel', 'error', ...args],
+      {
+        cwd: request.folder,
+        signal,
+        maxBuffer: 128 * 1024,
+      },
+    )
+  } catch (error) {
+    signal.throwIfAborted()
+    throw new MediaError((error as NodeJS.ErrnoException).code === 'ENOENT' ? 'encoder' : 'encode')
+  }
+}
+
+function videoScript(chapters: readonly MediaChapter[]) {
+  const images = chapters.flatMap(({ start, end }, index) =>
+    start < end ? [{ name: mediaPngName(index), duration: (end - start) / MEDIA_SAMPLE_RATE }] : [],
+  )
+  const last = images.at(-1)?.name
+  if (!last) throw new MediaError('frames')
+  return `ffconcat version 1.0\n${images
+    .map(({ name, duration }) => `file '${name}'\nduration ${duration.toFixed(9)}\n`)
+    .join('')}file '${last}'\n`
+}
+
+async function sourceAudio(
+  request: MediaEncodeRequest,
+  dirs: SpeechDirectories,
+  signal: AbortSignal,
+) {
+  const config = join(request.folder, 'voice')
+  const settings = await readSpeechSettings(dirs.config)
+  await atomicSpeechFile(config, 'speech.json', JSON.stringify(settings))
+  const seconds: number[] = []
+  for (const [index, page] of request.pages.entries()) {
+    signal.throwIfAborted()
+    if (request.format === 'mp4') {
+      const frame = await stat(join(request.folder, mediaPngName(index))).catch(() => undefined)
+      if (!frame?.isFile() || frame.size === 0) throw new MediaError('frames')
+    }
+    const result = await runSpeech(
+      { operation: 'synthesize', parts: [...page.parts] },
+      { ...dirs, config },
+      signal,
+    )
+    if (typeof result !== 'object' || !result || !('wav' in result) || !('seconds' in result))
+      throw new MediaError('encode')
+    seconds.push(result.seconds)
+    if (result.wav)
+      await writeFile(
+        join(request.folder, `speech-${index}.wav`),
+        Buffer.from(result.wav, 'base64'),
+        { mode: 0o600 },
+      )
+  }
+  return seconds
+}
+
+async function tempoAudio(
+  request: MediaEncodeRequest,
+  seconds: readonly number[],
+  signal: AbortSignal,
+) {
+  const counts: number[] = []
+  for (const [index, length] of seconds.entries()) {
+    signal.throwIfAborted()
+    if (!length) {
+      counts.push(0)
+      continue
+    }
+    const input = `speech-${index}.wav`
+    const segment = `segment-${index}.pcm`
+    const tempo = request.speed === 1 ? [] : ['-af', `atempo=${request.speed}`]
+    await ffmpeg(
+      request,
+      ['-i', input, ...tempo, '-ac', '1', '-ar', String(MEDIA_SAMPLE_RATE), '-f', 's16le', segment],
+      signal,
+    )
+    const clip = join(request.folder, segment)
+    const samples = (await stat(clip)).size / 2
+    if (!Number.isSafeInteger(samples)) throw new MediaError('encode')
+    if (samples === 0) {
+      const silent = Math.max(1, Math.round((length * MEDIA_SAMPLE_RATE) / request.speed))
+      await writeFile(clip, Buffer.alloc(silent * 2), { mode: 0o600 })
+      counts.push(silent)
+    } else counts.push(samples)
+    await rm(join(request.folder, input))
+  }
+  return counts
+}
+
+async function joinAudio(
+  request: MediaEncodeRequest,
+  chapters: readonly MediaChapter[],
+  signal: AbortSignal,
+) {
+  const pcm = join(request.folder, 'speech.pcm')
+  await writeFile(pcm, '', { mode: 0o600 })
+  for (const [index, chapter] of chapters.entries()) {
+    signal.throwIfAborted()
+    if (chapter.voiceEnd > chapter.start) {
+      const clip = join(request.folder, `segment-${index}.pcm`)
+      await pipeline(createReadStream(clip), createWriteStream(pcm, { flags: 'a' }), { signal })
+      await rm(clip)
+    }
+    const gap = chapter.end - chapter.voiceEnd
+    if (gap) await appendFile(pcm, Buffer.alloc(gap * 2))
+  }
+}
+
+/** Called by the native worker after the document window has chosen the output file. */
+export async function encodeMedia(
+  request: MediaEncodeRequest,
+  dirs: SpeechDirectories,
+  signal: AbortSignal,
+) {
+  if (
+    !['m4a', 'mp4'].includes(request.format) ||
+    !SPEECH_SPEEDS.includes(request.speed) ||
+    !Array.isArray(request.pages) ||
+    request.pages.length < 1 ||
+    request.pages.length > 512
+  )
+    throw new SpeechRefusal({ code: 'limit' })
+  for (const row of request.pages) {
+    if (
+      !Number.isSafeInteger(row?.page) ||
+      row.page < 1 ||
+      typeof row.title !== 'string' ||
+      row.title.length > 300 ||
+      !Array.isArray(row.parts)
+    )
+      throw new SpeechRefusal({ code: 'settings' })
+  }
+  const seconds = await sourceAudio(request, dirs, signal)
+  if (!seconds.some((time) => time > 0)) throw new MediaError('empty')
+  const samples = await tempoAudio(request, seconds, signal)
+  const chapters = mediaTimeline(samples, request.speed)
+  await joinAudio(request, chapters, signal)
+  await writeFile(
+    join(request.folder, 'chapters.txt'),
+    ffMetadata(
+      chapters,
+      request.pages.map(({ page, title }) => `p${page}${title.trim() ? ` ${title}` : ''}`),
+    ),
+    { mode: 0o600 },
+  )
+  const input = ['-f', 's16le', '-ar', String(MEDIA_SAMPLE_RATE), '-ac', '1', '-i', 'speech.pcm']
+  const audioOptions = ['-c:a', 'aac', '-b:a', AUDIO_BIT_RATE, '-movflags', '+faststart']
+  if (request.format === 'm4a') {
+    await ffmpeg(
+      request,
+      [
+        ...input,
+        '-i',
+        'chapters.txt',
+        '-map',
+        '0:a',
+        '-map_metadata',
+        '1',
+        '-map_chapters',
+        '1',
+        ...audioOptions,
+        'output.m4a',
+      ],
+      signal,
+    )
+  } else {
+    await writeFile(join(request.folder, 'slides.txt'), videoScript(chapters), { mode: 0o600 })
+    const duration = (chapters.at(-1)?.end ?? 0) / MEDIA_SAMPLE_RATE
+    await ffmpeg(
+      request,
+      [
+        '-f',
+        'concat',
+        '-safe',
+        '1',
+        '-i',
+        'slides.txt',
+        ...input,
+        '-i',
+        'chapters.txt',
+        '-map',
+        '0:v',
+        '-map',
+        '1:a',
+        '-map_metadata',
+        '2',
+        '-map_chapters',
+        '2',
+        '-vf',
+        `scale=trunc(iw/2)*2:trunc(ih/2)*2,fps=${YUV_FRAME_RATE},tpad=stop_mode=clone:stop_duration=0.25`,
+        '-c:v',
+        'libx264',
+        '-pix_fmt',
+        'yuv420p',
+        '-preset',
+        'fast',
+        '-crf',
+        '28',
+        '-t',
+        String(duration),
+        ...audioOptions,
+        'output.mp4',
+      ],
+      signal,
+    )
+  }
+  signal.throwIfAborted()
+  return { seconds: (chapters.at(-1)?.end ?? 0) / MEDIA_SAMPLE_RATE, chapters: chapters.length }
+}

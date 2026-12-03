@@ -1,0 +1,30 @@
+{
+  "sans-400": {
+    "bytes": 4843760,
+    "sha256": "4e3b825b9ed96879e9f40e59f3a87b1dbbc5cf7212850a565e0021c8ca11c7e0"
+  },
+  "sans-500": {
+    "bytes": 4929300,
+    "sha256": "b5d119d9f1bfc3dc8441ab9de229f53d7b87e3d6ba5f8f032e464d5fcadebc55"
+  },
+  "sans-700": {
+    "bytes": 5095536,
+    "sha256": "876340effee38083587445f8848eec524963a61e5fdf1f0af548ce4514771e43"
+  },
+  "serif-400": {
+    "bytes": 6877308,
+    "sha256": "5fca7fd16ddf683016a912904321580e9175e884fcc6bf222d27403c1cc9368a"
+  },
+  "serif-700": {
+    "bytes": 7306612,
+    "sha256": "2a64d258bc137f730068bc02ad4ec2b7586bfc95531f55ff0918863bd89e17ad"
+  },
+  "mono-400": {
+    "bytes": 4833812,
+    "sha256": "161ec581797d3fd18ba14da159c105826286af04a9ae9f528dfca87c0e954943"
+  },
+  "mono-700": {
+    "bytes": 5084088,
+    "sha256": "c25d8141045b69616069f60599c9027da1058049bc3743393e93dc27df55a70f"
+  }
+}

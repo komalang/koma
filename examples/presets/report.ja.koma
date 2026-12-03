@@ -1,0 +1,101 @@
+===
+theme: report
+title: 架空のセンサー比較
+===
+
++++
+
+---
+layout: cover
+---
+
+[label: 研究発表]
+[title: 2種類のセンサーを比べる]
+[subtitle: 架空の測定実験]
+[authors h=5% style="line-height: 0.95":
+  山田 花子、佐藤 太郎
+]
+[affiliations style="line-height: 0.95":
+  サンプル研究所
+]
+[date style="line-height: 0.95":
+  2026年11月3日
+]
+
++++
+
+---
+layout: section
+---
+
+[label: 01 / 背景]
+[title: 小さな信号を測る]
+
++++
+
+---
+layout: content
+---
+
+[title: 測定の目的]
+[subtitle: センサーBは基準の応答により早く到達した。]
+[main:
+  - 2種類のセンサーで同じ基準信号を測定。
+  - それぞれの条件で10回ずつ繰り返した。
+  - ここで示す数値は架空のもの。
+]
+
++++
+
+---
+layout: content
+---
+
+[title: 実験の構成]
+[main:
+  [col:
+    **センサーA**
+
+    標準的な測定条件
+
+    10回の繰り返し測定
+  ]
+  [col:
+    **センサーB**
+
+    変更した測定条件
+
+    10回の繰り返し測定
+  ]
+]
+
++++
+
+---
+layout: content
+---
+
+[title: 応答の立ち上がり]
+[main:
+  [col weight=2:
+    ![架空の信号曲線](assets/signal.svg)
+  ]
+  [col:
+    この架空の例では、センサーBが同じ応答に早く達する。
+
+    2本の曲線は同じ尺度で表示。
+  ]
+]
+
++++
+
+---
+layout: content
+---
+
+[title: まとめ]
+[main:
+  - 同じ条件でセンサーを比較する。
+  - 繰り返し測定し、ばらつきを見積もる。
+  - 独立したデータで結果を検証する。
+]

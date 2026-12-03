@@ -1,0 +1,138 @@
+/*
+ * Printing the deck to PDF (EXP-001, ADR-0006): only the print deck is
+ * printed, one slide per page, with its colours. The page size is set by
+ * the print deck itself, from the deck.
+ */
+@media screen {
+  .print-deck {
+    display: none;
+  }
+}
+
+/*
+ * Each slide is one page and is never split across pages. Size containment makes Chromium treat
+ * the slide as one unbreakable piece when it prints, so it is laid out as on the canvas. Laid out
+ * as a run of page fragments instead, a picture alone in a column was not shrunk to the column's
+ * room: it ran past the page's foot, or moved to a fragment past the slide and was clipped away
+ * (LANG-023, EXP-001). The slide has its own width and height, so containment changes no size.
+ */
+.print-deck .slide {
+  contain: size;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body > :not(.print-deck) {
+    display: none;
+  }
+
+  .print-deck:not([data-layout]) .slide {
+    break-after: page;
+    print-color-adjust: exact;
+  }
+
+  .print-deck:not([data-layout]) .slide:last-child {
+    break-after: auto;
+  }
+
+  .print-deck[data-layout] .slide {
+    print-color-adjust: exact;
+  }
+
+  .print-deck .print-sheet {
+    box-sizing: border-box;
+    width: 210mm;
+    height: 297mm;
+    padding: 14mm 15mm;
+    background: #fff;
+    color: #111;
+    break-after: page;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 10mm;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .print-deck .print-sheet:last-child {
+    break-after: auto;
+  }
+
+  .print-deck .print-handout-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .print-deck .print-slot-frame {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #d0d5dd;
+    background: #fff;
+  }
+
+  .print-deck .print-slot-scale {
+    transform-origin: top left;
+  }
+
+  .print-deck .print-handout-num {
+    font-size: 10pt;
+    color: #555;
+    text-align: right;
+    width: 100%;
+  }
+
+  .print-deck .print-sheet-notes .print-notes {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    border-top: 1px solid #d0d5dd;
+    padding-top: 6mm;
+    font-size: 11pt;
+    line-height: 1.55;
+    word-break: break-word;
+  }
+
+  .print-deck .print-sheet-notes .print-notes h1,
+  .print-deck .print-sheet-notes .print-notes h2,
+  .print-deck .print-sheet-notes .print-notes h3 {
+    margin: 0.4em 0 0.2em;
+    font-size: 12pt;
+  }
+
+  .print-deck .print-sheet-notes .print-notes p,
+  .print-deck .print-sheet-notes .print-notes ul,
+  .print-deck .print-sheet-notes .print-notes ol {
+    margin: 0 0 0.5em;
+  }
+
+  .print-deck .print-sheet-handout[data-per-page="2"] {
+    justify-content: space-evenly;
+    align-items: center;
+  }
+
+  .print-deck .print-sheet-handout[data-per-page="4"] {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 8mm;
+    align-items: center;
+    justify-items: center;
+  }
+}
+
+.print-notes .koma-note-direction,
+.print-notes .koma-note-silent {
+  color: #555;
+}
+
+.print-notes .koma-note-silent {
+  border-inline-start: 1px solid #999;
+  padding-inline-start: 0.6em;
+}

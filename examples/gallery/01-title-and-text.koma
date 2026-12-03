@@ -1,0 +1,31 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 01]
+[title:
+  A label, a title, a subtitle and *inline* Markdown
+]
+[subtitle: Markdown is written inside an explicit body]
+[main:
+  It takes **bold**, *italic*, `code`, ~~struck~~ text and [a link](https://example.org).
+
+  - A bullet
+  - A nested bullet
+  - Another bullet
+
+  1. A first step
+  2. A second step
+]
+
++++
+
+[label: Example 01]
+[title: Brackets that stay text]
+[subtitle: Only a role, an id, a class or an attribute makes a box]
+[main:
+  [TODO] and [a note in brackets] stay as plain text.
+]

@@ -1,0 +1,15 @@
+[main:
+  [col weight=3:
+    [figure h=260px:
+      [chart h=204px f="exp(-x/2)" domain=(0, 6) range=(0, 1) x-title="Time (s)" y-title="Relative signal":]
+      The model curve for a lifetime of 2 s.
+    ]
+  ]
+  [col weight=2:
+    [math:
+      S(t) = S_0 e^{-t/T}
+    ]
+
+    At $t = T$ the signal is about 37% of its starting value.
+  ]
+]

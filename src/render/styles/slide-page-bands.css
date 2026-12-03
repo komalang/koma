@@ -1,0 +1,150 @@
+/*
+ * The page's three bands (THM-023, THM-024, ADR page-band-architecture): inside the page's padding
+ * stand the header, the body and the footer, one under the next. The page keeps its size, its
+ * padding and the origin of every element placed with x or y: the bands are not positioned, so
+ * the page is the containing block of what they hold.
+ *
+ * The padding is the page's `--page-padding-*` (LANG-008). Where no rule sets the bottom, it is
+ * the page number's margin, and the footer band is at least as tall as the rest of the page
+ * kind's bottom padding, so the body ends at the kind's padding while the footer is short. A page
+ * rule that writes its bottom padding sets that margin itself, and the band keeps no more room.
+ */
+:where(.slide) {
+  --koma-footer-min: max(0px, var(--koma-padding-block) - var(--koma-counter-margin));
+  /* One third of the page inside its padding, unless the theme caps the footer itself. */
+  --koma-footer-max: calc(
+    (var(--page-height, 1080px) - var(--page-padding-top) - var(--page-padding-bottom)) /
+    3
+  );
+}
+
+/* A page kept `hidden`, as the embed keeps every page but one, stays hidden. */
+:is(.slide, .slide > .page-decorations):has(> .koma-page-body):not([hidden]) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
+  padding: var(--page-padding-top) var(--page-padding-right) var(--page-padding-bottom)
+    var(--page-padding-left);
+}
+
+/* An empty header has no height. The deck's logo keeps its corner place (LANG-025). */
+:is(.slide, .page-decorations) > .koma-page-header {
+  grid-row: 1;
+  min-width: 0;
+}
+
+/*
+ * The body is always a grid: one row and one column unless the theme writes its own on
+ * `page-body`. The layout's frames are its direct children (THM-023).
+ */
+:is(.slide, .page-decorations) > .koma-page-body {
+  grid-row: 2;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+/*
+ * The header and the body take no pointer themselves; what they hold does. So what lies under
+ * them, as an element placed astray under the layout's frames (BOX-001), stays within reach.
+ */
+.slide > :is(.koma-page-header, .koma-page-body) {
+  pointer-events: none;
+}
+
+:where(.slide > :is(.koma-page-header, .koma-page-body) > *) {
+  pointer-events: auto;
+}
+
+/*
+ * A frame the theme's grid places stands in the body's one column unless the theme gives it
+ * another, so it never makes a column of its own beside the page's flow. Weightless, so the
+ * theme's `grid-column` wins.
+ */
+:where(.slide .koma-page-body > [data-grid-frame]) {
+  grid-column: 1;
+}
+
+/*
+ * The page's flow fills the whole body and adds nothing to the height of its rows (LANG-008):
+ * continuous text starts at the body's top and ends at the footer's top.
+ */
+.slide .koma-page-body > .koma-page-flow {
+  position: relative;
+  grid-area: 1 / 1 / -1 / -1;
+  contain: size;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+
+/*
+ * The footer band (THM-024): the footer group in its first column, the page number in its second,
+ * on the line of the group's last line. It grows with its content up to its cap, and the body
+ * gives up as much. It reaches right to the page number's margin, where the number has always
+ * stood, past the page's right padding.
+ */
+:is(.slide, .page-decorations) > .koma-page-footer {
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: last baseline;
+  column-gap: 1em;
+  row-gap: 0.5em;
+  min-width: 0;
+  margin-inline-end: calc(var(--koma-counter-margin) - var(--page-padding-right));
+  min-height: var(--koma-footer-min);
+  max-height: var(--koma-footer-max);
+  font-size: var(--koma-footnote-size);
+  /* Inherit theme footer overrides; the default number shares the label token. */
+  color: var(--koma-footer-color, var(--koma-label-color));
+}
+
+.slide > .koma-page-footer.with-counter {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/*
+ * The footer and then the page's footnotes, one under the next, the band's row gap apart. Past
+ * the band's cap each gives up room and its text is made smaller (LYT-017).
+ */
+.slide .koma-footer-group {
+  grid-column: 1;
+  justify-self: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: inherit;
+  min-width: 0;
+  min-height: 0;
+  max-height: var(--koma-footer-max);
+  color: var(--koma-footer-color, var(--koma-footnote-color));
+}
+
+.slide .koma-footer-group.koma-footer-notes {
+  justify-self: stretch;
+}
+
+.slide .koma-footer-group > * {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+/* Its last line ends where the page number's does: both are trimmed to their glyphs. */
+.slide .koma-footer-group > :last-child {
+  text-box-trim: trim-end;
+  text-box-edge: text;
+}
+
+/* The page number in the band's last column, the page number's margin from the page's corner. */
+.slide .page-counter {
+  grid-column: 2;
+  white-space: pre;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-box-trim: trim-end;
+  text-box-edge: text;
+}

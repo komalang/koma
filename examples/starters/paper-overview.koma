@@ -1,0 +1,274 @@
+===
+title: Reading a sensor comparison
+lang: en
+theme: default
+css: |
+  box.metric, box.takeaway {
+    padding: .55em .8em;
+    border-inline-start: .18em solid #2b6c92;
+    background: #edf5f9;
+  }
+  box.takeaway { background: #eef3ec; border-color: #4a7552; }
+  th { white-space: nowrap; }
+  figure { margin: 0; }
+===
+
++++
+
+---
+layout: content
+---
+
+[title: Reading a sensor comparison]
+
+[subtitle: A focused walkthrough from question to evidence]
+
+[main:
+  [col weight=2:
+    # The question
+
+    Does the revised acquisition protocol retain a stronger signal after smoothing?
+
+    | Condition | Acquisition | Repeats |
+    | --- | --- | ---: |
+    | A | Standard | 3 |
+    | B | Revised | 3 |
+  ]
+  [col:
+    [box .metric:
+      **One signal**
+
+      The setup and post-processing are shared across the two conditions.
+    ]
+
+    [box .takeaway:
+      **What to compare**
+
+      Start with the design, then trace the size of the difference back to the data.
+    ]
+  ]
+]
+
++++
+
+---
+layout: content
+---
+
+[title: Background and question]
+
+[subtitle: Signal strength needs a common scale]
+
+[main:
+  [col weight=2:
+    # Why compare protocols?
+
+    Changing the acquisition protocol can change the measured amplitude even if the source is stable. The comparison needs the same step input, scoring window, and processing.
+
+    [box .metric:
+      **Three matched trials**
+
+      Measurements are paired by run order to control drift.
+    ]
+  ]
+  [col:
+    [box .takeaway:
+      **Question**
+
+      At the same input level, does B yield a higher mean score?
+    ]
+
+    [box .metric:
+      **Control**
+
+      Judge both protocols against the same reference scale.
+    ]
+  ]
+]
+
++++
+
+---
+layout: content
+---
+
+[title: Objective]
+
+[subtitle: Specify the comparison before viewing results]
+
+[main:
+  [col weight=2:
+    # Primary comparison
+
+    Compare mean scores under B and A. A score is the mean measured level over the final 500 ms.
+
+    | Fixed setting | Choice |
+    | --- | --- |
+    | Inputs | Same reference pulse |
+    | Window | Final 500 ms |
+    | Scoring | One value per trial |
+  ]
+  [col:
+    [box .takeaway:
+      **Interpretation**
+
+      A higher score supports a stronger measured response in this setup.
+    ]
+
+    [box .metric:
+      **Unit of comparison**
+
+      Trials, rather than individual readings.
+    ]
+  ]
+]
+
++++
+
+---
+layout: content
+---
+
+[title: Method and assumptions]
+
+[subtitle: Hold the processing constant across conditions]
+
+[main:
+  [col weight=2:
+    # Design
+
+    Alternate protocols by run. For each trial, extract the same scoring window after the input step. Average the three trial scores for each protocol.
+
+    The comparison assumes both runs use the same input amplitude.
+  ]
+  [col:
+    [box .metric:
+      **Group mean**
+
+      [math:
+        \bar{x}_{g} = \frac{1}{n}\sum_{i=1}^{n} x_{g,i}
+      ]
+    ]
+
+    [box .takeaway:
+      **Read the index**
+
+      The group label $g$ is A or B. Each $x_{g,i}$ is one trial.
+    ]
+  ]
+]
+
++++
+
+---
+layout: content
+---
+
+[title: Results]
+
+[subtitle: B scores one point higher on the same scale]
+
+[main style="font-size: .94em":
+  [col weight=2:
+    [figure w=86%:
+      [image src="assets/comparison.svg" alt="Scores are 2 for condition A and 3 for condition B.":]
+      Mean score by condition.
+    ]
+  ]
+  [col:
+    | Condition | Mean | Trials |
+    | --- | ---: | ---: |
+    | A | 2 | 3 |
+    | B | 3 | 3 |
+
+    [box .metric:
+      **Difference**
+
+      [math:
+        \Delta = \bar{x}_{B} - \bar{x}_{A} = 3 - 2 = 1
+      ]
+    ]
+
+    [box .takeaway:
+      **Same scale**
+
+      Both protocols used the same input and scoring window.
+    ]
+  ]
+]
+
+"""
+[[ Point to the plot ]] Read each mean before giving the difference.
+"""
+
++++
+
+---
+layout: content
+---
+
+[title: Interpreting the difference]
+
+[subtitle: A measured difference should survive new conditions]
+
+[main:
+  [col weight=2:
+    # What the comparison supports
+
+    The revised protocol gives a higher mean for the tested input. A difference in mean alone does not show how repeatable the gain is at other amplitudes.
+
+    [table src="assets/comparison.csv":
+      Trial summary by condition.
+    ]
+  ]
+  [col:
+    [box .metric:
+      **3 runs per protocol**
+
+      This count leaves limited room to estimate variation.
+    ]
+
+    [box .takeaway:
+      **Follow-up**
+
+      Repeat the comparison at a second amplitude and with order reversed.
+    ]
+  ]
+]
+
++++
+
+---
+layout: content
+---
+
+[title: Takeaways and sources]
+
+[subtitle: Separate the measured result from the next decision]
+
+[main:
+  [col weight=2:
+    # Evidence trail
+
+    | Evidence | What it supports |
+    | --- | --- |
+    | Scoring protocol | A and B use the same window |
+    | Trial summary | B averages 3 and A averages 2 |
+    | Comparison plot | The scores are on the same scale |
+
+
+  ]
+  [col:
+    [box .takeaway:
+      **Takeaway**
+
+      The revised protocol raises the mean by one point in this run.
+    ]
+
+    [box .metric:
+      **Next decision**
+
+      Test whether the gain persists across input levels.
+    ]
+  ]
+]

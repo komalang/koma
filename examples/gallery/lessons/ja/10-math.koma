@@ -1,0 +1,15 @@
+[main:
+  [col weight=3:
+    [figure h=260px:
+      [chart h=204px f="exp(-x/2)" domain=(0, 6) range=(0, 1) x-title="時間（秒）" y-title="相対信号":]
+      寿命を2秒としたときの減衰曲線。
+    ]
+  ]
+  [col weight=2:
+    [math:
+      S(t) = S_0 e^{-t/T}
+    ]
+
+    時刻 $t = T$ では、信号は最初の約37%になります。
+  ]
+]

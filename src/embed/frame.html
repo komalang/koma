@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Koma pages</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #ffffff;
+      }
+      #pages > .slide {
+        transform: scale(var(--embed-scale, 1));
+        transform-origin: 0 0;
+      }
+      #pages > .slide[hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="pages"></div>
+    <script type="module" src="./frame.ts"></script>
+  </body>
+</html>

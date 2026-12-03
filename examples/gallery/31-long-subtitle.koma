@@ -1,0 +1,25 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
++++
+
+---
+layout: content
+---
+
+[label: Example 31]
+[title: Room for a longer subtitle]
+[subtitle h=9.63%:
+  A subtitle can use two lines when its height is set explicitly; move the body down to keep enough space between the two areas.
+]
+[main y=32.41% h=55.56%:
+  The layout remains content. Only this page's explicit geometry changes.
+
+  - The subtitle has enough height for its full sentence.
+  - The body starts lower and keeps the same bottom edge.
+  - The source keeps every word; subtitles are never automatically shrunk.
+]

@@ -1,0 +1,29 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 03]
+[title: Inline and display math]
+[subtitle: TeX between dollar signs]
+[main:
+  For elapsed time $t$ and a scale $T$, a simple model is
+
+  $$
+  S(t) = S_0 e^{-t/T}
+  $$
+
+  The coefficients and curve are fictional.
+]
+
++++
+
+[title: A figure and its caption]
+[main:
+  [figure w=45%:
+    [image src="figs/sensor-comparison.svg" alt="Fictional sensor comparison":]
+    Comparison of two fictional sensors.
+  ]
+]

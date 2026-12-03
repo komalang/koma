@@ -1,0 +1,14 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 30, advanced]
+[title: The space between columns]
+[subtitle: a gap style on what holds them; without it, the theme's]
+[box x=5% y=40% w=90% h=45% style="gap: 96px":
+  [col .outline: Two columns, 96 px apart]
+  [col .outline: Twice the theme's gap]
+]

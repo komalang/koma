@@ -1,0 +1,19 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 16]
+[title: Notes are not drawn on the page]
+[subtitle: A separate note block holds what only the speaker sees]
+
+[main:
+  The speaker notes of this page are written between `"""` lines. They show in the presenter view and go into the PowerPoint export.
+]
+
+"""
+Point at the curve first.
+Then say the values are invented.
+"""

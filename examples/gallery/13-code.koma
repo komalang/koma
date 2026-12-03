@@ -1,0 +1,36 @@
+===
+title: Syntax gallery
+size: 16:9
+lang: en
+paginate: true
+===
+
+[label: Example 13]
+[title: Code blocks]
+[subtitle: Three backticks, and the language to colour it by]
+[main:
+  ```python
+  def total(values):
+    """Sum fictional measurements."""
+    return sum(values)
+  ```
+]
+
++++
+
+[label: Example 13, advanced]
+[title: What a fence holds is only text]
+[subtitle: A fence of four backticks can hold one of three]
+[main:
+  ````text
+  ===
+  name: not a setting
+  ===
+  ---
+  layout: cover
+  ---
+  ```text
+  [title: not a box]
+  ```
+  ````
+]

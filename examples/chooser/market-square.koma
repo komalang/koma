@@ -1,0 +1,108 @@
+===
+type: poster
+size: A0 landscape
+theme: default
+title: Where people sit in Market Square
+lang: en
+css: |
+  page {
+    --koma-font-size: 52px;
+    font-size: var(--koma-font-size);
+    line-height: 1.35;
+  }
+  box.tint {
+    padding: .5em .7em;
+    background: #eef5f2;
+    border-inline-start: .12em solid #367569;
+  }
+  th { white-space: nowrap; }
+  figure { margin: 0; }
+===
+
+---
+layout: content
+---
+
+[title: Where people sit in Market Square]
+[subtitle: Seat use in sun and shade over four summer weekdays]
+[main:
+  [col weight=2:
+    [box .tint:
+      **Question**
+
+      The square has 48 seats: 20 under the plane trees and 28 in the open. Do people choose the shade, and does the choice change through the day?
+    ]
+    [box .tint:
+      **Method**
+
+      - Four weekdays in July, 9:00 to 18:00
+      - Every hour, two observers counted the people seated in each area
+      - The temperature in the open was noted at each count
+      - On two days, the observers also timed how long 40 people stayed
+    ]
+    [box .tint:
+      **Study conditions**
+
+      | Measure | Record |
+      | --- | --- |
+      | Shade | 20 seats |
+      | Open | 28 seats |
+      | Counts | Every hour |
+    ]
+  ]
+  [col weight=3:
+    [box .tint:
+      **What we saw**
+
+      At 13:00, 19 people sat in shade and three in the open.
+
+      - From 11:00, the shaded seats filled first.
+      - Above 26 °C, the open seats stayed mostly empty.
+      - Late in the day, use evened out.
+    ]
+    [figure:
+      [chart h=620px f="5 + 14*exp(-0.14*(x-13)^2); 3 + 0.65*(x-13)^2" labels=("Shade", "Open") domain=(9, 17) range=(0, 22) x-title=Hour y-title="Seats used":]
+      Smoothed guide to the change in seating use throughout the day.
+    ]
+    [box .tint:
+      **How long people stayed**
+
+      | Place | < 10 min | 10–30 min | > 30 min |
+      | --- | ---: | ---: | ---: |
+      | Shade | 4 | 9 | 7 |
+      | Open | 13 | 6 | 1 |
+
+      Forty people timed on two days, 20 in each place.
+    ]
+  ]
+  [col weight=2:
+    [box .tint:
+      **What it suggests**
+
+      The open seats are used in the morning and evening and stand empty in the hottest hours. People in the shade stay longer, so shade may add time in the square, not only seats.
+    ]
+    [box .tint:
+      **Occupancy at 13:00**
+
+      [math:
+        p = \frac{n_{\mathrm{seated}}}{n_{\mathrm{seats}}}
+      ]
+
+      Shade: 19 of 20 (95%)
+
+      Open: 3 of 28 (11%)
+    ]
+    [box .tint:
+      **Next**
+
+      1. Repeat before the trees leaf out.
+      2. Try four movable shades over the open seats for two weeks.
+      3. Ask people who sit why they chose their place.
+    ]
+    [box .tint:
+      **Contact**
+
+      Public Spaces Group, Rivermouth Council
+    ]
+  ]
+]

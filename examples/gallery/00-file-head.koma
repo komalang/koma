@@ -1,0 +1,16 @@
+===
+title: The head of a file
+size: 16:9
+lang: en
+paginate: true
+# A comment: kept in the file, never drawn.
+===
+
+[label: Example 00]
+[title: The deck's settings, between two === lines]
+[subtitle: Written once, at the top, for every page]
+[main:
+  The lines between the two `===` set the whole deck: `name`, `size`, `theme`, `lang`, `paginate`, and the `layout` every page starts from.
+
+  Every other example starts with the same block, shown once at the top of the gallery.
+]

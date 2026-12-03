@@ -1,0 +1,69 @@
+/* The interface tokens KomaDocs and the try-it embeds share (EMB-001, UI-001): surfaces, text,
+ * controls, spacing and the syntax colours. The app's tokens.css imports them; the embeds and
+ * komalang.org read them from here, so a sample is coloured exactly as the source pane colours it. */
+:root {
+  --ui-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --ui-text-sm: 13px;
+  --ui-text-md: 14px;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-radius-sm: 6px;
+  --ui-radius-md: 10px;
+  --ui-control-height: 28px;
+  --ui-stroke: 1px;
+  --ui-faint: 0.35;
+  --ui-bg: #fcfcfb;
+  --ui-border: #e5e2dc;
+  --ui-text: #1c1b18;
+  --ui-text-muted: #64615a;
+  --ui-danger: #b42318;
+  --ui-focus: #0c8ce9;
+  --ui-control: #fcfcfb;
+  --ui-control-hover: #efede8;
+  --ui-code-bg: #f2f0eb;
+  --ui-syntax-heading: #1e40af;
+  --ui-syntax-mark: #616161;
+  --ui-syntax-code: #9a3412;
+  --ui-syntax-link: #1d4ed8;
+  --ui-syntax-math: #7e22ce;
+  --ui-syntax-directive: #0d6d66;
+  --ui-syntax-attribute: #895307;
+  --ui-syntax-value: #127034;
+  --ui-syntax-id: #7e22ce;
+  --ui-syntax-class: #0d6d66;
+  --ui-syntax-number: #1d4ed8;
+  --ui-syntax-string: #127034;
+  --ui-syntax-meta: #666666;
+  --ui-syntax-notes: #4d6074;
+  --ui-selection: #bde3ff;
+}
+
+:root[data-appearance="dark"] {
+  --ui-bg: #191817;
+  --ui-border: #33312d;
+  --ui-text: #f4f3ef;
+  --ui-text-muted: #a29f98;
+  --ui-danger: #f87171;
+  --ui-focus: #3aa6ff;
+  --ui-control: #242320;
+  --ui-control-hover: #2d2b28;
+  --ui-code-bg: #242320;
+  --ui-syntax-heading: #93c5fd;
+  --ui-syntax-mark: #bdbdbd;
+  --ui-syntax-code: #fdba74;
+  --ui-syntax-link: #93c5fd;
+  --ui-syntax-math: #d8b4fe;
+  --ui-syntax-directive: #5eead4;
+  --ui-syntax-attribute: #fcd34d;
+  --ui-syntax-value: #86efac;
+  --ui-syntax-id: #d8b4fe;
+  --ui-syntax-class: #5eead4;
+  --ui-syntax-number: #93c5fd;
+  --ui-syntax-string: #86efac;
+  --ui-syntax-meta: #b3b3b3;
+  --ui-syntax-notes: #b0bfd0;
+  --ui-selection: #1f4f7a;
+}
