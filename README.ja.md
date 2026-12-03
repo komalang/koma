@@ -58,12 +58,14 @@ Koma は Apache License 2.0（`LICENSE`）で提供します。第三者のラ�
 
 ## 開発
 
-このパッケージは Koma リポジトリーからビルドします。ルートで実行します：
+`.nvmrc` に指定された Node.js を使い、リポジトリーのルートで実行します。
 
 ```sh
+npm ci
+npm test
 npm run koma:typecheck    # 公開側の単独型検査
 npm run koma:build        # CLI とライブラリー（dist-cli/）、書き出しページ（dist/）
 npm run koma:pack-check   # パッケージ化し、内容を検査し、リポジトリー外にインストールして各コマンドを実行する
 ```
 
-KomaDocs アプリへの実行時・型の依存はありません（`scripts/language-side.test.mjs`・`npm run deps`・`npm run koma:pack-check` で検証）。
+KomaDocs アプリへの実行時・型の依存はありません。パッケージ検査では、チェックアウトの外に tarball をインストールしてライブラリーと CLI を検証します。

@@ -62,7 +62,7 @@
     "build": "npm run build:cli && npm run build:export",
     "build:cli": "vite build --config vite.config.ts --logLevel warn",
     "build:export": "cd ../.. && KOMA_SKIP_FONT_SLICES=1 vite build --mode koma --outDir packages/koma/dist --emptyOutDir --logLevel error",
-    "test": "vitest run --config ../../vite.config.ts ../../src/core/lang ../../src/core/notes ../../src/core/model ../../src/core/themes ../../src/import ../../src/io/public"
+    "test": "cd ../.. && vitest run --passWithNoTests=false src/core/lang src/core/notes src/core/model src/core/themes src/import src/io/public"
   },
   "dependencies": {
     "@lezer/markdown": "1.8.1",

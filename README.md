@@ -58,12 +58,14 @@ Koma is licensed under the Apache License 2.0 (`LICENSE`). Third-party notices a
 
 ## Development
 
-This package is built from the Koma repository. From its root:
+Use the Node.js version in `.nvmrc`. From the repository root:
 
 ```sh
+npm ci
+npm test
 npm run koma:typecheck    # Standalone TypeScript check of the public side
 npm run koma:build        # The CLI and library (dist-cli/) and the export page (dist/)
 npm run koma:pack-check   # Pack, check the contents, install outside the repository and run each command
 ```
 
-The package has no runtime or type dependency on the KomaDocs app (enforced by `scripts/language-side.test.mjs`, `npm run deps` and `npm run koma:pack-check`).
+The package has no runtime or type dependency on the KomaDocs app. The pack check installs the tarball outside the checkout and tests the installed library and CLI.
