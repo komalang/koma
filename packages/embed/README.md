@@ -83,7 +83,7 @@ The package's own licence is not decided yet. Third-party notices are in `dist/n
 
 ## Development
 
-This package is built from the Koma repository's `src/embed/`. From its root:
+This package is built from the Koma repository's `packages/koma/src/embed/`. From its root:
 
 ```sh
 npm run embed:build       # The loader, chunks, frame, font slices and notices (dist/)

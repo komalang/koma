@@ -415,340 +415,343 @@
   ],
   "lessons": {
     "title": {
-      "en": "Learn by editing",
-      "ja": "編集しながら覚える"
+      "en": "Getting Started with KomaDocs",
+      "ja": "はじめてのKomaDocs"
     },
     "groups": {
-      "basics": {
-        "en": "Basics",
-        "ja": "基本"
+      "start": {
+        "en": "First steps",
+        "ja": "はじめの一歩"
+      },
+      "write": {
+        "en": "Writing",
+        "ja": "書く"
       },
       "layout": {
         "en": "Layout",
         "ja": "配置"
       },
       "content": {
-        "en": "Text and figures",
-        "ja": "文章と図"
+        "en": "Tables, figures and math",
+        "ja": "表・図・数式"
       },
       "gui": {
-        "en": "On the canvas",
-        "ja": "画面で操作"
+        "en": "On the slide",
+        "ja": "スライドで操作"
       },
       "save": {
         "en": "Save and return",
         "ja": "保存と再開"
       }
     },
-    "assets": ["figs/sensor-comparison.svg", "assets/comparison.csv"],
+    "assets": ["figs/shapes.svg"],
     "items": [
       {
         "id": "01-title",
-        "group": "basics",
+        "group": "start",
         "locales": {
           "en": {
-            "title": "Edit a title",
-            "subtitle": "A small edit changes the slide immediately.",
+            "title": "Change the title",
+            "subtitle": "An edit shows on the slide at once.",
             "body": "lessons/en/01-title.koma",
-            "exercise": "Replace the title with “Sensor comparison”.",
-            "success": "The title on the slide changes; the subtitle stays the same."
+            "exercise": "Replace the title with “My first deck”.",
+            "success": "The title on the slide changes; the line below it stays the same."
           },
           "ja": {
             "title": "タイトルを変える",
-            "subtitle": "一文字の編集がスライドにすぐ反映されます。",
+            "subtitle": "編集はすぐスライドに表れます。",
             "body": "lessons/ja/01-title.koma",
-            "exercise": "title の中を「センサーの比較」に変えます。",
-            "success": "スライドのタイトルだけが変わり、subtitle はそのままです。"
+            "exercise": "title の中を「はじめての資料」に変えます。",
+            "success": "スライドのタイトルだけが変わり、その下の一文はそのままです。"
           }
         }
       },
       {
-        "id": "02-subtitle",
-        "group": "basics",
+        "id": "02-two-way",
+        "group": "start",
         "locales": {
           "en": {
-            "title": "Topic and subtitle",
-            "subtitle": "Sensor B detects weaker signals.",
-            "body": "lessons/en/02-subtitle.koma",
-            "exercise": "Change only the subtitle to a different finding.",
-            "success": "The colored sentence changes independently of the title."
+            "title": "Edit on either side",
+            "subtitle": "The slide and its source always match.",
+            "body": "lessons/en/02-two-way.koma",
+            "exercise": "Double-click this subtitle on the slide and change one word; then change it back in Source.",
+            "success": "Each edit appears in the other view straight away."
           },
           "ja": {
-            "title": "話題とサブタイトル",
-            "subtitle": "センサーBは弱い信号を検出できます。",
-            "body": "lessons/ja/02-subtitle.koma",
-            "exercise": "subtitle だけを別の結論に書き換えます。",
-            "success": "色の付いた一文だけが変わります。"
+            "title": "スライドでもソースでも",
+            "subtitle": "スライドとソースはいつも同じ内容です。",
+            "body": "lessons/ja/02-two-way.koma",
+            "exercise": "スライドでこのサブタイトルをダブルクリックして一語変え、ソースで元に戻します。",
+            "success": "どちらで編集しても、もう一方にすぐ反映されます。"
           }
         }
       },
       {
-        "id": "03-list",
-        "group": "basics",
+        "id": "03-theme",
+        "group": "start",
         "locales": {
           "en": {
-            "title": "Three observations",
-            "subtitle": "Short items make a comparison easier to follow.",
-            "body": "lessons/en/03-list.koma",
+            "title": "Change the look",
+            "subtitle": "One setting restyles every page.",
+            "body": "lessons/en/03-theme.koma",
+            "exercise": "On desktop, choose All in Source and change theme: default to theme: talk at the top.",
+            "success": "Every page changes its look; the words stay the same.",
+            "referenceBody": "Document-wide settings sit between the two `===` lines at the start of the file. The `theme` setting selects the appearance for every page. The official themes are default, talk and report."
+          },
+          "ja": {
+            "title": "見た目を変える",
+            "subtitle": "1つの設定で全ページの見た目が変わります。",
+            "body": "lessons/ja/03-theme.koma",
+            "exercise": "PCでソースの「全体」を選び、冒頭の theme: default を theme: talk に変えます。",
+            "success": "文章はそのまま、すべてのページの見た目が変わります。",
+            "referenceBody": "文書全体の設定はファイル冒頭の2本の `===` の間にあります。`theme` が全ページの見た目を指定します。公式テーマは default、talk、report です。"
+          }
+        }
+      },
+      {
+        "id": "04-save",
+        "group": "start",
+        "locales": {
+          "en": {
+            "title": "Save your work",
+            "subtitle": "A package keeps the text and figures together.",
+            "body": "lessons/en/04-save.koma",
+            "exercise": "Choose Export package from the file menu.",
+            "success": "A .komadoc file downloads; your draft stays in this browser."
+          },
+          "ja": {
+            "title": "保存する",
+            "subtitle": "パッケージに文章と図をまとめて残せます。",
+            "body": "lessons/ja/04-save.koma",
+            "exercise": "ファイルメニューで「パッケージを書き出す」を選びます。",
+            "success": ".komadoc がダウンロードされ、ブラウザーの下書きも残ります。"
+          }
+        },
+        "assets": ["figs/shapes.svg"]
+      },
+      {
+        "id": "05-list",
+        "group": "write",
+        "locales": {
+          "en": {
+            "title": "A short list",
+            "subtitle": "Short items are easy to follow.",
+            "body": "lessons/en/05-list.koma",
             "exercise": "Add one item beginning with “- ”.",
-            "success": "A fourth bullet appears."
+            "success": "A fourth item appears."
           },
           "ja": {
-            "title": "3つの観測",
-            "subtitle": "短い箇条書きで比較が読みやすくなります。",
-            "body": "lessons/ja/03-list.koma",
+            "title": "短い箇条書き",
+            "subtitle": "短い項目は読みやすくなります。",
+            "body": "lessons/ja/05-list.koma",
             "exercise": "「- 」で始まる項目を1つ加えます。",
             "success": "4つ目の項目が表示されます。"
           }
         }
       },
       {
-        "id": "04-page-break",
-        "group": "basics",
+        "id": "06-page-break",
+        "group": "write",
         "locales": {
           "en": {
-            "title": "One page at a time",
-            "subtitle": "An unindented line of three hyphens separates slides.",
-            "body": "lessons/en/04-page-break.koma",
-            "exercise": "Add a new page: write --- on a line, a blank line, and [title: New page].",
-            "success": "One additional thumbnail appears with the title “New page”.",
-            "referenceBody": "Outside protected blocks, an unindented `---` followed by a blank line starts a page. An indented `---` inside an element remains a Markdown thematic break."
+            "title": "Add a page",
+            "subtitle": "A line of +++ starts the next page.",
+            "body": "lessons/en/06-page-break.koma",
+            "exercise": "Below this page’s source, add a line with +++, a blank line and [title: New page].",
+            "success": "A new thumbnail titled “New page” appears.",
+            "referenceBody": "A `+++` line that starts at the left edge breaks the page. `---` opens page settings, and `***` draws a horizontal rule."
           },
           "ja": {
-            "title": "ページを区切る",
-            "subtitle": "0 列のハイフン3つの行でページを区切ります。",
-            "body": "lessons/ja/04-page-break.koma",
-            "exercise": "末尾に --- だけの行、空行、[title: 新しいページ] を加えます。",
+            "title": "ページを足す",
+            "subtitle": "+++ の行で次のページが始まります。",
+            "body": "lessons/ja/06-page-break.koma",
+            "exercise": "このページのソースの最後に、+++ だけの行、空行、[title: 新しいページ] を加えます。",
             "success": "「新しいページ」のサムネイルが1つ増えます。",
-            "referenceBody": "保護領域の外では 0 列の `---` の次に空行を置くとページが始まります。要素内で字下げした `---` は水平線です。"
+            "referenceBody": "行頭から書いた `+++` の行でページが変わります。`---` はページの設定、`***` は水平線です。"
           }
         }
       },
       {
-        "id": "05-columns",
+        "id": "07-columns",
         "group": "layout",
         "locales": {
           "en": {
-            "title": "Equal columns",
-            "subtitle": "Two columns share the available width equally.",
-            "body": "lessons/en/05-columns.koma",
-            "exercise": "Change “9” to “10” in the right column.",
-            "success": "Only the right column changes; both widths stay equal."
+            "title": "Side by side",
+            "subtitle": "Two columns share the width equally.",
+            "body": "lessons/en/07-columns.koma",
+            "exercise": "Change “4” to “5” in column B.",
+            "success": "Only column B changes; both columns keep the same width."
           },
           "ja": {
-            "title": "等幅の2段",
-            "subtitle": "2つの col が本文の幅を等分します。",
-            "body": "lessons/ja/05-columns.koma",
-            "exercise": "右の段の「9」を「10」に変えます。",
-            "success": "右の段だけが変わり、段の幅は等しいままです。"
+            "title": "横に並べる",
+            "subtitle": "2つの段が幅を等分します。",
+            "body": "lessons/ja/07-columns.koma",
+            "exercise": "B の段の「4」を「5」に変えます。",
+            "success": "B の段だけが変わり、段の幅は等しいままです。"
           }
         }
       },
       {
-        "id": "06-weights",
+        "id": "08-weights",
         "group": "layout",
         "locales": {
           "en": {
-            "title": "Room for the evidence",
-            "subtitle": "Weights assign more room to the main result.",
-            "body": "lessons/en/06-weights.koma",
+            "title": "Give one side more room",
+            "subtitle": "A weight sets each column’s share.",
+            "body": "lessons/en/08-weights.koma",
             "exercise": "Change weight=2 to weight=3.",
-            "success": "The left column receives three shares and the right one share."
+            "success": "Column A takes three shares and column B one."
           },
           "ja": {
-            "title": "証拠を大きく見せる",
-            "subtitle": "weight で主役の段を広くできます。",
-            "body": "lessons/ja/06-weights.koma",
+            "title": "片方を広くする",
+            "subtitle": "weight で段の幅の割合を決めます。",
+            "body": "lessons/ja/08-weights.koma",
             "exercise": "weight=2 を weight=3 に変えます。",
-            "success": "左の段が3、右の段が1の割合になります。"
+            "success": "A の段が3、B の段が1の割合になります。"
           }
         }
       },
       {
-        "id": "07-rows",
+        "id": "09-rows",
         "group": "layout",
         "locales": {
           "en": {
-            "title": "Two views of a result",
-            "subtitle": "Rows divide a column vertically.",
-            "body": "lessons/en/07-rows.koma",
-            "exercise": "Change the upper row’s label.",
-            "success": "Only the upper-left region changes."
+            "title": "Stack inside a column",
+            "subtitle": "Rows split a column from top to bottom.",
+            "body": "lessons/en/09-rows.koma",
+            "exercise": "Change the text in the upper row.",
+            "success": "Only the upper-left area changes."
           },
           "ja": {
-            "title": "結果を上下に分ける",
-            "subtitle": "row で段の中を上下に分割できます。",
-            "body": "lessons/ja/07-rows.koma",
-            "exercise": "上の row の説明を書き換えます。",
-            "success": "左上の領域だけが変わります。"
+            "title": "段の中を上下に分ける",
+            "subtitle": "row で段を上下に分けます。",
+            "body": "lessons/ja/09-rows.koma",
+            "exercise": "上の row の文を書き換えます。",
+            "success": "左上の部分だけが変わります。"
           }
         }
       },
       {
-        "id": "08-image",
+        "id": "10-image",
         "group": "content",
         "locales": {
           "en": {
-            "title": "A picture at the right size",
-            "subtitle": "A figure src path and caption stay together.",
-            "body": "lessons/en/08-image.koma",
+            "title": "Resize a figure",
+            "subtitle": "A figure keeps its picture and caption together.",
+            "body": "lessons/en/10-image.koma",
             "exercise": "Change w=25% to w=35%.",
-            "success": "The image becomes wider without changing its proportions."
+            "success": "The picture grows and keeps its proportions."
           },
           "ja": {
             "title": "図の大きさを変える",
-            "subtitle": "figure の src 参照とキャプションを一緒に書けます。",
-            "body": "lessons/ja/08-image.koma",
+            "subtitle": "figure は図とキャプションをまとめます。",
+            "body": "lessons/ja/10-image.koma",
             "exercise": "w=25% を w=35% に変えます。",
             "success": "縦横比を保ったまま図が大きくなります。"
           }
         },
-        "assets": ["figs/sensor-comparison.svg"]
+        "assets": ["figs/shapes.svg"]
       },
       {
-        "id": "09-table",
+        "id": "11-table",
         "group": "content",
         "locales": {
           "en": {
-            "title": "Compare values",
-            "subtitle": "A table keeps labels and values aligned.",
-            "body": "lessons/en/09-table.koma",
-            "exercise": "Edit the caption after the colon; the cells come from assets/comparison.csv.",
-            "success": "The caption changes while the CSV cells remain read-only."
+            "title": "Compare in a table",
+            "subtitle": "A table keeps labels and values in line.",
+            "body": "lessons/en/11-table.koma",
+            "exercise": "Change one number in column B.",
+            "success": "That cell changes; the columns stay aligned."
           },
           "ja": {
-            "title": "値を表で比べる",
-            "subtitle": "表で項目と値を揃えて比較できます。",
-            "body": "lessons/ja/09-table.koma",
-            "exercise": "コロンの後のキャプションを書き換えます。セルの値は assets/comparison.csv から読みます。",
-            "success": "キャプションが変わり、CSVのセルは読み取り専用のままです。"
-          }
-        },
-        "assets": ["assets/comparison.csv"]
-      },
-      {
-        "id": "10-math",
-        "group": "content",
-        "locales": {
-          "en": {
-            "title": "A simple model",
-            "subtitle": "TeX expresses relationships inside the slide.",
-            "body": "lessons/en/10-math.koma",
-            "exercise": "Change S_0 to A in the displayed equation.",
-            "success": "The first coefficient becomes A."
-          },
-          "ja": {
-            "title": "数式でモデルを書く",
-            "subtitle": "TeX でスライド内に関係式を書けます。",
-            "body": "lessons/ja/10-math.koma",
-            "exercise": "独立した数式の S_0 を A に変えます。",
-            "success": "式の最初の係数が A になります。"
+            "title": "表で比べる",
+            "subtitle": "表は項目と値をそろえて並べます。",
+            "body": "lessons/ja/11-table.koma",
+            "exercise": "B の列の数字を1つ変えます。",
+            "success": "そのセルだけが変わり、列はそろったままです。"
           }
         }
       },
       {
-        "id": "11-footnote",
+        "id": "12-math",
         "group": "content",
         "locales": {
           "en": {
-            "title": "Keep a source nearby",
-            "subtitle": "A footnote keeps supporting information below the body.",
-            "body": "lessons/en/11-footnote.koma",
-            "exercise": "Edit the text after `[^trial]:`.",
-            "success": "The note at the bottom changes; its marker remains linked."
+            "title": "Write a formula",
+            "subtitle": "TeX puts math on the slide.",
+            "body": "lessons/en/12-math.koma",
+            "exercise": "In the formula, change b to 1.",
+            "success": "The formula now ends in + 1."
           },
           "ja": {
-            "title": "出典を添える",
-            "subtitle": "脚注で補足情報を本文の下にまとめられます。",
-            "body": "lessons/ja/11-footnote.koma",
-            "exercise": "`[^trial]:` の後の説明を書き換えます。",
-            "success": "下部の注記が変わり、参照記号との対応は維持されます。"
+            "title": "数式を書く",
+            "subtitle": "TeX でスライドに数式を書けます。",
+            "body": "lessons/ja/12-math.koma",
+            "exercise": "数式の b を 1 に変えます。",
+            "success": "式の最後が + 1 になります。"
           }
         }
       },
       {
-        "id": "12-theme",
+        "id": "13-footnote",
         "group": "content",
         "locales": {
           "en": {
-            "title": "One theme for the deck",
-            "subtitle": "Document settings apply to all pages.",
-            "body": "lessons/en/12-theme.koma",
-            "exercise": "On desktop, choose All in Source and change theme: default to theme: talk at the top.",
-            "success": "The deck’s appearance changes while its words remain intact.",
-            "referenceBody": "Document-wide settings sit between the two `===` lines at the start of the file. The `theme` setting selects the appearance for every page. Official themes are standard, talk and report."
+            "title": "Add a note",
+            "subtitle": "A footnote keeps extra detail below the body.",
+            "body": "lessons/en/13-footnote.koma",
+            "exercise": "Edit the text after `[^note]:`.",
+            "success": "The note at the bottom changes; its marker stays linked."
           },
           "ja": {
-            "title": "資料全体のテーマ",
-            "subtitle": "文書設定は全ページに適用されます。",
-            "body": "lessons/ja/12-theme.koma",
-            "exercise": "PCでソースの「全体」を選び、冒頭の theme: default を theme: talk に変えます。",
-            "success": "文章はそのまま、資料全体の見た目が変わります。",
-            "referenceBody": "文書全体の設定はファイル冒頭の2本の `===` の間にあります。`theme` が全ページの見た目を指定します。 公式テーマは standard、talk、report です。"
+            "title": "注を添える",
+            "subtitle": "脚注で補足を本文の下にまとめます。",
+            "body": "lessons/ja/13-footnote.koma",
+            "exercise": "`[^note]:` の後の文を書き換えます。",
+            "success": "下の注が変わり、本文の記号とのつながりは保たれます。"
           }
         }
       },
       {
-        "id": "13-annotation",
+        "id": "14-annotation",
         "group": "gui",
         "locales": {
           "en": {
-            "title": "Point to the result",
-            "subtitle": "A separate text box can explain a part of a figure.",
-            "body": "lessons/en/13-annotation.koma",
-            "exercise": "Drag the annotation on the preview, then use Undo.",
-            "success": "The annotation returns to its original position; the figure does not move."
+            "title": "Point at part of a figure",
+            "subtitle": "A separate text box can label a figure.",
+            "body": "lessons/en/14-annotation.koma",
+            "exercise": "Drag the label on the slide, then use Undo.",
+            "success": "The label returns to where it was; the figure does not move."
           },
           "ja": {
-            "title": "結果に注釈を置く",
-            "subtitle": "独立した注釈の箱で図の一部を説明できます。",
-            "body": "lessons/ja/13-annotation.koma",
-            "exercise": "プレビューで注釈をドラッグし、取り消します。",
-            "success": "注釈が元の位置に戻り、図は動きません。"
+            "title": "図の一部を指す",
+            "subtitle": "別のテキストボックスで図に説明を添えられます。",
+            "body": "lessons/ja/14-annotation.koma",
+            "exercise": "スライドで説明をドラッグし、取り消します。",
+            "success": "説明が元の位置に戻り、図は動きません。"
           }
         },
-        "assets": ["figs/sensor-comparison.svg"]
+        "assets": ["figs/shapes.svg"]
       },
       {
-        "id": "14-notes",
+        "id": "15-notes",
         "group": "gui",
         "locales": {
           "en": {
-            "title": "Words for the speaker",
-            "subtitle": "Speaker notes stay separate from the audience’s slide.",
-            "body": "lessons/en/14-notes.koma",
+            "title": "Notes for the speaker",
+            "subtitle": "Speaker notes stay off the audience’s slide.",
+            "body": "lessons/en/15-notes.koma",
             "exercise": "Edit the sentence between the triple-double-quote lines.",
-            "success": "The note changes without adding text to the audience’s slide."
+            "success": "The note changes; nothing is added to the audience’s slide."
           },
           "ja": {
-            "title": "発表者だけのメモ",
-            "subtitle": "発表者ノートは観客向けのスライドに表示されません。",
-            "body": "lessons/ja/14-notes.koma",
-            "exercise": "三重引用符の行に囲まれたメモを書き換えます。",
-            "success": "ノートが変わり、観客向けのスライドには文字が増えません。"
+            "title": "発表者のメモ",
+            "subtitle": "発表者ノートは聞き手のスライドに出ません。",
+            "body": "lessons/ja/15-notes.koma",
+            "exercise": "三重引用符の行に囲まれた文を書き換えます。",
+            "success": "ノートが変わり、聞き手のスライドには何も増えません。"
           }
         }
-      },
-      {
-        "id": "15-save",
-        "group": "save",
-        "locales": {
-          "en": {
-            "title": "Keep your work",
-            "subtitle": "A document package keeps edited text and figures together.",
-            "body": "lessons/en/15-save.koma",
-            "exercise": "Choose Export package from the file menu.",
-            "success": "A .komadoc file downloads; your browser draft remains available."
-          },
-          "ja": {
-            "title": "練習を保存する",
-            "subtitle": "資料パッケージに編集した文章と図をまとめます。",
-            "body": "lessons/ja/15-save.koma",
-            "exercise": "ファイルメニューで「パッケージを書き出す」を選びます。",
-            "success": ".komadoc がダウンロードされ、ブラウザーの下書きも残ります。"
-          }
-        },
-        "assets": ["figs/sensor-comparison.svg"]
       },
       {
         "id": "16-reopen",
@@ -756,22 +759,22 @@
         "locales": {
           "en": {
             "title": "Continue later",
-            "subtitle": "Open the package to continue with its source and assets.",
+            "subtitle": "Open the package to pick up where you left off.",
             "body": "lessons/en/16-reopen.koma",
             "exercise": "Reopen your work using the route available on your device.",
-            "success": "Your edited text and the figure are both present.",
-            "referenceBody": "Open the exported .komadoc using Open. Source and referenced assets travel together. Browser drafts provide a separate recovery route; they are not a backup of unobserved external changes."
+            "success": "Your edited text and the figure are both there.",
+            "referenceBody": "Open the exported .komadoc using Open. Source and the figures it uses travel together. Browser drafts are a separate way back; they are not a backup of changes made elsewhere."
           },
           "ja": {
-            "title": "保存した資料を開く",
-            "subtitle": "パッケージを開き、原文と素材を使って再開します。",
+            "title": "続きから開く",
+            "subtitle": "パッケージを開くと続きから編集できます。",
             "body": "lessons/ja/16-reopen.koma",
             "exercise": "「開く」で .komadoc を選びます。",
-            "success": "編集した文章と図が開きます。",
-            "referenceBody": "ファイルメニューで .komadoc を開くと、原文と素材がそろいます。\n\n下書きからも再開できます。"
+            "success": "編集した文章と図がそろって開きます。",
+            "referenceBody": "ファイルメニューで .komadoc を開くと、ソースと図がそろいます。\n\n下書きからも再開できます。"
           }
         },
-        "assets": ["figs/sensor-comparison.svg"]
+        "assets": ["figs/shapes.svg"]
       }
     ]
   }

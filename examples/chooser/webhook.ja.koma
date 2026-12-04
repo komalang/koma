@@ -1,0 +1,243 @@
+===
+title: Webhook の再試行設計
+lang: ja
+theme: talk
+layout: blank
+css: |
+  page {
+    --ink: #e2e8f0;
+    --muted: #94a3b8;
+    --panel: #1e293b;
+    --line: #334155;
+    --sky: #38bdf8;
+    --amber: #fbbf24;
+    --mint: #34d399;
+    --rose: #fb7185;
+    --koma-font-size: 21px;
+    --koma-code-size: 18px;
+    --koma-code-background: #f8fafc;
+    font-size: var(--koma-font-size);
+    line-height: 1.5;
+    color: var(--ink);
+    background: #0f172a;
+    padding: 52px 72px 34px;
+  }
+  box.sheet { display: flex; flex-direction: column; height: 100%; row-gap: 22px; text-align: left; }
+
+  box.head { display: flex; flex-direction: row; justify-content: space-between; column-gap: 32px; align-items: flex-end; padding-bottom: 16px; border-bottom: 2px solid var(--line); }
+  box.eyebrow { font-size: .95em; font-weight: 700; letter-spacing: .06em; color: var(--sky); }
+  box.ttl { font-size: 2.55em; font-weight: 700; line-height: 1.2; color: #fff; }
+  box.titles { flex: 1; row-gap: 6px; }
+  box.tag { flex: none; padding: 8px 18px; border: 2px solid #065f46; border-radius: 8px; background: #052e2b; color: var(--mint); font-family: var(--koma-code-font); font-size: .66em; white-space: nowrap; }
+  box.panel { padding: 18px 28px; border: 2px solid var(--line); border-radius: 16px; background: var(--panel); row-gap: 8px; }
+  box.cap { font-size: .85em; color: var(--muted); }
+  box.body { flex: 1; column-gap: 40px; align-items: stretch; }
+  box.points { row-gap: 0; }
+  box.point { row-gap: 4px; padding: 14px 0; border-bottom: 2px solid var(--line); }
+  box.point.end { border-bottom: 0; }
+  box.num { font-size: .8em; font-weight: 700; letter-spacing: .06em; color: var(--sky); }
+  box.num.amber { color: var(--amber); }
+  box.num.mint { color: var(--mint); }
+  box.lead { font-size: 1.25em; font-weight: 700; color: #fff; line-height: 1.3; }
+  box.text { font-size: .95em; color: #cbd5e1; }
+  box.foot { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: baseline; column-gap: 24px; padding-top: 14px; border-top: 2px solid var(--line); font-size: .8em; color: var(--muted); }
+  box.grow { flex: 1; }
+  box p { margin-block: 0; }
+  box.big { font-size: 1.18em; row-gap: 14px; padding: 26px 32px; }
+  box.big td { padding: 18px 18px; white-space: nowrap; }
+  box.sheet.tight { row-gap: 14px; }
+  box.panel.tight { padding: 14px 28px; }
+  box.point.roomy { padding: 26px 0; }
+  code { border-radius: 10px; }
+  th, td { padding: 10px 18px; border-color: var(--line); }
+  th { color: var(--muted); font-size: .8em; white-space: nowrap; }
+===
+
+[box .sheet:
+  [box .head:
+    [box .titles:
+      [box .eyebrow: ソフトウェア設計・WEBHOOK 配信]
+      [box .ttl: 同期送信のままでは、相手の障害で配信が止まる]
+    ]
+    [box .tag: v1.3 · 同期送信]
+  ]
+  [box .body:
+    [col weight=3:
+      [box .panel .grow .big:
+        [box .cap: 配信失敗の内訳（直近 4 週間）]
+
+        | 原因 | 件数 | 割合 | 現在の扱い |
+        | --- | ---: | ---: | --- |
+        | 相手サーバーの 5xx | 742 | 61% | 1 回で破棄 |
+        | 応答タイムアウト（10 秒） | 328 | 27% | 1 回で破棄 |
+        | 接続・DNS エラー | 146 | 12% | 1 回で破棄 |
+        | **合計** | **1,216** | **100%** | |
+
+        失敗の 9 割は数秒から数分で回復する一時的な障害でした。
+      ]
+    ]
+    [col weight=2:
+      [box .points:
+        [box .point .roomy:
+          [box .num: 01・受信]
+          [box .lead: 受け取ったらすぐ 202 を返す]
+          [box .text: 送信はリクエスト処理から切り離し、キューに積みます。]
+        ]
+        [box .point .roomy:
+          [box .num .amber: 02・再試行]
+          [box .lead: 一時的な失敗は自動で再送する]
+          [box .text: 間隔を広げながら、決めた回数まで送り直します。]
+        ]
+        [box .point .end .roomy:
+          [box .num .mint: 03・保管]
+          [box .lead: 上限を超えても捨てない]
+          [box .text: 退避先に残し、復旧後にまとめて再送できるようにします。]
+        ]
+      ]
+    ]
+  ]
+  [box .foot:
+    [box .grow: Webhook 再試行設計・プラットフォーム基盤]
+    [box: 1 / 3]
+  ]
+]
+
+"""
+今の作りでは、送信がリクエストの中で同期に走り、失敗はその場で捨てています。失敗の大半は一時的なものでした。
+"""
+
++++
+
+[box .sheet .tight:
+  [box .head:
+    [box .titles:
+      [box .eyebrow: ソフトウェア設計・WEBHOOK 配信]
+      [box .ttl: キュー分離と指数バックオフで配信を止めない]
+    ]
+    [box .tag: v1.4 · 非同期ワーカー]
+  ]
+  [box .panel .tight:
+    [box .cap: 配信パイプライン（受信 → キュー → ワーカー送信 → 再試行 / DLQ 退避）]
+    [diagram h=180px:
+      flowchart LR
+        A("受信 (202)<br/>ingest()") --> B("キュー投入<br/>enqueue()")
+        B --> C("ワーカー送信<br/>deliver(job)")
+        C --> D("2xx：配信完了")
+        C --> E("5xx：再試行<br/>nextDelayMs()")
+        E --> F("DLQ へ退避<br/>3 回を超えたら")
+        classDef step fill:#0f172a,stroke:#38bdf8,color:#e2e8f0
+        classDef worker fill:#0f172a,stroke:#94a3b8,color:#e2e8f0
+        classDef done fill:#052e2b,stroke:#34d399,color:#d1fae5
+        classDef retry fill:#422006,stroke:#fbbf24,color:#fef3c7
+        classDef dlq fill:#3f1d24,stroke:#fb7185,color:#ffe4e6
+        class A,B step
+        class C worker
+        class D done
+        class E retry
+        class F dlq
+        linkStyle default stroke:#94a3b8
+    ]
+  ]
+  [box .body:
+    [col weight=3:
+      [box .panel .grow:
+        [box .cap: retry.ts・図の各ステップと同じ名前]
+        [code language=ts:
+          const MAX_ATTEMPTS = 3
+
+          export function nextDelayMs(attempt: number): number {
+            return 1000 * 2 ** attempt // 1s, 2s, 4s
+          }
+
+          export async function deliver(job: WebhookJob) {
+            const res = await postWithKey(job.url, job.idempotencyKey)
+            if (res.ok) return ack(job.id)
+            if (job.attempt >= MAX_ATTEMPTS) return sendToDlq(job)
+            return enqueue(job, nextDelayMs(job.attempt))
+          }
+        ]
+      ]
+    ]
+    [col weight=2:
+      [box .points:
+        [box .point:
+          [box .num: 01・IDEMPOTENCY]
+          [box .lead: べき等キーで重複実行を防ぐ]
+          [box .text: 同じイベント ID をヘッダーに含め、再送しても課金や通知が二重に走らないようにします。]
+        ]
+        [box .point:
+          [box .num .amber: 02・BACKOFF]
+          [box .lead: 3 回の指数待機で集中を逃がす]
+          [box .text: 1 秒・2 秒・4 秒と間隔を広げ、障害中の相手へ再送が集中するのを避けます。]
+        ]
+        [box .point .end:
+          [box .num .mint: 03・RECOVERY]
+          [box .lead: 上限超えは DLQ で可視化・再送]
+          [box .text: 失敗したイベントを捨てずに退避し、復旧後に管理画面からまとめて再送します。]
+        ]
+      ]
+    ]
+  ]
+  [box .foot:
+    [box .grow: Webhook 再試行設計・プラットフォーム基盤]
+    [box: 2 / 3]
+  ]
+]
+
+"""
+[[ 図の左から ]] 受信はすぐ返し、送信はワーカーに任せます。コードの関数名は図の箱と同じです。
+"""
+
++++
+
+[box .sheet:
+  [box .head:
+    [box .titles:
+      [box .eyebrow: ソフトウェア設計・WEBHOOK 配信]
+      [box .ttl: 3 週間で段階的に切り替え、数値で判断する]
+    ]
+    [box .tag: 導入計画]
+  ]
+  [box .body:
+    [col weight=3:
+      [box .panel .grow .big:
+        [box .cap: 切り替えの段階と、次へ進む基準]
+
+        | 段階 | 新方式で送る割合 | 配信成功率 | p95 遅延 | DLQ 滞留 |
+        | --- | ---: | ---: | ---: | ---: |
+        | 1 週目 | 10% | 99.5% 以上 | 10 秒以下 | 50 件/日以下 |
+        | 2 週目 | 50% | 99.5% 以上 | 10 秒以下 | 50 件/日以下 |
+        | 3 週目 | 100% | 99.5% 以上 | 10 秒以下 | 50 件/日以下 |
+
+        各段階の終わりに 3 つの数値を確かめ、すべて満たしたときだけ次へ進みます。
+      ]
+    ]
+    [col weight=2:
+      [box .points:
+        [box .point .roomy:
+          [box .num .amber: 戻す条件]
+          [box .lead: 1 つでも 2 日続けて外れたら戻す]
+          [box .text: 切り替えは設定値だけで戻せるようにし、旧方式は 3 週目の終わりまで残します。]
+        ]
+        [box .point .roomy:
+          [box .num: 見る場所]
+          [box .lead: 3 つの数値を 1 枚のダッシュボードに]
+          [box .text: 成功率、遅延、DLQ の件数を相手先ごとに並べ、偏りに気づけるようにします。]
+        ]
+        [box .point .end .roomy:
+          [box .num .mint: 次の検討]
+          [box .lead: 相手先ごとの送信上限]
+          [box .text: 特定の相手に失敗が偏るときは、送信の速さを相手先ごとに抑えます。]
+        ]
+      ]
+    ]
+  ]
+  [box .foot:
+    [box .grow: Webhook 再試行設計・プラットフォーム基盤]
+    [box: 3 / 3]
+  ]
+]
+
+"""
+いきなり全量を切り替えず、割合を上げながら 3 つの数値で判断します。戻すのは設定だけで済みます。
+"""

@@ -1,5 +1,0 @@
-[main:
-  [table src="assets/comparison.csv":
-    条件ごとのセンサー信号。
-  ]
-]

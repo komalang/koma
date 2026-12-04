@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
 import { editorFontAssets } from './editor-font-assets.mjs'
-import { cutSlices } from './embed-fonts.mjs'
+import { APP_FACES, cutSlices, resolveAppCacheDir } from './embed-fonts.mjs'
 
 /** The list of what a device holding the app shell keeps at once, in a build. */
 export const APP_SHELL = 'app-shell.json'
@@ -25,15 +25,16 @@ export const FIRST_USE_MODULES = [
   /\/src\/app\/(?:[^/]+\/)*(AppDialogs|AppExportChoices|AppPropertiesPanel|PdfExportDialog|CompactPageStrip|NotesPanel|PresenterWindow|SlideMenu|GridWorkspace|StartChooser|PageIndicator)\.tsx$/,
   // Recover and show local drafts and GitHub covers on the first offline open (SRC-010).
   /\/src\/app\/session\/drafts\/(draft-admission|github-draft-save)\.ts$/,
-  /\/src\/app\/git\/(github-kept|github-cover-assets)\.ts$/,
+  /\/src\/app\/git\/github-kept\.ts$/,
+  /\/src\/io\/github\/github-cover-assets\.ts$/,
   /\/src\/io\/app\/(draft-list|draft-rescue-adoption)\.ts$/,
   /\/src\/present\/Presentation\.tsx$/,
   /\/src\/app\/(?:[^/]+\/)*later-(dialogs|fields|github|panels|presenting|migrations|themes)\.tsx?$/,
   // Keep the deferred example sources alongside the chooser for offline use (SLD-019).
-  /\/examples\/chooser\/(sensors|survey|linear-functions|market-square)(\.ja)?\.koma\?raw$/,
+  /\/examples\/chooser\/(webhook|signup|linear-functions|market-square)(\.ja)?\.koma\?raw$/,
   /\/examples\/starters\/(paper-overview(\.ja)?\.koma|assets\/comparison\.(svg|(ja\.)?csv))\?raw$/,
   // A deck's charts, the chart menu's kinds and what inserts one (CHT-003, CHT-005).
-  /\/src\/render\/(?:[^/]+\/)?chart-draw\.ts$/,
+  /\/packages\/koma\/src\/render\/(?:[^/]+\/)?chart-draw\.ts$/,
   /\/src\/app\/properties\/graphics\/ChartPreview\.tsx$/,
   /\/src\/core\/edit\/(?:[^/]+\/)*chart-insert\.ts$/,
   // What the editors load after the first page: completion, bracket pairs, find and replace
@@ -55,11 +56,11 @@ export const KEPT_MODULES: readonly RegExp[] = [
   /\/shiki\/dist\/langs(?:-bundle-full-[\w-]+)?\.mjs$/,
   /\/src\/app\/export\/export-runners\.ts$/,
   // Writing and opening a Koma document package (KDOC-011), fetched when first needed.
-  /\/src\/io\/public\/komadoc\.ts$/,
-  /\/src\/export\/(measure|pptx\/pptx|unheld-ends|plain-formulas|omitted-charts|html|PrintDeck)\.tsx?$/,
+  /\/packages\/koma\/src\/io\/public\/komadoc\.ts$/,
+  /\/packages\/koma\/src\/export\/(measure|pptx\/pptx|unheld-ends|plain-formulas|omitted-charts|html|PrintDeck)\.tsx?$/,
   // Formulas drawn with no network (MOB-009, EXP-004): the engine, each theme's math font, and
   // every range of the default font, which a page fetches only when a formula first needs it.
-  /\/src\/render\/math\/mathjax-(svg|fira-font|stix2-font|newcm-font)\.ts$/,
+  /\/packages\/koma\/src\/render\/math\/mathjax-(svg|fira-font|stix2-font|newcm-font)\.ts$/,
   /\/@mathjax\/mathjax-fira-font\/(?:mjs|js)\/svg\/dynamic\/[\w-]+\.js$/,
   // Japanese phrase breaks where the browser has none, as in the macOS app (THM-001).
   /\/budoux\/module\/(?:index|parser)\.js$/,
@@ -179,7 +180,9 @@ export function textFontSlices(env: NodeJS.ProcessEnv = process.env): Plugin {
     },
     async buildStart() {
       if (skipSlices) return
-      dir = await cutSlices()
+      // Every face the app draws with, the serif one too: the page's slice style is the one the
+      // font loader keeps, so a face left out here is not on the page at all (THM-001, THM-015).
+      dir = await cutSlices(resolveAppCacheDir(), APP_FACES)
       script = declareSlices(sliceFaces(readFileSync(join(dir, 'slices.css'), 'utf8')), base)
       const hash = createHash('sha256').update(script).digest('base64url').slice(0, 8)
       scriptName = `assets/text-faces-${hash}.js`

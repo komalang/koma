@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module'
 import { inject, vi } from 'vitest'
-import { registerMigrations } from '../../src/core/lang/format/migration-notes'
+import { registerMigrations } from '../../packages/koma/src/core/lang/format/migration-notes'
 import { loaded } from './time-limit'
 
 // Every reader in the tests says the notes on old forms, as the command line does (LANG-040).

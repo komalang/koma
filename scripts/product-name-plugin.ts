@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 import type { Plugin } from 'vite'
 
 /** The app's names; KomaDocs alone has them (I18N-006). */
-export const PRODUCT_FILE = 'src/core/product.ts'
+export const PRODUCT_FILE = 'packages/koma/src/core/product.ts'
 
 /**
  * Writes the app's name into its pages' `%PRODUCT_NAME%` (I18N-006). The names are read when a

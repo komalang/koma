@@ -42,7 +42,7 @@ Use slot for a named position and box for a freely placed element.
 
 ## Editing
 
-- **LYT-004 (agreed)** Show empty layout placeholders only on the editing canvas, with a muted label and faint outline (LYT-005). Show placeholders only for slots available in the layout. The footnote area has no label or outline. The labels help authors start editing, and are outside the normal rule for explanatory copy (SET-003).
+- **LYT-004 (agreed)** Show empty layout placeholders only on the editing canvas, with a muted label and faint outline (LYT-005). Show placeholders only for slots available in the layout. The footnote area has no label or outline. Name every built-in slot (label, title, subtitle, authors, affiliations, date, main, footer, and a layout's left, right and figure) in the interface's language, and follow a change of language at once; a slot named by a theme or an author shows that name. The labels help authors start editing, and are outside the normal rule for explanatory copy (SET-003).
   - Empty non-cover lead, footnote, and value areas reveal their names on hover where applicable.
   - The empty element label uses the position, font size, line height, and weight of one line of entered text, with lower opacity. Follow the current cover, section, or content layout. Omit labels from output.
   - Test: E2E checks three themes and requires label and written text to agree in size, line height, and weight, with glyph tops within 1 px.

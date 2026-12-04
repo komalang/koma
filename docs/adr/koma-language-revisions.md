@@ -31,7 +31,7 @@ The language uses its current syntax. Once a compatibility bridge is retired, ol
 
 ## Theme frames come from examples
 
-THM-011 replaced a separate `slots:` map with the position and size of authored example elements. Moving a frame edits `x`, `y`, `w` and `h` just like normal editing. Only explicit `slot=`, built-in slots and declared custom tags define a frame. The former `slots:` setting is unknown. `src/core/themes/frames.golden.json` records built-in frame values and order.
+THM-011 replaced a separate `slots:` map with the position and size of authored example elements. Moving a frame edits `x`, `y`, `w` and `h` just like normal editing. Only explicit `slot=`, built-in slots and declared custom tags define a frame. The former `slots:` setting is unknown. `packages/koma/src/core/themes/frames.golden.json` records built-in frame values and order.
 
 ## Page boundaries
 

@@ -1,23 +1,8 @@
 {
   "extends": "../../tsconfig.json",
-  "include": [
-    "../../src/koma.ts",
-    "../../src/core/lang",
-    "../../src/core/notes",
-    "../../src/core/model",
-    "../../src/core/themes",
-    "../../src/render",
-    "../../src/export",
-    "../../src/import",
-    "../../src/io/public",
-    "../../src/cli"
-  ],
-  "exclude": [
-    "../../src/cli/komadocs.ts",
-    "../../src/cli/komadocs-main.ts",
-    "../../src/cli/local-server.ts",
-    "../../**/*.test.ts",
-    "../../**/*.test.tsx",
-    "../../**/*.test-util.ts"
-  ]
+  "compilerOptions": {
+    "paths": {}
+  },
+  "include": ["src"],
+  "exclude": ["**/*.test.ts", "**/*.test.tsx", "**/*.test-util.ts"]
 }

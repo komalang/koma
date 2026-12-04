@@ -1,0 +1,6 @@
+[box #figure x=5% y=52% w=45%:
+  ![A circle labelled A and a square labelled B](figs/shapes.svg)
+]
+[box #annotation x=60% y=58% w=32%:
+  B is the square.
+]

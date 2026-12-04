@@ -151,7 +151,7 @@ Every diagnostic says how to fix it as well as what happened: what to write or c
 | --- | --- | --- | --- | --- |
 | `missing-colon` | Error | ✓ | An element-shaped line (LANG-006 (a)–(c)) has no `:`. It is not an element, goes in no bare-text box, and is not drawn. A multi-line form is held back with its content and children (LANG-005, LANG-008) | Write `:` at the end of the tag (after the name, when a known tag name is followed by a word); one fix, may change the meaning. To keep it as text, start the line with `\` |
 | `bare-word` | Warning | ✓ | A word without `=` in a tag. Its source is kept, but it does nothing (LANG-004) | Write it as `key=value` or remove it (`rtl` too; no fix offered) |
-| `group-attribute` | Warning | ✓ | An attribute other than `#id` and classes in a group's tag. Kept, but has no effect (LANG-027) | Remove it, or write it on an element inside |
+| `group-attribute` | Warning | ✓ | An attribute other than `#id`, classes, `step` and `step-effect` in a group's tag. Kept, but has no effect (LANG-027) | Remove it, or write it on an element inside |
 | `empty-group` | Warning | ✓ | A group with nothing inside. Kept, and draws nothing (LANG-027) | Remove it, or put elements in it |
 | `reserved-setting` | Warning | ✓ | The setting key `koma` is reserved for the future and sets nothing (LANG-002) | Remove the line |
 | `unsupported-declaration` | Error | ✓ | A `::: name` at the root is an unsupported declaration; its source is kept up to the matching `:::` and not applied (LANG-002) | Write CSS in the document settings' `css:` |

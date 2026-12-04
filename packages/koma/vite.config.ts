@@ -21,8 +21,8 @@ export default defineConfig({
     target: 'node22',
     rollupOptions: {
       input: {
-        index: resolve(root, 'src/koma.ts'),
-        koma: resolve(root, 'src/cli/main.ts'),
+        index: resolve(root, 'packages/koma/src/koma.ts'),
+        koma: resolve(root, 'packages/koma/src/cli/main.ts'),
       },
       output: {
         entryFileNames: '[name].mjs',

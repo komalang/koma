@@ -54,8 +54,8 @@ Noto Sans and Serif CJK JP for body and Noto Sans Mono CJK JP for code use the c
 
 ## Engine substitution
 
-- `src/render/math-engine.ts` defines `MathEngine`, `MathDrawing` and `MATH_PARTS`. Measurement and diagnostics locate the drawing through `.math-render > svg` and assistive text through `[data-math-assistive]` without engine-specific selectors.
-- `src/render/math-engine-contract.test.ts` exercises only the common interface. It checks local, sized SVG output, no network fetches, refusal of invalid TeX and unavailable glyphs, and macro isolation. Run the contract for a replacement engine.
+- `packages/koma/src/render/math-engine.ts` defines `MathEngine`, `MathDrawing` and `MATH_PARTS`. Measurement and diagnostics locate the drawing through `.math-render > svg` and assistive text through `[data-math-assistive]` without engine-specific selectors.
+- `packages/koma/src/render/math-engine-contract.test.ts` exercises only the common interface. It checks local, sized SVG output, no network fetches, refusal of invalid TeX and unavailable glyphs, and macro isolation. Run the contract for a replacement engine.
 - `render/math-dom.ts` rejects formats other than SVG. A future HTML engine requires either extending safe output and measurement to HTML or producing SVG before the sink.
 - PowerPoint display equations require self-contained SVG. A replacement without SVG needs an explicit conversion or refusal path for those equations.
 - Preserve the existing `mathFont` names or map them explicitly to equivalent fonts.

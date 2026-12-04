@@ -1,0 +1,15 @@
+[main:
+  [col weight=3:
+    [figure h=260px:
+      [chart h=204px f="x/2 + 1" domain=(0, 6) range=(0, 5) x-title=x y-title=y:]
+      The line y = x/2 + 1.
+    ]
+  ]
+  [col weight=2:
+    [math:
+      y = a x + b
+    ]
+
+    $a$ is the slope and $b$ is where the line meets the $y$-axis.
+  ]
+]

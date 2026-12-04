@@ -1,0 +1,6 @@
+[main:
+  [figure w=25%:
+    [image src="figs/shapes.svg" alt="A circle labelled A and a square labelled B":]
+    Two shapes, A and B.
+  ]
+]

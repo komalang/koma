@@ -1,0 +1,6 @@
+[main:
+  [figure w=25%:
+    [image src="figs/shapes.svg" alt="A と書かれた円と B と書かれた正方形":]
+    2つの図形、A と B。
+  ]
+]

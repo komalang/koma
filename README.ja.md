@@ -2,6 +2,8 @@
 
 **Koma** は、スライド・文書・ポスターのためのプレーンテキスト言語です。決定的なレイアウト、数式、グラフ、テーマを備え、Git の差分も読みやすく保てます。このパッケージは言語本体と `koma` コマンドで、Koma 文書の検査・整形・パッケージ化・書き出しを行います。詳しくは [komalang.org](https://komalang.org) をご覧ください。
 
+画面上で編集したい場合は、Web・macOS 対応の [KomaDocs](https://komadocs.com/) を使えます。
+
 [English README](README.md)
 
 ## インストール

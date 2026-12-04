@@ -1,15 +1,25 @@
 ===
-title: センサーの比較を読む
+title: 取得手順の比較を読む
 lang: ja
 theme: default
+paginate: true
 css: |
-  box.metric, box.takeaway {
-    padding: .55em .8em;
-    border-inline-start: .18em solid #2b6c92;
-    background: #edf5f9;
+  page {
+    --koma-primary: #1e3a5f;
+    --koma-font-size: 31px;
+    border-top: 12px solid #1e3a5f;
   }
-  box.takeaway { background: #eef3ec; border-color: #4a7552; }
-  th { white-space: nowrap; }
+  label { color: #1e3a5f; font-weight: 700; }
+  subtitle { color: #475569; font-weight: 400; }
+  box.note {
+    padding: .6em .9em;
+    border-inline-start: 6px solid #1e3a5f;
+    background: #f8fafc;
+  }
+  box.head { color: #1e3a5f; font-size: .72em; font-weight: 700; }
+  box.aside { color: #475569; font-size: .85em; }
+  table { font-size: 1em; }
+  th { color: #475569; font-size: .8em; white-space: nowrap; }
   figure { margin: 0; }
 ===
 
@@ -19,33 +29,30 @@ css: |
 layout: content
 ---
 
-[title: センサーの比較を読む]
+[label: 研究・論文紹介]
 
-[subtitle: 問い、測定、結果の順に追う]
+[footer: 論文紹介・研究ゼミ発表資料]
+
+[title: 改訂した取得手順で、残る信号は大きくなるか]
+
+[subtitle: 1 本の論文を、問い・方法・結果・解釈の順に 7 ページで読む]
 
 [main:
-  [col weight=2:
-    # 問い
-
-    取得手順を変えると、平滑化後に残る信号は大きくなるか。
-
-    | 条件 | 取得手順 | 測定回数 |
-    | --- | --- | ---: |
-    | A | 標準 | 3 |
-    | B | 改訂 | 3 |
+  [col weight=3:
+    | 項目 | 内容 |
+    | --- | --- |
+    | 問い | 平滑化後の信号は大きくなるか |
+    | 比較 | 標準 A と改訂 B、各 3 回 |
+    | 指標 | 最後の 500 ms の平均スコア |
+    | 結果 | B が A より平均で 1.0 点高い |
   ]
-  [col:
-    [box .metric:
-      **同じ入力**
+  [col weight=2:
+    [box .note:
+      [box .head: 読み進め方]
 
-      2条件に同じ信号を入れ、同じ処理で比較する。
+      設計を先に確かめ、差の大きさを測定データまでたどる。
     ]
 
-    [box .takeaway:
-      **読み進め方**
-
-      設計を先に確認し、差の大きさを測定データにたどる。
-    ]
   ]
 ]
 
@@ -55,34 +62,34 @@ layout: content
 layout: content
 ---
 
+[label: 研究・論文紹介・背景]
+
+[footer: 論文紹介・研究ゼミ発表資料]
+
 [title: 背景と問い]
 
-[subtitle: 信号の大きさを同じ尺度で比べる]
+[subtitle: 信号の大きさは、そろえた条件の下でしか比べられない]
 
 [main:
-  [col weight=2:
+  [col weight=3:
     # なぜ手順を比べるか
 
-    入力が安定していても、取得手順によって測定値は変わり得る。比べるには基準入力、集計区間、処理をそろえる。
+    入力が安定していても、取得手順によって測定値は変わり得る。比べるには、基準入力、集計区間、処理をそろえる必要がある。
 
-    [box .metric:
-      **対応のある3回**
+    [box .note:
+      [box .head: 対応のある 3 回]
 
       測定順を対応させ、ドリフトの影響を抑える。
     ]
   ]
-  [col:
-    [box .takeaway:
-      **問い**
+  [col weight=2:
+    [box .note:
+      [box .head: 問い]
 
-      入力をそろえたとき、Bの平均スコアはAより高いか。
+      入力をそろえたとき、B の平均スコアは A より高いか。
     ]
 
-    [box .metric:
-      **対照**
-
-      同じ基準尺度で両手順を評価する。
-    ]
+    [box .aside: 両手順を同じ基準尺度で評価する。]
   ]
 ]
 
@@ -92,34 +99,31 @@ layout: content
 layout: content
 ---
 
-[title: 目的]
+[label: 研究・論文紹介・目的]
 
-[subtitle: 結果を見る前に比較を定める]
+[footer: 論文紹介・研究ゼミ発表資料]
+
+[title: 比べる値を先に決める]
+
+[subtitle: 結果を見る前に、何をどの単位で比べるかを固定する]
 
 [main:
-  [col weight=2:
-    # 比較する値
-
-    BとAの平均スコアを比べる。各測定のスコアは、最後の500ミリ秒の平均値とする。
-
+  [col weight=3:
     | 固定する項目 | 設定 |
     | --- | --- |
     | 入力 | 同じ基準パルス |
-    | 区間 | 最後の500ミリ秒 |
-    | 集計 | 1回につき1つの値 |
+    | 区間 | 最後の 500 ms |
+    | 集計 | 測定 1 回につき 1 つの値 |
+    | 比較 | B と A の平均スコアの差 |
   ]
-  [col:
-    [box .takeaway:
-      **解釈**
+  [col weight=2:
+    [box .note:
+      [box .head: 比較の単位]
 
-      スコアが高ければ、この条件でより強い応答を測れたといえる。
+      個々の読み取り値ではなく、測定 1 回。
     ]
 
-    [box .metric:
-      **比較の単位**
-
-      個々の読み取り値ではなく、測定1回。
-    ]
+    [box .aside: スコアが高ければ、この条件でより強い応答を測れたといえる。]
   ]
 ]
 
@@ -129,31 +133,33 @@ layout: content
 layout: content
 ---
 
+[label: 研究・論文紹介・方法]
+
+[footer: 論文紹介・研究ゼミ発表資料]
+
 [title: 方法と仮定]
 
-[subtitle: 2条件で処理を変えない]
+[subtitle: 2 条件で処理を変えず、同じ区間から平均を求める]
 
 [main:
-  [col weight=2:
+  [col weight=3:
     # 比較設計
 
-    手順を交互に切り替え、入力が立ち上がった後の同じ区間を切り出す。各手順で3回分のスコアから平均を求める。
+    手順を交互に切り替え、入力が立ち上がった後の同じ区間を切り出す。各手順で 3 回分のスコアから平均を求める。
 
     入力の振幅は両条件で同じと仮定した。
   ]
-  [col:
-    [box .metric:
-      **条件ごとの平均**
+  [col weight=2:
+    [box .note:
+      [box .head: 条件ごとの平均]
 
       [math:
         \bar{x}_{g} = \frac{1}{n}\sum_{i=1}^{n} x_{g,i}
       ]
     ]
 
-    [box .takeaway:
-      **添字の読み方**
-
-      $g$ はAまたはB。$x_{g,i}$ は1回分のスコア。
+    [box .aside:
+      $g$ は A または B、$x_{g,i}$ は $i$ 回目のスコア、$n = 3$。
     ]
   ]
 ]
@@ -164,36 +170,36 @@ layout: content
 layout: content
 ---
 
-[title: 結果]
+[label: 研究・論文紹介・結果（対応のある 3 回測定）]
 
-[subtitle: 同じ尺度でBのスコアが1点高い]
+[footer: 論文紹介・研究ゼミ発表資料]
 
-[main style="font-size: .94em":
-  [col weight=2:
-    [figure w=86%:
-      [image src="assets/comparison.svg" alt="条件Aのスコアは2、条件Bは3。":]
-      条件ごとの平均スコア。
+[title: 改訂手順 B は同じ尺度で平均 +1.0 点高い]
+
+[subtitle: 基準入力と集計区間（最後の 500 ms）を両条件でそろえた比較]
+
+[main:
+  [col weight=11:
+    [figure w=92%:
+      [image src="assets/comparison.svg" alt="平均スコアは条件 A が 2.0、条件 B が 3.0 で、差は 1.0。":]
+      図 1：条件ごとの平均スコア（各条件 $n = 3$）
     ]
   ]
-  [col:
-    | 条件 | 平均 | 測定回数 |
-    | --- | ---: | ---: |
-    | A | 2 | 3 |
-    | B | 3 | 3 |
-
-    [box .metric:
-      **平均との差**
+  [col weight=10:
+    [box .note:
+      [box .head: 条件間の平均差]
 
       [math:
-        \Delta = \bar{x}_{B} - \bar{x}_{A} = 3 - 2 = 1
+        \Delta = \bar{x}_{\mathrm{B}} - \bar{x}_{\mathrm{A}} = 3.0 - 2.0 = 1.0
       ]
     ]
 
-    [box .takeaway:
-      **比較条件**
+    | 条件 | 平均 | 試行回数 |
+    | --- | ---: | ---: |
+    | A（標準手順） | 2.0 | 3 |
+    | **B（改訂手順）** | **3.0** | **3** |
 
-      入力と集計区間は両条件で共通。
-    ]
+    [box .aside: 入力と集計区間を固定しているため、差は取得手順の違いに帰属できる。ただし各 3 回の小標本で、再現の確認が次の課題になる。]
   ]
 ]
 
@@ -207,32 +213,30 @@ layout: content
 layout: content
 ---
 
+[label: 研究・論文紹介・解釈]
+
+[footer: 論文紹介・研究ゼミ発表資料]
+
 [title: 差をどう解釈するか]
 
-[subtitle: 別の測定条件でも差が出るかを確かめる]
+[subtitle: 別の測定条件でも差が残るかは、まだわからない]
 
 [main:
-  [col weight=2:
-    # 今回わかったこと
-
-    試した入力では、改訂した手順の平均が高い。入力の振幅を変えたときの再現性は、この差だけではわからない。
-
+  [col weight=3:
     [table src="assets/comparison.ja.csv":
       条件別の集計。
     ]
+
+    試した入力では、改訂した手順の平均が高い。入力の振幅を変えたときの再現性は、この差だけではわからない。
   ]
-  [col:
-    [box .metric:
-      **各条件3回**
-
-      ばらつきを見積もるには回数が少ない。
-    ]
-
-    [box .takeaway:
-      **追試**
+  [col weight=2:
+    [box .note:
+      [box .head: 追試]
 
       振幅を替え、測定順を逆にして同じ比較を行う。
     ]
+
+    [box .aside: 各条件 3 回では、ばらつきを見積もるには回数が少ない。]
   ]
 ]
 
@@ -242,33 +246,29 @@ layout: content
 layout: content
 ---
 
+[label: 研究・論文紹介・結論]
+
+[footer: 論文紹介・研究ゼミ発表資料]
+
 [title: 結論と根拠]
 
-[subtitle: 測定の結果と次の判断を分ける]
+[subtitle: 測定でわかったことと、次に確かめることを分ける]
 
 [main:
-  [col weight=2:
-    # 根拠をたどる
-
+  [col weight=3:
     | 資料 | 確認できること |
     | --- | --- |
     | 測定手順 | 両条件の集計区間が同じ |
-    | 測定の集計 | Bの平均が3、Aが2 |
-    | 比較図 | 同じ尺度で示した差 |
-
-
+    | 測定の集計 | B の平均が 3.0、A が 2.0 |
+    | 図 1 | 同じ尺度で示した差 |
   ]
-  [col:
-    [box .takeaway:
-      **結論**
+  [col weight=2:
+    [box .note:
+      [box .head: 結論]
 
-      今回の測定では、改訂した手順で平均が1点高かった。
+      今回の測定では、改訂した手順で平均が 1.0 点高かった。
     ]
 
-    [box .metric:
-      **次の判断**
-
-      入力の範囲を広げても差が続くか確かめる。
-    ]
+    [box .aside: 次は入力の範囲を広げ、差が続くかを確かめる。]
   ]
 ]

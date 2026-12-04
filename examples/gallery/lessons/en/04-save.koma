@@ -1,0 +1,3 @@
+[main:
+  Export package makes a .komadoc copy with the edited source and the figures it uses, speaker notes included. Your working draft stays in this browser; Save is a separate command.
+]

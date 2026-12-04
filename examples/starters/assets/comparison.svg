@@ -1,10 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" role="img" aria-label="Mean scores for condition A and condition B">
-  <rect width="600" height="320" fill="#fff"/>
-  <path d="M90 40V260H550" fill="none" stroke="#596979" stroke-width="3"/>
-  <path d="M170 260V140H280V260" fill="#a5b8ca"/>
-  <path d="M350 260V80H460V260" fill="#294d73"/>
-  <g font-family="sans-serif" font-size="24" fill="#17212d" text-anchor="middle">
-    <text x="225" y="122">2</text><text x="405" y="62">3</text>
-    <text x="225" y="295">A</text><text x="405" y="295">B</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Mean score: A 2.0, B 3.0, a difference of 1.0">
+  <rect width="640" height="420" fill="#fff"/>
+  <g stroke="#e2e8f0" stroke-width="2">
+    <path d="M90 60H600M90 135H600M90 210H600M90 285H600"/>
+  </g>
+  <path d="M90 360H600" stroke="#334155" stroke-width="3"/>
+  <g font-family="sans-serif" font-size="22" fill="#475569" text-anchor="end">
+    <text x="72" y="368">0</text><text x="72" y="293">1</text><text x="72" y="218">2</text><text x="72" y="143">3</text><text x="72" y="68">4</text>
+  </g>
+  <rect x="160" y="210" width="130" height="150" fill="#94a3b8"/>
+  <rect x="400" y="135" width="130" height="225" fill="#1e3a5f"/>
+  <path d="M290 210H372" stroke="#1e3a5f" stroke-width="2" stroke-dasharray="6 5"/>
+  <path d="M372 135V210" stroke="#1e3a5f" stroke-width="3"/>
+  <g font-family="sans-serif" font-weight="700" fill="#1e3a5f" text-anchor="middle">
+    <text x="225" y="192" font-size="30" fill="#475569">2.0</text>
+    <text x="465" y="117" font-size="30">3.0</text>
+    <text x="330" y="182" font-size="24">+1.0</text>
+    <text x="225" y="398" font-size="26" fill="#1e293b">A</text>
+    <text x="465" y="398" font-size="26" fill="#1e293b">B</text>
   </g>
 </svg>

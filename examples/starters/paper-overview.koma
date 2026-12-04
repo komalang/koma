@@ -1,15 +1,25 @@
 ===
-title: Reading a sensor comparison
+title: Reading a procedure comparison
 lang: en
 theme: default
+paginate: true
 css: |
-  box.metric, box.takeaway {
-    padding: .55em .8em;
-    border-inline-start: .18em solid #2b6c92;
-    background: #edf5f9;
+  page {
+    --koma-primary: #1e3a5f;
+    --koma-font-size: 31px;
+    border-top: 12px solid #1e3a5f;
   }
-  box.takeaway { background: #eef3ec; border-color: #4a7552; }
-  th { white-space: nowrap; }
+  label { color: #1e3a5f; font-weight: 700; }
+  subtitle { color: #475569; font-weight: 400; }
+  box.note {
+    padding: .6em .9em;
+    border-inline-start: 6px solid #1e3a5f;
+    background: #f8fafc;
+  }
+  box.head { color: #1e3a5f; font-size: .72em; font-weight: 700; }
+  box.aside { color: #475569; font-size: .85em; }
+  table { font-size: 1em; }
+  th { color: #475569; font-size: .8em; white-space: nowrap; }
   figure { margin: 0; }
 ===
 
@@ -19,33 +29,30 @@ css: |
 layout: content
 ---
 
-[title: Reading a sensor comparison]
+[label: RESEARCH · PAPER READING]
 
-[subtitle: A focused walkthrough from question to evidence]
+[footer: Paper reading · Lab seminar]
+
+[title: Does a revised procedure leave a larger signal?]
+
+[subtitle: One paper in seven pages: question, method, result, meaning]
 
 [main:
-  [col weight=2:
-    # The question
-
-    Does the revised acquisition protocol retain a stronger signal after smoothing?
-
-    | Condition | Acquisition | Repeats |
-    | --- | --- | ---: |
-    | A | Standard | 3 |
-    | B | Revised | 3 |
+  [col weight=3:
+    | Item | Summary |
+    | --- | --- |
+    | Question | Is the smoothed signal larger? |
+    | Comparison | Standard A and revised B, 3 runs each |
+    | Measure | Mean score over the last 500 ms |
+    | Result | B is 1.0 point higher on average |
   ]
-  [col:
-    [box .metric:
-      **One signal**
+  [col weight=2:
+    [box .note:
+      [box .head: HOW TO READ]
 
-      The setup and post-processing are shared across the two conditions.
+      Check the design first, then trace the difference to the data.
     ]
 
-    [box .takeaway:
-      **What to compare**
-
-      Start with the design, then trace the size of the difference back to the data.
-    ]
   ]
 ]
 
@@ -54,35 +61,35 @@ layout: content
 ---
 layout: content
 ---
+
+[label: RESEARCH · BACKGROUND]
+
+[footer: Paper reading · Lab seminar]
 
 [title: Background and question]
 
-[subtitle: Signal strength needs a common scale]
+[subtitle: Signal strength compares only under matched conditions]
 
 [main:
-  [col weight=2:
-    # Why compare protocols?
+  [col weight=3:
+    # Why compare procedures
 
-    Changing the acquisition protocol can change the measured amplitude even if the source is stable. The comparison needs the same step input, scoring window, and processing.
+    Even with a steady input, the procedure can change the reading. A fair comparison matches the reference input, the window and the processing.
 
-    [box .metric:
-      **Three matched trials**
+    [box .note:
+      [box .head: THREE PAIRED RUNS]
 
-      Measurements are paired by run order to control drift.
+      Pairing the run order limits drift.
     ]
   ]
-  [col:
-    [box .takeaway:
-      **Question**
+  [col weight=2:
+    [box .note:
+      [box .head: QUESTION]
 
-      At the same input level, does B yield a higher mean score?
+      With the input matched, is B's mean score higher than A's?
     ]
 
-    [box .metric:
-      **Control**
-
-      Judge both protocols against the same reference scale.
-    ]
+    [box .aside: Both procedures use the same reference scale.]
   ]
 ]
 
@@ -92,34 +99,31 @@ layout: content
 layout: content
 ---
 
-[title: Objective]
+[label: RESEARCH · OBJECTIVE]
 
-[subtitle: Specify the comparison before viewing results]
+[footer: Paper reading · Lab seminar]
+
+[title: Fix the comparison first]
+
+[subtitle: Decide what is compared, and per what, before seeing results]
 
 [main:
-  [col weight=2:
-    # Primary comparison
-
-    Compare mean scores under B and A. A score is the mean measured level over the final 500 ms.
-
-    | Fixed setting | Choice |
+  [col weight=3:
+    | Held fixed | Setting |
     | --- | --- |
-    | Inputs | Same reference pulse |
-    | Window | Final 500 ms |
-    | Scoring | One value per trial |
+    | Input | The same reference pulse |
+    | Window | The last 500 ms |
+    | Summary | One value per run |
+    | Comparison | B's mean score minus A's |
   ]
-  [col:
-    [box .takeaway:
-      **Interpretation**
+  [col weight=2:
+    [box .note:
+      [box .head: UNIT OF COMPARISON]
 
-      A higher score supports a stronger measured response in this setup.
+      One run, not each reading.
     ]
 
-    [box .metric:
-      **Unit of comparison**
-
-      Trials, rather than individual readings.
-    ]
+    [box .aside: A higher score means a stronger response was measured here.]
   ]
 ]
 
@@ -128,32 +132,34 @@ layout: content
 ---
 layout: content
 ---
+
+[label: RESEARCH · METHOD]
+
+[footer: Paper reading · Lab seminar]
 
 [title: Method and assumptions]
 
-[subtitle: Hold the processing constant across conditions]
+[subtitle: The same processing and window for both conditions]
 
 [main:
-  [col weight=2:
+  [col weight=3:
     # Design
 
-    Alternate protocols by run. For each trial, extract the same scoring window after the input step. Average the three trial scores for each protocol.
+    The procedures alternate, and the same window after the input settles is cut out. Each procedure's mean comes from three runs.
 
-    The comparison assumes both runs use the same input amplitude.
+    The input amplitude is assumed equal in both.
   ]
-  [col:
-    [box .metric:
-      **Group mean**
+  [col weight=2:
+    [box .note:
+      [box .head: MEAN PER CONDITION]
 
       [math:
         \bar{x}_{g} = \frac{1}{n}\sum_{i=1}^{n} x_{g,i}
       ]
     ]
 
-    [box .takeaway:
-      **Read the index**
-
-      The group label $g$ is A or B. Each $x_{g,i}$ is one trial.
+    [box .aside:
+      $g$ is A or B, $x_{g,i}$ is the score of run $i$, and $n = 3$.
     ]
   ]
 ]
@@ -164,41 +170,41 @@ layout: content
 layout: content
 ---
 
-[title: Results]
+[label: RESEARCH · RESULT (THREE PAIRED RUNS)]
 
-[subtitle: B scores one point higher on the same scale]
+[footer: Paper reading · Lab seminar]
 
-[main style="font-size: .94em":
-  [col weight=2:
-    [figure w=86%:
-      [image src="assets/comparison.svg" alt="Scores are 2 for condition A and 3 for condition B.":]
-      Mean score by condition.
+[title: Revised procedure B scores 1.0 higher on the same scale]
+
+[subtitle: Reference input and window (last 500 ms) matched in both conditions]
+
+[main:
+  [col weight=11:
+    [figure w=92%:
+      [image src="assets/comparison.svg" alt="Mean score: condition A 2.0, condition B 3.0, a difference of 1.0.":]
+      Figure 1: Mean score per condition ($n = 3$ each)
     ]
   ]
-  [col:
-    | Condition | Mean | Trials |
-    | --- | ---: | ---: |
-    | A | 2 | 3 |
-    | B | 3 | 3 |
-
-    [box .metric:
-      **Difference**
+  [col weight=10:
+    [box .note:
+      [box .head: DIFFERENCE IN MEANS]
 
       [math:
-        \Delta = \bar{x}_{B} - \bar{x}_{A} = 3 - 2 = 1
+        \Delta = \bar{x}_{\mathrm{B}} - \bar{x}_{\mathrm{A}} = 3.0 - 2.0 = 1.0
       ]
     ]
 
-    [box .takeaway:
-      **Same scale**
+    | Condition | Mean | Runs |
+    | --- | ---: | ---: |
+    | A (standard) | 2.0 | 3 |
+    | **B (revised)** | **3.0** | **3** |
 
-      Both protocols used the same input and scoring window.
-    ]
+    [box .aside: With the input and window fixed, the difference can be put down to the procedure. With three runs each, though, replication comes next.]
   ]
 ]
 
 """
-[[ Point to the plot ]] Read each mean before giving the difference.
+[[ Point at the figure ]] Check the means and their difference against the table.
 """
 
 +++
@@ -206,33 +212,31 @@ layout: content
 ---
 layout: content
 ---
+
+[label: RESEARCH · INTERPRETATION]
+
+[footer: Paper reading · Lab seminar]
 
 [title: Interpreting the difference]
 
-[subtitle: A measured difference should survive new conditions]
+[subtitle: Whether it holds under new conditions is still open]
 
 [main:
-  [col weight=2:
-    # What the comparison supports
-
-    The revised protocol gives a higher mean for the tested input. A difference in mean alone does not show how repeatable the gain is at other amplitudes.
-
+  [col weight=3:
     [table src="assets/comparison.csv":
-      Trial summary by condition.
+      Summary per condition.
     ]
+
+    For the input tried, the revised procedure's mean is higher. This difference alone says nothing about other amplitudes.
   ]
-  [col:
-    [box .metric:
-      **3 runs per protocol**
+  [col weight=2:
+    [box .note:
+      [box .head: REPLICATION]
 
-      This count leaves limited room to estimate variation.
+      Repeat with another amplitude and the run order reversed.
     ]
 
-    [box .takeaway:
-      **Follow-up**
-
-      Repeat the comparison at a second amplitude and with order reversed.
-    ]
+    [box .aside: Three runs each are too few to estimate the spread.]
   ]
 ]
 
@@ -242,33 +246,29 @@ layout: content
 layout: content
 ---
 
+[label: RESEARCH · CONCLUSION]
+
+[footer: Paper reading · Lab seminar]
+
 [title: Takeaways and sources]
 
-[subtitle: Separate the measured result from the next decision]
+[subtitle: Separate what was measured from what to check next]
 
 [main:
-  [col weight=2:
-    # Evidence trail
-
-    | Evidence | What it supports |
+  [col weight=3:
+    | Source | What it shows |
     | --- | --- |
-    | Scoring protocol | A and B use the same window |
-    | Trial summary | B averages 3 and A averages 2 |
-    | Comparison plot | The scores are on the same scale |
-
-
+    | Procedure | The same window in both |
+    | Summary | B's mean is 3.0, A's 2.0 |
+    | Figure 1 | The difference on one scale |
   ]
-  [col:
-    [box .takeaway:
-      **Takeaway**
+  [col weight=2:
+    [box .note:
+      [box .head: CONCLUSION]
 
-      The revised protocol raises the mean by one point in this run.
+      In these runs, the revised procedure scored 1.0 higher on average.
     ]
 
-    [box .metric:
-      **Next decision**
-
-      Test whether the gain persists across input levels.
-    ]
+    [box .aside: Next, widen the input range and see whether the difference holds.]
   ]
 ]

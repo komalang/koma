@@ -119,7 +119,7 @@
 
   **Details**
 
-  - Use the in-house curve renderer in `src/render/` and the formula parser in `src/core/lang/semantics/charts/formula.ts`. Keep data parsing and axis calculation in DOM-free `core/`. The renderer uses no external chart library. Measure before adding lazy loading. See [language revisions](../adr/koma-language-revisions.md).
+  - Use the in-house curve renderer in `packages/koma/src/render/` and the formula parser in `packages/koma/src/core/lang/semantics/charts/formula.ts`. Keep data parsing and axis calculation in DOM-free `core/`. The renderer uses no external chart library. Measure before adding lazy loading. See [language revisions](../adr/koma-language-revisions.md).
   - Sample function series at about one point per pixel of width, from 2 to 2,000 points, and break the line at missing values.
   - Use theme series colors `--koma-chart-1` through `--koma-chart-6` in order. If omitted, derive them from `--koma-accent` at different lightness values. Axes and ticks use thin text-colored lines. Labels use the theme's body face at a smaller size. These are theme variables under UI-004.
   - Test: Rendering checks axis, tick and legend placement and color variables. E2E checks parity across canvas, presentation, HTML and PDF and retains slide colors in dark app appearance.

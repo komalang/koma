@@ -1,52 +1,62 @@
 ===
 title: 単元 4・一次関数
 type: article
-theme: report
+theme: default
 size: A4
 lang: ja
 css: |
   page {
+    --math-font: fira;
+    --koma-gap: 1.2em;
+    --koma-line: #d8dce2;
     --koma-primary: #1b1f24;
-    --koma-secondary: #c9a227;
+    --koma-secondary: #7a828b;
     --koma-line: #8a929b;
     --koma-font-size: 12.5px;
-    --ws-rule: #c3c9d0;
-    --ws-pitch: 24px;
-    --ws-paper: #ffffff;
-    background: var(--ws-paper);
-    color: #1b1f24;
+    --ws-ink: #1b1f24;
+    --ws-rule: #b4bcc4;
+    --ws-pitch: 26px;
+    --ws-lines: 3;
+    background: #ffffff;
+    color: var(--ws-ink);
     font-size: var(--koma-font-size);
     line-height: 1.5;
     padding: 36px 40px 44px;
   }
   box.ws-sheet {
     columns: 2;
-    column-gap: 28px;
-    column-rule: 1px solid var(--koma-line);
+    column-gap: 32px;
+    column-rule: 0.75px solid var(--koma-line);
     column-fill: balance;
-    row-gap: 12px;
-    background:
-      linear-gradient(to right, transparent calc(50% - 14px), var(--ws-paper) calc(50% - 14px) calc(50% + 14px), transparent calc(50% + 14px)),
-      repeating-linear-gradient(to bottom, transparent 0 calc(var(--ws-pitch) - 1px), var(--ws-rule) calc(var(--ws-pitch) - 1px) var(--ws-pitch));
+    row-gap: 0;
   }
-  box.ws-sheet.plain { background: var(--ws-paper); }
   .span { column-span: all; }
-  box.ws-head { background: var(--ws-paper); border-bottom: 2px solid #1b1f24; padding: 0 0 6px; }
+  box.ws-head { border-bottom: 2px solid var(--ws-ink); padding: 0 0 8px; margin-block-end: 14px; }
   box.ws-head p { font-size: 0.92em; }
   box.ws-head h3 { font-size: 1.55em; margin: 0; }
-  box.ws-topic { break-after: avoid; background: #1b1f24; color: #ffffff; font-weight: 700; padding: 3px 10px; }
-  box.ws-problem, box.ws-answer, box.ws-key, box.ws-note { break-inside: avoid; background: var(--ws-paper); }
-  box.ws-problem { --ws-space: 2; row-gap: 4px; border: 1.5px solid #1b1f24; padding: 6px 12px 10px; margin-block-end: calc(var(--ws-pitch) * var(--ws-space)); }
-  box.ws-problem h3, box.ws-answer h3 { font-size: 1em; margin: 0 0 4px; padding: 2px 0; border-bottom: 1px solid #1b1f24; }
-  .space-6 { --ws-space: 6; }
-  box.ws-answer { border: 1px solid #1b1f24; row-gap: 4px; padding: 4px 10px 8px; }
-  box.ws-step { border-left: 4px solid #1b1f24; background: #f1f3f5; padding: 2px 8px; }
-  box.ws-key { border: 1.5px solid var(--koma-secondary); background: #fff8dc; padding: 6px 10px; }
-  box.ws-key h3 { font-size: 1em; color: #6b5200; margin: 0 0 4px; }
-  box.ws-note { border-top: 1px dashed #6b737c; color: #3d4550; font-size: 0.92em; padding: 4px 0 0; }
-  figure { break-inside: avoid; font-size: 0.9em; background: var(--ws-paper); }
+  box.ws-topic { break-after: avoid; font-size: 1.08em; font-weight: 700; letter-spacing: 0.02em; margin-block-end: 6px; }
+  box.ws-problem, box.ws-answer, box.ws-key, box.ws-note { break-inside: avoid; }
+  box.ws-problem, box.ws-answer { row-gap: 4px; border-top: 0.75px solid var(--ws-ink); padding: 8px 0 0; margin-block-end: 18px; }
+  box.ws-problem h3, box.ws-answer h3 { font-size: 1em; margin: 0 0 2px; }
+  box.ws-problem p, box.ws-answer p { margin: 0 0 4px; }
+  box.ws-step {
+    padding-inline-start: 1.9em;
+    text-indent: -1.9em;
+    padding-block-end: calc(var(--ws-pitch) * var(--ws-lines));
+    background: repeating-linear-gradient(to top, var(--ws-rule) 0 0.75px, transparent 0.75px var(--ws-pitch)) left bottom / 100% calc(var(--ws-pitch) * var(--ws-lines)) no-repeat;
+  }
+  box.ws-step p { margin: 0; }
+  box.ws-step.solo { padding-inline-start: 0; text-indent: 0; }
+  .lines-3 { --ws-lines: 3; }
+  .lines-4 { --ws-lines: 4; }
+  .lines-5 { --ws-lines: 5; }
+  box.ws-key { border: 1px solid var(--ws-ink); padding: 8px 12px; margin-block-end: 18px; }
+  box.ws-key h3 { font-size: 1em; margin: 0 0 4px; }
+  box.ws-key p { margin: 0 0 4px; }
+  box.ws-note { border-top: 0.75px dashed var(--ws-ink); font-size: 0.92em; padding: 4px 0 0; margin-block-end: 18px; }
+  figure { break-inside: avoid; font-size: 0.9em; margin-block-end: 18px; }
   th, td { padding: 0.2em 0.5em; }
-  box.ws-name { display: block; min-width: 12em; border-bottom: 1px solid #1b1f24; color: #6b737c; font-size: 0.85em; }
+  box.ws-name { display: block; min-width: 12em; border-bottom: 1px solid var(--ws-ink); color: #4a525b; font-size: 0.85em; }
 ===
 
 [box .ws-sheet:
@@ -90,7 +100,9 @@ css: |
   [box .ws-problem:
     # 問題 3・2 直線の交点
 
-    $y = 2x - 1$ と $y = -x + 5$ が交わる点を求めなさい。
+    [box .ws-step .solo .lines-5:
+      $y = 2x - 1$ と $y = -x + 5$ が交わる点を求めなさい。
+    ]
   ]
   [box .ws-problem:
     # 問題 4・表から読む
@@ -106,20 +118,20 @@ css: |
       (2) $y$ を $x$ の式で表し、空欄を埋めなさい。
     ]
   ]
-  [box .ws-problem .space-6:
+  [box .ws-problem:
     # 問題 5・水が減るタンク
 
     水槽に 40 L の水が入っていて、1 分ごとに 2.5 L 減ります。
-    [box .ws-step:
+    [box .ws-step .lines-4:
       (1) $t$ 分後の水の量 $V$ を式で表しなさい。
     ]
-    [box .ws-step: (2) 何分後に空になりますか。]
+    [box .ws-step .lines-4: (2) 何分後に空になりますか。]
   ]
 ]
 
 +++
 
-[box .ws-sheet .plain:
+[box .ws-sheet:
   [box .ws-head .span:
     [col weight=3:
       # 解答と解説
@@ -185,8 +197,8 @@ css: |
   [box .ws-problem:
     # 別の直線を比べる
 
-    直線 $y = 2x + 1$ と $y = -x + 7$ を比べる。交点を求め、両方の式に代入して確かめる。
+    直線 $y = 2x + 1$ と $y = -x + 7$ の交点を求め、両方の式に代入して確かめなさい。
 
-    ヒント：2つの式の右辺を等しいと置く。
+    ヒント：2つの式の右辺を等しいとおきます。
   ]
 ]

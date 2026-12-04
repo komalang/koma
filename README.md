@@ -2,6 +2,8 @@
 
 **Koma** is a plain-text language for slides, articles and posters, with deterministic layout, math, charts, themes and clean Git diffs. This package is the language and the `koma` command: it checks, formats, packs and exports Koma documents. See [komalang.org](https://komalang.org).
 
+Prefer a visual editor? Use [KomaDocs](https://komadocs.com/) on the web or on macOS.
+
 [Japanese translation](README.ja.md)
 
 ## Install

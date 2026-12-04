@@ -14,12 +14,38 @@ export declare function parse(source: string): Root
 
 /**
  * What the linter finds in a source (CLI-003): syntax and meaning alike, read through the Koma
- * AST, with the official theme the source names. The one entry point for diagnostics.
+ * AST, with the official theme the source names, or with `options.themeSource`, the text of a
+ * `theme.koma` the caller has read. The one entry point for diagnostics.
  */
-export declare function lint(source: string): Finding[]
+export declare function lint(source: string, options?: LintOptions): Finding[]
+
+/** How `lint` reads a source. */
+export interface LintOptions {
+  /** The text of an external `theme.koma` to check against, instead of the theme named. */
+  themeSource?: string
+}
 
 /** The standard form of a source (LANG-019, CLI-004); what cannot be formatted safely is kept. */
 export declare function format(source: string): string
+
+/**
+ * The changes `format` makes, for an editor to apply as one undoable step: the whole source, or
+ * only the structure a selection (UTF-16 offsets) touches (LANG-019).
+ */
+export declare function formatEdits(
+  source: string,
+  selection?: { from: number; to: number },
+): FormatEdits
+
+/** What formatting would change (LANG-019). */
+export interface FormatEdits {
+  /** Disjoint changes in source order, in UTF-16 offsets of the source given. */
+  changes: Change[]
+  /** What was left as written because it does not read as structure. */
+  skipped: Finding[]
+  /** Whether settings, a reserved block or notes that cannot be read were among them. */
+  held: boolean
+}
 
 /** A place in the source: line and column from 1, offset from 0, in UTF-16 code units. */
 export interface Point {

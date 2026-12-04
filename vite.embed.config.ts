@@ -7,14 +7,16 @@
 import { resolve } from 'node:path'
 import solid from 'vite-plugin-solid'
 import { defineConfig } from 'vitest/config'
+import { komalangAlias } from './scripts/komalang-source.mjs'
 
 const ROOT = import.meta.dirname
 const EMBED_OUT = resolve(ROOT, 'dist-embed')
 
 export default defineConfig({
-  root: resolve(ROOT, 'src/embed'),
+  root: resolve(ROOT, 'packages/koma/src/embed'),
   base: './',
   publicDir: false,
+  resolve: { alias: komalangAlias },
   plugins: [solid()],
   build: {
     outDir: EMBED_OUT,
@@ -24,8 +26,8 @@ export default defineConfig({
     modulePreload: false,
     rollupOptions: {
       input: {
-        loader: resolve(ROOT, 'src/embed/loader.ts'),
-        frame: resolve(ROOT, 'src/embed/frame.html'),
+        loader: resolve(ROOT, 'packages/koma/src/embed/loader.ts'),
+        frame: resolve(ROOT, 'packages/koma/src/embed/frame.html'),
       },
       output: {
         entryFileNames: '[name].js',

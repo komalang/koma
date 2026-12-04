@@ -1,0 +1,12 @@
+[main:
+  [col weight=2:
+    **A**
+
+    The main point gets more room.
+  ]
+  [col:
+    **B**
+
+    A side note.
+  ]
+]

@@ -41,6 +41,9 @@ export const ALLOWED_FILES = [
   // The library's declared types (REL-004).
   /^index\.d\.ts$/,
   /^dist-cli\/chunks\/[\w.-]+\.mjs$/,
+  // Each public module on its own, with its declarations and style sheets, for KomaDocs'
+  // `@komalang/koma/<path>` imports (REL-008).
+  /^dist-lib\/(?:[\w.-]+\/)*[\w.-]+\.(?:mjs|d\.mts|css)$/,
   /^dist\/(?:export\.html|build-info\.json|notices\.txt|pdf-asset-inventory\.json)$/,
   /^dist\/assets\/[\w.-]+$/,
   /^dist\/fonts\/cjk\/(?:(?:sans|mono)-\d+\.woff2|manifest\.json|NOTICE\.txt|OFL\.txt)$/,
@@ -332,13 +335,17 @@ function lspSession(cwd, file) {
  * name and uses each export and the node types. `@ts-expect-error` lines must stay errors, so
  * the types cannot quietly turn into `any`.
  */
-export const TYPE_CONSUMER = `import { AST_VERSION, format, lint, parse } from '@komalang/koma'
-import type { Child, Finding, Node, Point, Root } from '@komalang/koma'
+export const TYPE_CONSUMER = `import { AST_VERSION, format, formatEdits, lint, parse } from '@komalang/koma'
+import type { Change, Child, Finding, FormatEdits, Node, Point, Root } from '@komalang/koma'
+import { formatKoma } from '@komalang/koma/core/lang/format'
 
 const version: 1 = AST_VERSION
 const tree: Root = parse('+++\\n[title: Orchard]\\n')
 const findings: Finding[] = lint('+++\\n[title Orchard]\\n')
 const tidy: string = format('+++\\n[title  : Orchard]\\n')
+const edits: FormatEdits = formatEdits('+++\\n[title  : Orchard]\\n', { from: 4, to: 8 })
+const changes: Change[] = edits.changes
+const themed: Finding[] = lint('+++\\n[orchard: Pears]\\n', { themeSource: '===\\ntags:\\n  orchard: {extends: box}\\n===\\n' })
 const start: Point = tree.position.start
 const offsets = tree.children.map((child: Child) => {
   if (child.type === 'page') return child.body.start.offset
@@ -348,13 +355,17 @@ const offsets = tree.children.map((child: Child) => {
 const kinds = (node: Node): string[] =>
   'children' in node ? [node.type, ...node.children.flatMap(kinds)] : [node.type]
 const codes = findings.map((finding) => \`\${finding.level} \${finding.code}\`)
+// REL-008: a subpath module carries its own declarations.
+const held: boolean = formatKoma('+++\\n[title  : Orchard]\\n').held
 // @ts-expect-error a source is a string
 parse(42)
 // @ts-expect-error no such node type
 tree.children.filter((child) => child.type === 'paragraph')
 // @ts-expect-error a finding has no column
 findings[0]?.column
-export { codes, kinds, offsets, start, tidy, version }
+// @ts-expect-error a theme is given as its text
+lint('+++\\n', { themeSource: 1 })
+export { changes, codes, kinds, offsets, start, themed, tidy, version }
 `
 
 /** The compiler settings of that consumer: strict, Node's own resolution, the types checked. */
@@ -411,6 +422,23 @@ function typeConsumerProblem(root, install) {
   const result = run(process.execPath, [tsc, '-p', 'tsconfig.json'], { cwd: install })
   if (result.status === 0) return undefined
   return (result.stdout || result.stderr).trim().split('\n').slice(0, 3).join(' ')
+}
+
+/**
+ * REL-008: KomaDocs reads the language one way, by subpath; a module and its style sheet resolve
+ * through `exports` in `install` as an installed package's consumer finds them.
+ */
+function subpathProblem(install) {
+  const probe = [
+    "const m = await import('@komalang/koma/core/lang/format')",
+    "const { createRequire } = await import('node:module')",
+    "const css = createRequire(process.cwd() + '/').resolve('@komalang/koma/render/slide.css')",
+    "console.log(typeof m.formatKoma === 'function' && css.endsWith('/dist-lib/render/slide.css'))",
+  ].join('; ')
+  const result = run(process.execPath, ['--input-type=module', '-e', probe], { cwd: install })
+  return result.stdout.trim() === 'true'
+    ? undefined
+    : result.stderr.trim() || 'no formatKoma or style sheet'
 }
 
 function run(command, args, options) {
@@ -585,13 +613,17 @@ async function main(argv) {
       [
         '--input-type=module',
         '-e',
-        "const k = await import('@komalang/koma'); console.log(['parse','lint','format'].every((n) => typeof k[n] === 'function') && k.AST_VERSION === 1)",
+        "const k = await import('@komalang/koma'); console.log(['parse','lint','format','formatEdits'].every((n) => typeof k[n] === 'function') && k.AST_VERSION === 1)",
       ],
       { cwd: install },
     )
     const libraryWhy = library.stdout.trim() === 'true' ? undefined : library.stderr.trim()
     results.push(['import library', libraryWhy ? 'FAILED' : 'ok', libraryWhy ?? ''])
     if (libraryWhy) failures.push(`library: ${libraryWhy}`)
+
+    const subpathWhy = subpathProblem(install)
+    results.push(['import subpath', subpathWhy ? 'FAILED' : 'ok', subpathWhy ?? ''])
+    if (subpathWhy) failures.push(`subpath: ${subpathWhy}`)
 
     // A TypeScript consumer compiles against the installed types, with the repository's tsc.
     const typesWhy = typeConsumerProblem(root, install)

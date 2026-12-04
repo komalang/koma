@@ -84,7 +84,7 @@ default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsa
 
 ## 開発
 
-このパッケージは Koma リポジトリーの `src/embed/` からビルドします。ルートで実行します：
+このパッケージは Koma リポジトリーの `packages/koma/src/embed/` からビルドします。ルートで実行します：
 
 ```sh
 npm run embed:build       # ローダー、チャンク、フレーム、フォント断片、ライセンス表示（dist/）

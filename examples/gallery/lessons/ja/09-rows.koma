@@ -1,0 +1,13 @@
+[main:
+  [col weight=2:
+    [row:
+      A：上の row
+    ]
+    [row:
+      B：下の row
+    ]
+  ]
+  [col:
+    右の段は分けずにそのままです。
+  ]
+]

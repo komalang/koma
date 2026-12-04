@@ -24,11 +24,11 @@ const OUT = KOMA ? 'packages/koma/notices.txt' : 'sites/komadocs/public/notices.
  * and the try-it embeds `@komalang/embed`, which carries these notices too.
  */
 export const KOMA_ENTRIES = [
-  'src/koma.ts',
-  'src/cli/main.ts',
+  'packages/koma/src/koma.ts',
+  'packages/koma/src/cli/main.ts',
   'export.html',
-  'src/embed/loader.ts',
-  'src/embed/frame.html',
+  'packages/koma/src/embed/loader.ts',
+  'packages/koma/src/embed/frame.html',
 ]
 /** Licences that ask only for their notice to travel with the code. */
 const PERMISSIVE = new Set([
@@ -165,15 +165,15 @@ for (const path of paths) {
   })
 }
 
-// The canvas package's native variants are reviewed for every platform the app's lockfile
-// names; koma reaches no canvas package.
-const portable = KOMA
-  ? packages
-  : portableCanvasNotices(
+// Include the reviewed lockfile variants whenever the package reaches Canvas.
+const hasCanvas = !KOMA || [...packages.values()].some((pkg) => pkg.name === '@napi-rs/canvas')
+const portable = hasCanvas
+  ? portableCanvasNotices(
       packages,
       JSON.parse(readFileSync(join(root, 'node_modules/@napi-rs/canvas/package.json'), 'utf8')),
       JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')).packages,
     )
+  : packages
 // A package that carries no licence file still ships its licence's terms: MIT and ISC as their
 // standard text with the manifest's holder, Apache-2.0 (one text for all) as the full text
 // another bundled Apache-2.0 package carries, which also asks that recipients get a copy.
@@ -191,11 +191,11 @@ const notices = [
   '',
   'Koma is built with the open-source packages below. Each is listed with its version and licence,',
   'followed by the licence text the package carries.',
-  ...(KOMA
-    ? []
-    : [
+  ...(hasCanvas
+    ? [
         'Reviewed optional native variants are listed for all lockfile platforms, independent of this host.',
-      ]),
+      ]
+    : []),
   '',
   ...sorted.map((pkg) => `- ${pkg.name} ${pkg.version} (${pkg.licence})`),
   '',

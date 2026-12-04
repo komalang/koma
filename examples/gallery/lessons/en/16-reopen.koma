@@ -1,5 +1,5 @@
 [main:
-  Use Open to select the exported .komadoc. It contains the source and assets together.
+  Use Open to choose the exported .komadoc. It holds the source and its figures together.
 
-  A local .koma source can also be reopened with its asset folder in a supported desktop browser. Browser drafts provide another route; keep an exported copy too.
+  In a supported desktop browser you can also reopen a .koma file with its folder. Browser drafts are another way back; keep an exported copy too.
 ]

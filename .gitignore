@@ -14,6 +14,7 @@ dist-site/
 dist-cli
 packages/koma/dist/
 packages/koma/dist-cli/
+packages/koma/dist-lib/
 packages/koma/*.tgz
 packages/embed/dist/
 packages/embed/*.tgz

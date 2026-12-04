@@ -44,7 +44,7 @@ theme: ./themes/worksheet
       (3) $x$ 軸と交わる点はどこですか。
     ]
   ]
-  [ws-problem:
+  [ws-problem .space-4:
     # 問題 3・2 直線の交点
 
     $y = 2x - 1$ と $y = -x + 5$ が交わる点を求めなさい。
@@ -63,7 +63,7 @@ theme: ./themes/worksheet
       (2) $y$ を $x$ の式で表し、空欄を埋めなさい。
     ]
   ]
-  [ws-problem .space-6:
+  [ws-problem:
     # 問題 5・水が減るタンク
 
     架空の水槽に 40 L の水が入っていて、1 分ごとに 2.5 L 減ります。

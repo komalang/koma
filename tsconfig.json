@@ -15,10 +15,15 @@
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "@komalang/koma": ["./packages/koma/src/koma.ts"],
+      "@komalang/koma/*": ["./packages/koma/src/*"]
+    }
   },
   "include": [
     "src",
+    "packages/koma/src",
     "tests",
     "bench",
     "middleware.ts",

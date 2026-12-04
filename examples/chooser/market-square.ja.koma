@@ -1,108 +1,175 @@
 ===
 type: poster
-size: A0 landscape
+size: A0
 theme: default
 title: 市場広場のどこに座るか
 lang: ja
+layout: blank
 css: |
   page {
-    --koma-font-size: 52px;
+    --koma-font-size: 53px;
+    --koma-chart-1: #1f3a5f;
+    --koma-chart-2: #c2410c;
     font-size: var(--koma-font-size);
-    line-height: 1.35;
+    line-height: 1.4;
+    padding: 96px 104px 88px;
   }
-  box.tint {
-    padding: .55em .7em;
-    background: #eef5f2;
-    border-inline-start: .12em solid #367569;
-  }
+  box.sheet { height: 100%; row-gap: 52px; }
+  box.head { row-gap: 18px; padding-bottom: 40px; border-bottom: 6px solid #1f3a5f; }
+  box.eyebrow { font-size: .86em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #1f3a5f; }
+  box.ttl { font-size: 124px; font-weight: 700; line-height: 1.15; }
+  box.sub { font-size: 1.22em; color: #303846;  padding-bottom: 14px; }
+  box.byline { font-size: .95em; }
+  box.notice { font-size: .8em; color: #3d4550; }
+  box.figures { column-gap: 44px; }
+  box.figure { row-gap: 6px; padding: 30px 40px; border: 3px solid #1f3a5f; border-top-width: 14px; }
+  box.figure.warm { border-color: #c2410c; }
+  box.num { font-size: 2.3em; font-weight: 700; line-height: 1.15; color: #1f3a5f;  text-align: center; }
+  box.num.warm { color: #9a3412; }
+  box.what { font-size: .9em;  text-align: center; }
+  box.body { flex: 1; column-gap: 60px; align-items: stretch; }
+  col.stack { row-gap: 48px; }
+  box.step { row-gap: 18px; }
+  box.step.grow { flex: 1; }
+  box.step h3 { font-size: 1.3em; color: #1f3a5f; margin: 0; padding-bottom: 12px; border-bottom: 3px solid #1f3a5f; }
+  box.aside { row-gap: 10px; padding: 30px 40px; background: #eef2f7; }
+  figure { margin: 0; row-gap: 14px; }
+  th, td { padding: 12px 20px; }
   th { white-space: nowrap; }
-  figure { margin: 0; }
+  box.foot { column-gap: 44px; padding-top: 28px; border-top: 3px solid #1f3a5f; font-size: .86em; }
 ===
 
----
-layout: content
----
-
-[title: 市場広場のどこに座るか]
-[subtitle: 夏の平日 4 日間、日なたと日かげの席の使われ方]
-[main:
-  [col weight=2:
-    [box .tint:
-      **問い**
-
-      広場には 48 席あり、20 席はプラタナスの下、28 席は日なたにある。人は日かげを選ぶのか。選び方は 1 日のうちで変わるのか。
+[box .sheet:
+  [box .head:
+    [box .eyebrow: 現地調査・公共空間調査班]
+    [box .ttl: 市場広場のどこに座るか]
+    [box .sub: 7 月の平日 4 日間、日なたと日かげの席の使われ方]
+    [box .byline:
+      **森 由紀、太田 健**・リバーマウス市 公共空間調査班
     ]
-    [box .tint:
-      **方法**
-
-      - 7 月の平日 4 日間、9 時から 18 時
-      - 1 時間ごとに、2 人の観察者が場所ごとに座っている人を数えた
-      - 数えるたびに日なたの気温を記録した
-      - 2 日間は、40 人がどれだけ座っていたかも測った
-    ]
-    [box .tint:
-      **観察の条件**
-
-      | 項目 | 記録 |
-      | --- | --- |
-      | 日かげ | 20席 |
-      | 日なた | 28席 |
-      | 測定 | 1時間ごと |
-    ]
+    [box .notice: 架空の例：調査、数値、調査班はすべて架空です。]
   ]
-  [col weight=3:
-    [box .tint:
-      **見たこと**
-
-      13時には日かげに19人、日なたに3人。
-
-      - 11 時から、日かげの席が先に埋まった。
-      - 26 °C を超えると、日なたの席はほぼ空いたままだった。
-      - 夕方には、両方が同じくらい使われた。
-    ]
-    [figure:
-      [chart h=620px f="5 + 14*exp(-0.14*(x-13)^2); 3 + 0.65*(x-13)^2" labels=("日かげ", "日なた") domain=(9, 17) range=(0, 22) x-title="時刻" y-title="着席人数":]
-      観測時間ごとの日かげと日なたの利用を、平滑化した曲線で比較。
-    ]
-    [box .tint:
-      **座っていた時間**
-
-      | 場所 | 10 分未満 | 10〜30 分 | 30 分超 |
-      | --- | ---: | ---: | ---: |
-      | 日かげ | 4 | 9 | 7 |
-      | 日なた | 13 | 6 | 1 |
-
-      2 日間に測った 40 人、場所ごとに 20 人。
-    ]
-  ]
-  [col weight=2:
-    [box .tint:
-      **示していること**
-
-      日なたの席は朝と夕方に使われ、いちばん暑い時間には空いている。日かげの人は長く座るので、日かげは席だけでなく、広場で過ごす時間も増やすのかもしれない。
-    ]
-    [box .tint:
-      **13時の着席率**
-
-      [math:
-        p = \frac{n_{\mathrm{seated}}}{n_{\mathrm{seats}}}
+  [box .figures:
+    [col:
+      [box .figure:
+        [box .num: 95%]
+        [box .what: 13 時に使われていた日かげの席（20 席中 19 席）。]
       ]
-
-      日かげ：19人（95%）
-
-      日なた：3人（11%）
     ]
-    [box .tint:
-      **次に**
-
-      1. 葉が茂る前にも同じ方法で数える。
-      2. 日なたの席に動かせる日よけを 4 つ、2 週間置いてみる。
-      3. 座っている人に、その場所を選んだ理由を聞く。
+    [col:
+      [box .figure .warm:
+        [box .num .warm: 11%]
+        [box .what: 26 °C を超えた 13 時に使われていた日なたの席（28 席中 3 席）。]
+      ]
     ]
-    [box .tint:
-      **連絡先**
+    [col:
+      [box .figure:
+        [box .num: 35% 対 5%]
+        [box .what: 30 分を超えて座っていた人。日かげ 20 人中 7 人、日なた 20 人中 1 人。]
+      ]
+    ]
+  ]
+  [box .body:
+    [col .stack weight=2:
+      [box .step:
+        # 1・問い
 
-      広場の利用調査班
+        広場には 48 席あり、20 席は北側のプラタナスの下、28 席は日なたの石畳にあります。
+
+        人は日かげを選ぶのでしょうか。選び方は 1 日のうちで変わるのでしょうか。
+      ]
+      [box .step:
+        # 2・方法
+
+        - 7 月の晴れた平日 4 日間、9 時から 18 時。
+        - 1 時間ごとに、2 人の観察者が場所ごとに座っている人を数えた。
+        - 数えるたびに日なたの気温を記録した。
+        - 2 日間は、40 人（場所ごとに 20 人）がどれだけ座っていたかも測った。
+      ]
+      [box .step .grow:
+        # 3・条件
+
+        4 日とも、日なたの石畳は 11 時半までに 26 °C を超え、13 時から 15 時には 29〜31 °C に達しました。
+
+        昼の時間帯も、北側のベンチは木陰で直射日光を受けませんでした。
+      ]
+    ]
+    [col .stack weight=3:
+      [box .step:
+        # 4・時刻ごとの着席人数
+
+        [figure:
+          [chart h=960px type=bar y-title="着席人数（4 日間の平均）":
+            時刻,日かげ（20 席）,日なた（28 席）
+            9:00,6,9
+            11:00,14,7
+            13:00,19,3
+            15:00,18,4
+            17:00,11,10
+          ]
+          各回の観察で座っていた人数の平均（場所別）。
+        ]
+
+        | 時刻 | 日かげ（20） | 日なた（28） | 日かげの割合 |
+        | --- | ---: | ---: | ---: |
+        | 9:00 | 6 | 9 | 40% |
+        | 11:00 | 14 | 7 | 67% |
+        | 13:00 | 19 | 3 | 86% |
+        | 15:00 | 18 | 4 | 82% |
+        | 17:00 | 11 | 10 | 52% |
+
+        11 時から日かげの席が先に埋まり、夕方には両方が同じくらい使われました。
+      ]
+      [box .step .grow:
+        # 5・座っていた時間
+
+        | 場所 | 10 分未満 | 10〜30 分 | 30 分超 |
+        | --- | ---: | ---: | ---: |
+        | 日かげ | 4 | 9 | 7 |
+        | 日なた | 13 | 6 | 1 |
+
+        2 日間に測った 40 人、場所ごとに 20 人。日なたでは 20 人中 13 人が 10 分以内に立ち、日かげでは 20 人中 16 人が 10 分以上座っていました。
+      ]
+    ]
+    [col .stack weight=2:
+      [box .step:
+        # 6・示していること
+
+        日なたの席は朝と夕方に使われ、いちばん暑い時間には空いています。
+
+        この観察では日かげで長い滞在が多くありました。ただし、日よけを足せば滞在が伸びるとまでは言えません。
+      ]
+      [box .aside:
+        **13 時の着席率**
+
+        [math:
+          p = \frac{n_{\mathrm{seated}}}{n_{\mathrm{seats}}}
+        ]
+
+        日かげ：20 席中 19 席（95%）
+
+        日なた：28 席中 3 席（11%）
+      ]
+      [box .step:
+        # 7・限界
+
+        広場は 1 か所、観察は 1 か月の 4 日、観察者は 2 人です。滞在時間は 40 人分だけなので、目安にとどまります。
+      ]
+      [box .step .grow:
+        # 8・次に
+
+        1. 4 月、葉が茂る前にも数える。
+        2. 日なたの席に動かせる日よけを 4 つ、2 週間置き、昼にもう一度数える。
+        3. 座っている人に、その場所を選んだ理由を聞く。
+      ]
+    ]
+  ]
+  [box .foot:
+    [col weight=2:
+      **連絡先：** 森 由紀（リバーマウス市 公共空間調査班）
+    ]
+    [col:
+      観察記録は調査班が保管しています。
     ]
   ]
 ]

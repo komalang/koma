@@ -1,3 +1,0 @@
-[main:
-  The next lesson starts at an unindented `---` line followed by a blank line. Inside an element, indent a Markdown thematic break by its structural depth.
-]

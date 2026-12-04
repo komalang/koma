@@ -44,7 +44,7 @@ theme: ./themes/worksheet
       (3) Where does it cross the $x$-axis?
     ]
   ]
-  [ws-problem:
+  [ws-problem .space-4:
     # Problem 3 · Where two lines meet
 
     Find the point where $y = 2x - 1$ and $y = -x + 5$ cross.
@@ -63,7 +63,7 @@ theme: ./themes/worksheet
       (2) Write $y$ in terms of $x$ and fill the empty cell.
     ]
   ]
-  [ws-problem .space-6:
+  [ws-problem:
     # Problem 5 · A draining tank
 
     An invented water tank holds 40 L and loses 2.5 L each minute.

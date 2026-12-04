@@ -1,6 +1,0 @@
-[box #figure x=5% y=52% w=45%:
-  ![信号の比較](figs/sensor-comparison.svg)
-]
-[box #annotation x=60% y=58% w=32%:
-  センサーBの方が高い。
-]

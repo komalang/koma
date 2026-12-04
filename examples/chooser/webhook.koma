@@ -1,0 +1,243 @@
+===
+title: Retrying webhook delivery
+lang: en
+theme: talk
+layout: blank
+css: |
+  page {
+    --ink: #e2e8f0;
+    --muted: #94a3b8;
+    --panel: #1e293b;
+    --line: #334155;
+    --sky: #38bdf8;
+    --amber: #fbbf24;
+    --mint: #34d399;
+    --rose: #fb7185;
+    --koma-font-size: 21px;
+    --koma-code-size: 18px;
+    --koma-code-background: #f8fafc;
+    font-size: var(--koma-font-size);
+    line-height: 1.5;
+    color: var(--ink);
+    background: #0f172a;
+    padding: 52px 72px 34px;
+  }
+  box.sheet { display: flex; flex-direction: column; height: 100%; row-gap: 22px; text-align: left; }
+
+  box.head { display: flex; flex-direction: row; justify-content: space-between; column-gap: 32px; align-items: flex-end; padding-bottom: 16px; border-bottom: 2px solid var(--line); }
+  box.eyebrow { font-size: .95em; font-weight: 700; letter-spacing: .06em; color: var(--sky); }
+  box.ttl { font-size: 2.55em; font-weight: 700; line-height: 1.2; color: #fff; }
+  box.titles { flex: 1; row-gap: 6px; }
+  box.tag { flex: none; padding: 8px 18px; border: 2px solid #065f46; border-radius: 8px; background: #052e2b; color: var(--mint); font-family: var(--koma-code-font); font-size: .66em; white-space: nowrap; }
+  box.panel { padding: 18px 28px; border: 2px solid var(--line); border-radius: 16px; background: var(--panel); row-gap: 8px; }
+  box.cap { font-size: .85em; color: var(--muted); }
+  box.body { flex: 1; column-gap: 40px; align-items: stretch; }
+  box.points { row-gap: 0; }
+  box.point { row-gap: 4px; padding: 14px 0; border-bottom: 2px solid var(--line); }
+  box.point.end { border-bottom: 0; }
+  box.num { font-size: .8em; font-weight: 700; letter-spacing: .06em; color: var(--sky); }
+  box.num.amber { color: var(--amber); }
+  box.num.mint { color: var(--mint); }
+  box.lead { font-size: 1.25em; font-weight: 700; color: #fff; line-height: 1.3; }
+  box.text { font-size: .95em; color: #cbd5e1; }
+  box.foot { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: baseline; column-gap: 24px; padding-top: 14px; border-top: 2px solid var(--line); font-size: .8em; color: var(--muted); }
+  box.grow { flex: 1; }
+  box p { margin-block: 0; }
+  box.big { font-size: 1.18em; row-gap: 14px; padding: 26px 32px; }
+  box.big td { padding: 18px 18px; white-space: nowrap; }
+  box.sheet.tight { row-gap: 14px; }
+  box.panel.tight { padding: 14px 28px; }
+  box.point.roomy { padding: 26px 0; }
+  code { border-radius: 10px; }
+  th, td { padding: 10px 18px; border-color: var(--line); }
+  th { color: var(--muted); font-size: .8em; white-space: nowrap; }
+===
+
+[box .sheet:
+  [box .head:
+    [box .titles:
+      [box .eyebrow: SOFTWARE DESIGN · WEBHOOK DELIVERY]
+      [box .ttl: Sending inline lets one outage stop delivery]
+    ]
+    [box .tag: v1.3 · inline send]
+  ]
+  [box .body:
+    [col weight=3:
+      [box .panel .grow .big:
+        [box .cap: Failed deliveries, last 4 weeks]
+
+        | Cause | Count | Share | Today |
+        | --- | ---: | ---: | --- |
+        | Receiver 5xx | 742 | 61% | dropped after 1 try |
+        | Timeout (10 s) | 328 | 27% | dropped after 1 try |
+        | Connection or DNS | 146 | 12% | dropped after 1 try |
+        | **Total** | **1,216** | **100%** | |
+
+        Nine in ten failures were brief outages that cleared within minutes.
+      ]
+    ]
+    [col weight=2:
+      [box .points:
+        [box .point .roomy:
+          [box .num: 01 · RECEIVE]
+          [box .lead: Answer 202 at once]
+          [box .text: Sending moves out of the request and onto a queue.]
+        ]
+        [box .point .roomy:
+          [box .num .amber: 02 · RETRY]
+          [box .lead: Retry brief failures automatically]
+          [box .text: Wait longer each time, up to a set number of tries.]
+        ]
+        [box .point .end .roomy:
+          [box .num .mint: 03 · KEEP]
+          [box .lead: Never drop what runs out of tries]
+          [box .text: Park it, then resend it in bulk once the receiver is back.]
+        ]
+      ]
+    ]
+  ]
+  [box .foot:
+    [box .grow: Webhook retries · Platform team]
+    [box: 1 / 3]
+  ]
+]
+
+"""
+Today each send runs inside the request, and a failure is dropped on the spot. Most failures were brief.
+"""
+
++++
+
+[box .sheet .tight:
+  [box .head:
+    [box .titles:
+      [box .eyebrow: SOFTWARE DESIGN · WEBHOOK DELIVERY]
+      [box .ttl: Keep delivering with a queue and exponential backoff]
+    ]
+    [box .tag: v1.4 · async worker]
+  ]
+  [box .panel .tight:
+    [box .cap: Delivery pipeline: receive → queue → worker → retry or dead-letter queue]
+    [diagram h=180px:
+      flowchart LR
+        A("Receive (202)<br/>ingest()") --> B("Queue<br/>enqueue()")
+        B --> C("Worker sends<br/>deliver(job)")
+        C --> D("2xx: delivered")
+        C --> E("5xx: retry<br/>nextDelayMs()")
+        E --> F("To the DLQ<br/>after 3 tries")
+        classDef step fill:#0f172a,stroke:#38bdf8,color:#e2e8f0
+        classDef worker fill:#0f172a,stroke:#94a3b8,color:#e2e8f0
+        classDef done fill:#052e2b,stroke:#34d399,color:#d1fae5
+        classDef retry fill:#422006,stroke:#fbbf24,color:#fef3c7
+        classDef dlq fill:#3f1d24,stroke:#fb7185,color:#ffe4e6
+        class A,B step
+        class C worker
+        class D done
+        class E retry
+        class F dlq
+        linkStyle default stroke:#94a3b8
+    ]
+  ]
+  [box .body:
+    [col weight=3:
+      [box .panel .grow:
+        [box .cap: retry.ts · the same names as the diagram]
+        [code language=ts:
+          const MAX_ATTEMPTS = 3
+
+          export function nextDelayMs(attempt: number): number {
+            return 1000 * 2 ** attempt // 1s, 2s, 4s
+          }
+
+          export async function deliver(job: WebhookJob) {
+            const res = await postWithKey(job.url, job.idempotencyKey)
+            if (res.ok) return ack(job.id)
+            if (job.attempt >= MAX_ATTEMPTS) return sendToDlq(job)
+            return enqueue(job, nextDelayMs(job.attempt))
+          }
+        ]
+      ]
+    ]
+    [col weight=2:
+      [box .points:
+        [box .point:
+          [box .num: 01 · IDEMPOTENCY]
+          [box .lead: An idempotency key stops duplicates]
+          [box .text: Each send carries the event ID, so a retry never charges or notifies twice.]
+        ]
+        [box .point:
+          [box .num .amber: 02 · BACKOFF]
+          [box .lead: Three growing waits spread the load]
+          [box .text: Waiting 1, 2, then 4 s keeps retries from piling onto a receiver that is down.]
+        ]
+        [box .point .end:
+          [box .num .mint: 03 · RECOVERY]
+          [box .lead: The DLQ shows and resends the rest]
+          [box .text: Failed events are kept, then resent in bulk from the console after recovery.]
+        ]
+      ]
+    ]
+  ]
+  [box .foot:
+    [box .grow: Webhook retries · Platform team]
+    [box: 2 / 3]
+  ]
+]
+
+"""
+[[ Left to right ]] Receiving answers at once and the worker sends. The functions carry the boxes' names.
+"""
+
++++
+
+[box .sheet:
+  [box .head:
+    [box .titles:
+      [box .eyebrow: SOFTWARE DESIGN · WEBHOOK DELIVERY]
+      [box .ttl: Switch over in three weeks, judged by numbers]
+    ]
+    [box .tag: Rollout]
+  ]
+  [box .body:
+    [col weight=3:
+      [box .panel .grow .big:
+        [box .cap: Stages and the bar to move on]
+
+        | Stage | Sent the new way | Delivered | p95 delay | In the DLQ |
+        | --- | ---: | ---: | ---: | ---: |
+        | Week 1 | 10% | ≥ 99.5% | ≤ 10 s | ≤ 50 a day |
+        | Week 2 | 50% | ≥ 99.5% | ≤ 10 s | ≤ 50 a day |
+        | Week 3 | 100% | ≥ 99.5% | ≤ 10 s | ≤ 50 a day |
+
+        At the end of each stage, move on only when all three numbers hold.
+      ]
+    ]
+    [col weight=2:
+      [box .points:
+        [box .point .roomy:
+          [box .num .amber: ROLL BACK]
+          [box .lead: Any miss two days running]
+          [box .text: One setting switches back, and the old path stays until week 3 ends.]
+        ]
+        [box .point .roomy:
+          [box .num: WATCH]
+          [box .lead: All three numbers on one dashboard]
+          [box .text: Rate, delay and DLQ count per receiver, so a skew shows.]
+        ]
+        [box .point .end .roomy:
+          [box .num .mint: NEXT]
+          [box .lead: A send limit per receiver]
+          [box .text: When failures cluster on one receiver, slow sending to it alone.]
+        ]
+      ]
+    ]
+  ]
+  [box .foot:
+    [box .grow: Webhook retries · Platform team]
+    [box: 3 / 3]
+  ]
+]
+
+"""
+We raise the share step by step and judge by three numbers. Going back is one setting.
+"""

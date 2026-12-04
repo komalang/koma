@@ -35,7 +35,7 @@ const FONTS = join(root, 'public/fonts/cjk')
 const LEGACY_CACHE = join(root, 'node_modules/.cache/koma-embed-fonts')
 
 /**
- * The families the embeds carry (`TEXT_FONT_FAMILIES` in src/core/model/text-font-roles.ts): the
+ * The families the embeds carry (`TEXT_FONT_FAMILIES` in packages/koma/src/core/model/text-font-roles.ts): the
  * public roles alone, as the `koma` command carries them (PUBLIC_FONT_ROLES). No built-in theme
  * or sample names the serif face, which stays with KomaDocs (AGE-1185).
  */
@@ -48,6 +48,26 @@ export const WEIGHTS = {
   sans: { 400: '400', 500: '500 600', 700: '700' },
   mono: { 400: '400', 700: '700' },
 }
+
+/**
+ * The families KomaDocs' own page draws with: every role, the serif face as well, which a deck
+ * may name (THM-001). The app's build slices these (scripts/text-font-slices-plugin.ts) into a
+ * cache of its own, so the embeds' public set is never widened.
+ */
+export const APP_FAMILIES = {
+  sans: FAMILIES.sans,
+  serif: 'Noto Serif CJK JP',
+  mono: FAMILIES.mono,
+}
+export const APP_WEIGHTS = {
+  sans: WEIGHTS.sans,
+  serif: { 400: '400', 700: '700' },
+  mono: WEIGHTS.mono,
+}
+
+/** The embeds' faces, and the app's. */
+const EMBED_FACES = { families: FAMILIES, weights: WEIGHTS }
+export const APP_FACES = { families: APP_FAMILIES, weights: APP_WEIGHTS }
 
 /** How many of the most used ideographs share a slice, and how many of the rest. */
 const COMMON_SLICE = 256
@@ -153,13 +173,19 @@ export function resolveCacheDir(env = process.env) {
   return join(homedir(), '.cache', 'koma-embed-fonts')
 }
 
+/** Where the app's slices are cut: beside the embeds', never in the same folder. */
+export function resolveAppCacheDir(env = process.env) {
+  return `${resolveCacheDir(env)}-app`
+}
+
 /** Content hash for the current script, ideograph ranking, and bundled CJK faces. */
-export function cacheStamp(ranking = common()) {
+export function cacheStamp(ranking = common(), faces = EMBED_FACES) {
   const stamp = createHash('sha256')
     .update(readFileSync(fileURLToPath(import.meta.url)))
     .update(ranking.join(','))
-  for (const role of Object.keys(FAMILIES))
-    for (const weight of Object.keys(WEIGHTS[role]))
+    .update(JSON.stringify(faces))
+  for (const role of Object.keys(faces.families))
+    for (const weight of Object.keys(faces.weights[role]))
       stamp.update(readFileSync(join(FONTS, `${role}-${weight}.woff2`)))
   return stamp.digest('hex')
 }
@@ -229,8 +255,8 @@ async function runSliceJobsInParallel(jobs, outDir) {
 }
 
 /** Where the cut slices are kept, with their `slices.css`, cut first when out of date. */
-export async function cutSlices(cacheDir = resolveCacheDir()) {
-  await cut(cacheDir)
+export async function cutSlices(cacheDir = resolveCacheDir(), faces = EMBED_FACES) {
+  await cut(cacheDir, faces)
   return cacheDir
 }
 
@@ -242,13 +268,13 @@ export async function build(out, cacheDir = resolveCacheDir()) {
   return out
 }
 
-async function cut(out) {
+async function cut(out, faces = EMBED_FACES) {
   const ranking = common()
-  const digest = cacheStamp(ranking)
+  const digest = cacheStamp(ranking, faces)
   // Check cache hit before loading fontkit/subset-font WASM.
   if (hasValidStamp(out, digest)) return out
   // Reuse a valid legacy cache under node_modules/.cache if present.
-  if (out !== LEGACY_CACHE && hasValidStamp(LEGACY_CACHE, digest)) {
+  if (faces === EMBED_FACES && out !== LEGACY_CACHE && hasValidStamp(LEGACY_CACHE, digest)) {
     const staging = `${out}.migrate.${process.pid}`
     rmSync(staging, { recursive: true, force: true })
     mkdirSync(dirname(out), { recursive: true })
@@ -264,8 +290,8 @@ async function cut(out) {
 
   const rules = []
   const jobs = []
-  for (const [role, family] of Object.entries(FAMILIES))
-    for (const [weight, answers] of Object.entries(WEIGHTS[role])) {
+  for (const [role, family] of Object.entries(faces.families))
+    for (const [weight, answers] of Object.entries(faces.weights[role])) {
       const file = join(FONTS, `${role}-${weight}.woff2`)
       const codePoints = openSync(file).characterSet
       for (const slice of slices(codePoints, ranking)) {

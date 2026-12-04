@@ -1,0 +1,251 @@
+===
+title: Improving the sign-up flow
+lang: en
+theme: report
+layout: blank
+css: |
+  page {
+    --ink: #1c1917;
+    --muted: #57534e;
+    --line: #d6d3d1;
+    --card: #ffffff;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
+    --teal: #0f766e;
+    --teal-bg: #f0fdfa;
+    --koma-font-size: 23px;
+    font-size: var(--koma-font-size);
+    line-height: 1.5;
+    color: var(--ink);
+    background: #fbfaf7;
+    padding: 52px 72px 34px;
+  }
+  box.sheet { display: flex; flex-direction: column; height: 100%; row-gap: 22px; text-align: left; }
+  box.head { display: flex; flex-direction: row; justify-content: space-between; column-gap: 32px; align-items: flex-end; padding-bottom: 16px; border-bottom: 3px solid var(--ink); }
+  box.titles { flex: 1; row-gap: 6px; }
+  box.eyebrow { font-size: .95em; font-weight: 700; letter-spacing: .04em; color: var(--amber); }
+  box.ttl { font-size: 2.55em; font-weight: 700; line-height: 1.2; }
+  box.tag, box.notice { flex: none; padding: 8px 18px; border: 1.5px solid var(--line); border-radius: 8px; background: #f5f5f4; color: var(--muted); font-size: .8em; white-space: nowrap; }
+  box.card { padding: 22px 32px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--card); row-gap: 14px; }
+  box.caprow { display: flex; flex-direction: row; justify-content: space-between; align-items: baseline; column-gap: 24px; }
+  box.cap { font-size: .9em; font-weight: 700; }
+  box.note { font-size: .8em; color: var(--muted); }
+  box.funnel { display: flex; flex-direction: row; align-items: center; column-gap: 0; }
+  box.stage { flex: 1; padding: 16px 12px; border: 2px solid #a8a29e; border-radius: 12px; background: #f5f5f4; text-align: center; row-gap: 2px; }
+  box.stage.hot { border: 3px solid var(--amber); background: var(--amber-bg); color: #7c2d12; }
+  box.stage.goal { border-color: var(--teal); background: var(--teal-bg); color: var(--teal); }
+  box.sname { font-size: 1em; font-weight: 700; }
+  box.pct { font-size: 1.9em; font-weight: 700; line-height: 1.1; }
+  box.flag { font-size: .72em; font-weight: 700; color: var(--amber); }
+  box.arrow { flex: none; width: 96px; text-align: center; font-weight: 700; color: var(--muted); line-height: 1.1; }
+  box.arrow.hot { color: var(--amber); }
+  box.body { flex: 1; column-gap: 44px; align-items: stretch; }
+  box.decide { padding: 26px 32px; border-left: 6px solid var(--teal); border-radius: 0 16px 16px 0; background: var(--teal-bg); row-gap: 12px; }
+  box.dlabel { font-size: .8em; font-weight: 700; color: var(--teal); }
+  box.dlead { font-size: 1.45em; font-weight: 700; line-height: 1.3; color: var(--teal); }
+  box.dtext { font-size: .95em; color: #292524; }
+  box.goalrow { padding-top: 14px; border-top: 1.5px solid #99f6e4; row-gap: 2px; }
+  box.big { font-size: 2.1em; font-weight: 700; color: var(--teal); line-height: 1.15; }
+  box.points { row-gap: 0; }
+  box.point { row-gap: 4px; padding: 16px 0; border-bottom: 1.5px solid var(--line); }
+  box.point.end { border-bottom: 0; }
+  box.num { font-size: .8em; font-weight: 700; letter-spacing: .04em; color: var(--amber); }
+  box.num.teal { color: var(--teal); }
+  box.num.mute { color: var(--muted); }
+  box.lead { font-size: 1.25em; font-weight: 700; line-height: 1.3; }
+  box.text { font-size: .95em; color: #44403c; }
+  box.foot { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: baseline; column-gap: 24px; padding-top: 14px; border-top: 1.5px solid var(--line); font-size: .8em; color: var(--muted); }
+  box.grow { flex: 1; }
+  box p { margin-block: 0; }
+  table { font-size: 1.12em; }
+  th, td { padding: 12px 16px; border-color: var(--line); }
+  box.tall td { padding: 20px 16px; }
+  th { color: var(--muted); font-size: .8em; white-space: nowrap; }
+  td { white-space: nowrap; }
+===
+
+[box .sheet:
+  [box .head:
+    [box .titles:
+      [box .eyebrow: PRODUCT PROPOSAL · SIGN-UP FLOW]
+      [box .ttl: Half of new sign-ups never take a first action]
+    ]
+    [box .notice: Fictional data (1,000 sign-ups a month)]
+  ]
+  [box .body:
+    [col weight=3:
+      [box .card .grow .tall:
+        [box .cap: People reaching each step (last 4 weeks)]
+
+        | Step | Reached | Share | From the step before |
+        | --- | ---: | ---: | ---: |
+        | 1. Create account | 1,000 | 100% | |
+        | 2. Email link check | 620 | 62% | −38pt |
+        | 3. First profile | 540 | 54% | −8pt |
+        | 4. First action | 480 | 48% | −6pt |
+
+        Of the 52 points lost, 38, or 73%, are lost waiting for the email check.
+      ]
+    ]
+    [col weight=2:
+      [box .points:
+        [box .point:
+          [box .num: TOP SUPPORT TOPIC]
+          [box .lead: “The email never came”]
+          [box .text: It lands in spam or takes minutes to arrive.]
+        ]
+        [box .point:
+          [box .num: USAGE LOGS]
+          [box .lead: Leaving the tab means leaving]
+          [box .text: Four in ten who left to open the email never came back.]
+        ]
+        [box .point .end:
+          [box .num .mute: SCOPE]
+          [box .lead: Billing and plans stay out]
+          [box .text: Only the screens from sign-up to the first action.]
+        ]
+      ]
+    ]
+  ]
+  [box .foot:
+    [box .grow: Sign-up flow proposal · Growth team]
+    [box: 1 / 3]
+  ]
+]
+
+"""
+Fewer than half reach a first action, and nearly all of the loss is in one place.
+"""
+
++++
+
+[box .sheet:
+  [box .head:
+    [box .titles:
+      [box .eyebrow: PRODUCT PROPOSAL · SIGN-UP FLOW]
+      [box .ttl: Shrink the email check to one screen]
+    ]
+    [box .notice: Fictional data (1,000 sign-ups a month)]
+  ]
+  [box .card:
+    [box .caprow:
+      [box .cap: Today's sign-up funnel and its bottleneck]
+      [box .note: 73% of all drop-off is the email wait]
+    ]
+    [box .funnel:
+      [box .stage:
+        [box .sname: Step 1 · Create account]
+        [box .pct: 100%]
+      ]
+      [box .arrow .hot:
+        [box: −38pt]
+        [box: →]
+      ]
+      [box .stage .hot:
+        [box .flag: ▼ Biggest drop (to fix)]
+        [box .sname: Step 2 · Email link check]
+        [box .pct: 62%]
+      ]
+      [box .arrow:
+        [box: −8pt]
+        [box: →]
+      ]
+      [box .stage:
+        [box .sname: Step 3 · First profile]
+        [box .pct: 54%]
+      ]
+      [box .arrow:
+        [box: −6pt]
+        [box: →]
+      ]
+      [box .stage .goal:
+        [box .sname: Step 4 · First action]
+        [box .pct: 48%]
+      ]
+    ]
+  ]
+  [box .body:
+    [col weight=3:
+      [box .cap: Changes and the bar to keep them]
+
+      | Change | Aim | Effort | Keep if |
+      | --- | --- | ---: | ---: |
+      | **1. 6-digit code** | Check on the same screen | 5 days | check +15 pt |
+      | **2. Defer setup** | Go straight to a first item | 3 days | first action > 60% |
+      | **3. Resend button** | Resend in 15 s, same screen | 2 days | tickets −30% |
+    ]
+    [col weight=2:
+      [box .decide:
+        [box .dlabel: DECISION TODAY]
+        [box .dlead: Test changes 1 and 2 for two weeks]
+        [box .dtext: Half of new sign-ups get them; we measure check completion and first actions, and go back if they miss.]
+        [box .goalrow:
+          [box .dlabel: TARGET: FIRST-ACTION RATE]
+          [box .big: 48% → 62%]
+        ]
+      ]
+    ]
+  ]
+  [box .foot:
+    [box .grow: Sign-up flow proposal · Growth team]
+    [box: 2 / 3]
+  ]
+]
+
+"""
+[[ Point at the funnel ]] The loss is at step 2. Here are three ways to finish it on one screen, and the bar for keeping each.
+"""
+
++++
+
+[box .sheet:
+  [box .head:
+    [box .titles:
+      [box .eyebrow: PRODUCT PROPOSAL · SIGN-UP FLOW]
+      [box .ttl: Two weeks of results decide: keep or roll back]
+    ]
+    [box .tag: Test plan]
+  ]
+  [box .body:
+    [col weight=3:
+      [box .card .grow .tall:
+        [box .cap: How the A/B test runs]
+
+        | When | What | Measure |
+        | --- | --- | --- |
+        | Week 1 | Changes 1 and 2 for half of new sign-ups | Check completion |
+        | Week 2 | Same split, keep measuring | First-action rate |
+        | Week 3 | Report and decide on a full rollout | Both gaps and tickets |
+
+        Change 3 is small, so it ships to everyone alongside the test.
+      ]
+    ]
+    [col weight=2:
+      [box .points:
+        [box .point:
+          [box .num .teal: KEEP IF]
+          [box .lead: First actions pass 55%]
+          [box .text: Compared over two weeks, with check completion no lower.]
+        ]
+        [box .point:
+          [box .num: ROLL BACK IF]
+          [box .lead: Tickets rise by a fifth or more]
+          [box .text: If the code entry confuses people, we stop and fix the screen.]
+        ]
+        [box .point .end:
+          [box .num .mute: WHAT WE ASK]
+          [box .lead: One developer for two weeks]
+          [box .text: Changes 1 and 2 and the measuring take about eight days of work.]
+        ]
+      ]
+    ]
+  ]
+  [box .foot:
+    [box .grow: Sign-up flow proposal · Growth team]
+    [box: 3 / 3]
+  ]
+]
+
+"""
+We try it small and let the numbers decide. We ask for one developer for two weeks.
+"""

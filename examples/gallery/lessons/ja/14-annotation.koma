@@ -1,0 +1,6 @@
+[box #figure x=5% y=52% w=45%:
+  ![A と書かれた円と B と書かれた正方形](figs/shapes.svg)
+]
+[box #annotation x=60% y=58% w=32%:
+  B は正方形です。
+]

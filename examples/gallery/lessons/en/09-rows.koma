@@ -1,0 +1,13 @@
+[main:
+  [col weight=2:
+    [row:
+      A: the upper row
+    ]
+    [row:
+      B: the lower row
+    ]
+  ]
+  [col:
+    The right column stays whole.
+  ]
+]

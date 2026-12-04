@@ -9,7 +9,7 @@ The CLI uses the shared language core and the app's exporter. See [the command-l
   - Exit codes are 0 for success, 1 for unmet conditions such as findings, formatting required, changed revision or missing target, and 2 for usage, I/O and internal failures. Unexpected exceptions exit 2.
   - With `--json`, stdout contains one JSON object with `file`, `digest`, `findings` and command-specific fields where applicable. A digest is the full 64-digit hexadecimal SHA-256 of the original file bytes and is opaque to callers. Failure includes a `reason` such as `usage`, `io`, `internal`, `digest-mismatch` or `no-target`. Send progress and warnings to stderr.
   - Parse options with Node's `util.parseArgs`. The `bin/koma` and `bin/komadocs` wrappers compare the SHA-256 of the installed dependency lock with the one in `dist-cli/build-info.json`. On a recognized mismatch, explain on stderr how to rebuild the CLI.
-  - `new`, `lint`, `format`, `check` without layout, and `parse` require neither a browser nor an app build. Load drawing code on demand for rendering operations. Keep CLI and file orchestration outside `src/core/lang`.
+  - `new`, `lint`, `format`, `check` without layout, and `parse` require neither a browser nor an app build. Load drawing code on demand for rendering operations. Keep CLI and file orchestration outside `packages/koma/src/core/lang`.
   - Test: Cover argv, exit codes, JSON and wrapper fingerprints, missing or unreadable dependency input and unexpected failure.
 
 ## Source operations
@@ -70,7 +70,7 @@ The CLI uses the shared language core and the app's exporter. See [the command-l
   - Acceptance and test: Match the app's page count and text. Standalone HTML opens after moving folders. Check formats, overwrite, exit codes, build stamps and real HTML, PDF, PowerPoint, PNG and freeze flows.
 - **CLI-012 (agreed)** Use installed Chrome, Chromium or Edge. Resolve `--browser <path>`, then `KOMA_CHROMIUM_EXECUTABLE_PATH`, then platform locations. A missing explicit path fails without fallback. If no browser is available, explain the remedy and exit 2 with `no-browser` without output.
   - Test: Search order, platform locations and rejected path.
-- **CLI-013 (agreed)** `SHIPPED_THEMES` in `src/core/model/themes/theme.ts` is authoritative for names bundled by `koma` and offered by `koma theme copy`. KomaDocs can include additional names. A bundled theme must render using the packaged sans and mono roles and generic families (THM-013).
+- **CLI-013 (agreed)** `SHIPPED_THEMES` in `packages/koma/src/core/model/themes/theme.ts` is authoritative for names bundled by `koma` and offered by `koma theme copy`. KomaDocs can include additional names. A bundled theme must render using the packaged sans and mono roles and generic families (THM-013).
   - `koma theme copy <name|theme.koma> -o <new-folder> [--json]` writes an editable local copy without changing a document. `koma theme freeze <file.koma> [--if-digest <hash>] [--json]` copies the document's validated theme beside it and pins `theme:` to it; a changed file is refused with `digest-mismatch`. `koma theme --help` shows both.
   - Export, layout inspection and freeze reject an unavailable named theme with `no-theme` and exit 2. Offer a portable local theme (for example `koma theme copy <theme.koma> -o themes/<name>`) or a package with the theme embedded.
   - Test: Theme list, font scope, unknown names and rendering with a packaged bundled theme.

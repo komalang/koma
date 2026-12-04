@@ -6,7 +6,7 @@ Highlighting (LANG-018) and formatting (LANG-019) follow the same language as th
 
 ## Shared syntax
 
-- `scanLines` in `src/core/lang/parser/lines.ts` classifies version lines, settings, page boundaries, tag openings and closings, one-line tags, comments, fenced content and prose. `readTag` in `src/core/lang/parser/tag.ts` reads tags. The parser, tokenizer and formatter share these primitives. Inline code and math use ranges from the language reader.
+- `scanLines` in `packages/koma/src/core/lang/parser/lines.ts` classifies version lines, settings, page boundaries, tag openings and closings, one-line tags, comments, fenced content and prose. `readTag` in `packages/koma/src/core/lang/parser/tag.ts` reads tags. The parser, tokenizer and formatter share these primitives. Inline code and math use ranges from the language reader.
 - The tokenizer returns roles, and `src/app/koma-syntax.css` applies `--ui-syntax-*` tokens through `koma-syntax-<tag>` classes. The Source pane and static samples rendered by `highlightKoma` use the same names. Highlighting in the pane meets 4.5:1 contrast, including mark and value roles, in both appearances.
 - A page boundary is outside open fences and elements. Tokenizing a page body independently gives the same roles as tokenizing it in the full file. Cache per page and retokenize only changed pages.
 - During IME composition, map existing decorations across changes and retokenize after composition ends.
@@ -19,7 +19,7 @@ The scanner and tag reader establish the Koma boundaries. In embedded Markdown, 
 
 Only complete settings blocks reach the existing `yaml` parser and CST. Map keys, quoted and plain strings, numbers, booleans, null, punctuation and comments to shared roles. Keep text the CST cannot recover. These roles leave settings interpretation, diagnostics and rendering unchanged. The definition of a standard highlighting role may differ from the limited Markdown rendered in slides.
 
-`src/core/lang/format/highlight-standard.ts` is the narrow dependency exception for this pure source-to-range adapter. It depends on neither DOM, CodeMirror, nor other core modules. `@lezer/highlight` 1.2.5 is an MIT dependency. The web maps roles to light and dark syntax tokens. VS Code uses its built-in Markdown and YAML TextMate scopes, including theme settings, without adding a Koma-specific grammar or changing document source.
+`packages/koma/src/core/lang/format/highlight-standard.ts` is the narrow dependency exception for this pure source-to-range adapter. It depends on neither DOM, CodeMirror, nor other core modules. `@lezer/highlight` 1.2.5 is an MIT dependency. The web maps roles to light and dark syntax tokens. VS Code uses its built-in Markdown and YAML TextMate scopes, including theme settings, without adding a Koma-specific grammar or changing document source.
 
 For math and quoted style values, layer TeX roles and CSS declaration roles only over known ranges. Decode JSON escapes in CSS for highlighting and map roles back to raw source positions. The core does not invoke the presentation CSS parser. Cache small declaration-role results by value across edits on other lines. Source and VS Code consume the shared roles.
 

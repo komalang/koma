@@ -39,7 +39,7 @@ export function textFontAssets(root, roles = TEXT_FONT_ROLES) {
   )
     throw new Error('Unexpected text font inventory')
   const runtime = JSON.parse(
-    readFileSync(join(root, 'src/render/text/text-font-assets.json'), 'utf8'),
+    readFileSync(join(root, 'packages/koma/src/render/text/text-font-assets.json'), 'utf8'),
   )
   if (Object.keys(runtime).length !== expected.length)
     throw new Error('Unexpected runtime text font inventory')
@@ -84,7 +84,7 @@ export function textFontAssets(root, roles = TEXT_FONT_ROLES) {
   )
     throw new Error('Missing text font license')
   const embedded = JSON.parse(
-    readFileSync(join(root, 'src/render/text/text-font-license.json'), 'utf8'),
+    readFileSync(join(root, 'packages/koma/src/render/text/text-font-license.json'), 'utf8'),
   )
   if (
     embedded.license !== license ||

@@ -5,11 +5,12 @@ import { defineConfig } from 'vitest/config'
 import { buildEntries } from './scripts/build-entries.mjs'
 import { buildStamp } from './scripts/build-stamp-plugin'
 import { exportTestHooks } from './scripts/export-test-hooks-plugin'
+import { komalangAlias } from './scripts/komalang-source.mjs'
 import { distributionNotices } from './scripts/notices-plugin'
 import { productName } from './scripts/product-name-plugin'
 import { textFontSlices } from './scripts/text-font-slices-plugin'
 
-const UNIT_TESTS = ['src/**/*.test.ts']
+const UNIT_TESTS = ['src/**/*.test.ts', 'packages/koma/src/**/*.test.ts']
 
 const read = (file: string) => readFileSync(file, 'utf8')
 
@@ -76,11 +77,13 @@ export default defineConfig(({ mode }) => ({
   ],
   resolve: {
     alias: [
+      // KomaDocs reads the language by its package name, from the package's source (AGE-1171).
+      ...komalangAlias,
       // css-tree's source maps, which nothing asks for, stay out of the app (no-source-map.ts).
       {
         find: /^source-map-js\/lib\/source-map-generator\.js$/,
         replacement: fileURLToPath(
-          new URL('./src/render/styles/no-source-map.ts', import.meta.url),
+          new URL('./packages/koma/src/render/styles/no-source-map.ts', import.meta.url),
         ),
       },
     ],

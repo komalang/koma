@@ -12,14 +12,16 @@ tags:
 css: |
   page {
     --koma-primary: #1b1f24;
-    --koma-secondary: #c9a227;
+    --koma-secondary: #7a828b;
     --koma-line: #8a929b;
     --koma-font-size: 12.5px;
-    --ws-rule: #c3c9d0;
-    --ws-pitch: 24px;
-    --ws-paper: #ffffff;
-    background: var(--ws-paper);
-    color: #1b1f24;
+    --ws-ink: #1b1f24;
+    --ws-rule: #b4bcc4;
+    --ws-pitch: 26px;
+    --ws-lines: 2;
+    --ws-space: 0;
+    background: #ffffff;
+    color: var(--ws-ink);
     font-family: "Noto Sans CJK JP", sans-serif;
     font-size: var(--koma-font-size);
     line-height: 1.5;
@@ -31,79 +33,55 @@ css: |
 
   ws-sheet {
     columns: 2;
-    column-gap: 28px;
-    column-rule: 1px solid var(--koma-line);
+    column-gap: 32px;
+    column-rule: 0.75px solid var(--koma-line);
     column-fill: auto;
-    row-gap: 12px;
-    background:
-      linear-gradient(to right, transparent calc(50% - 14px), var(--ws-paper) calc(50% - 14px) calc(50% + 14px), transparent calc(50% + 14px)),
-      repeating-linear-gradient(to bottom, transparent 0 calc(var(--ws-pitch) - 1px), var(--ws-rule) calc(var(--ws-pitch) - 1px) var(--ws-pitch));
+    row-gap: 0;
   }
-  ws-sheet.plain { background: var(--ws-paper); }
+  ws-sheet.plain { column-fill: balance; }
   .span { column-span: all; }
 
-  ws-head {
-    background: var(--ws-paper);
-    border-bottom: 2px solid #1b1f24;
-    padding: 0 0 6px;
-  }
+  ws-head { border-bottom: 2px solid var(--ws-ink); padding: 0 0 8px; margin-block-end: 14px; }
   ws-head p { font-size: 0.92em; }
   ws-head h3 { font-size: 1.55em; margin: 0; }
 
-  ws-topic {
-    background: #1b1f24;
-    color: #ffffff;
-    font-weight: 700;
-    padding: 3px 10px;
-  }
+  ws-topic { break-after: avoid; font-size: 1.08em; font-weight: 700; letter-spacing: 0.02em; margin-block-end: 6px; }
 
-  ws-problem, ws-answer, ws-key, ws-note { break-inside: avoid; background: var(--ws-paper); }
+  ws-problem, ws-answer, ws-key, ws-note { break-inside: avoid; }
 
-  ws-problem {
-    --ws-space: 2;
+  /* A problem is set off by a hairline; .space-N leaves N answer rules after it. */
+  ws-problem, ws-answer {
     row-gap: 4px;
-    border: 1.5px solid #1b1f24;
-    padding: 6px 12px 10px;
-    margin-block-end: calc(var(--ws-pitch) * var(--ws-space));
+    border-top: 0.75px solid var(--ws-ink);
+    padding: 8px 0 calc(var(--ws-pitch) * var(--ws-space));
+    margin-block-end: 18px;
   }
-  ws-problem h3, ws-answer h3 {
-    font-size: 1em;
-    margin: 0 0 4px;
-    padding: 2px 0;
-    border-bottom: 1px solid #1b1f24;
+  ws-problem {
+    background: repeating-linear-gradient(to top, var(--ws-rule) 0 0.75px, transparent 0.75px var(--ws-pitch)) left bottom / 100% calc(var(--ws-pitch) * var(--ws-space)) no-repeat;
   }
+  ws-problem h3, ws-answer h3 { font-size: 1em; margin: 0 0 2px; }
+  ws-problem p, ws-answer p { margin: 0 0 4px; }
   .space-0 { --ws-space: 0; }
   .space-2 { --ws-space: 2; }
   .space-4 { --ws-space: 4; }
   .space-6 { --ws-space: 6; }
 
-  ws-answer {
-    border: 1px solid #1b1f24;
-    row-gap: 4px;
-    padding: 4px 10px 8px;
-  }
-
+  /* A step hangs its number and has its own answer rules under it. */
   ws-step {
-    border-left: 4px solid #1b1f24;
-    background: #f1f3f5;
-    padding: 2px 8px;
+    padding-inline-start: 1.9em;
+    text-indent: -1.9em;
+    padding-block-end: calc(var(--ws-pitch) * var(--ws-lines));
+    background: repeating-linear-gradient(to top, var(--ws-rule) 0 0.75px, transparent 0.75px var(--ws-pitch)) left bottom / 100% calc(var(--ws-pitch) * var(--ws-lines)) no-repeat;
   }
+  ws-step p { margin: 0; }
 
-  ws-key {
-    border: 1.5px solid var(--koma-secondary);
-    background: #fff8dc;
-    padding: 6px 10px;
-  }
-  ws-key h3 { font-size: 1em; color: #6b5200; margin: 0 0 4px; }
+  ws-key { border: 1px solid var(--ws-ink); padding: 8px 12px; margin-block-end: 18px; }
+  ws-key h3 { font-size: 1em; margin: 0 0 4px; }
+  ws-key p { margin: 0 0 4px; }
 
-  ws-note {
-    border-top: 1px dashed #6b737c;
-    color: #3d4550;
-    font-size: 0.92em;
-    padding: 4px 0 0;
-  }
+  ws-note { border-top: 0.75px dashed var(--ws-ink); font-size: 0.92em; padding: 4px 0 0; margin-block-end: 18px; }
 
-  figure { font-size: 0.9em; background: var(--ws-paper); }
+  figure { break-inside: avoid; font-size: 0.9em; margin-block-end: 18px; }
   th, td { padding: 0.2em 0.5em; }
-  .blank { display: inline-block; min-width: 12em; border-bottom: 1px solid #1b1f24; color: #6b737c; font-size: 0.85em; }
+  .blank { display: inline-block; min-width: 12em; border-bottom: 1px solid var(--ws-ink); color: #4a525b; font-size: 0.85em; }
 ===
