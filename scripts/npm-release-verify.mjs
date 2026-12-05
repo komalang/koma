@@ -89,6 +89,10 @@ export function assertWorkflowPolicy(text) {
   if (!/environment:\s*npm-release/.test(text)) throw new Error('stage job must use npm-release')
   const verifyJob = text.match(/\n  verify:\n([\s\S]*?)(?=\n  stage:)/)?.[1] ?? ''
   const stageJob = text.match(/\n  stage:\n([\s\S]*)$/)?.[1] ?? ''
+  if (!/\n\s+if:\s*\$\{\{\s*inputs\.stage\s*==\s*true\s*\}\}/.test(stageJob) || /\n\s+if:.*\benv\./.test(stageJob))
+    throw new Error('stage job must gate on inputs.stage without env context')
+  if (!/test ["']\$GITHUB_REPOSITORY["'] = ["']komalang\/koma["']/.test(stageJob) || !/test ["']\$KOMA_REPOSITORY["'] = ["']komalang\/koma["']/.test(stageJob))
+    throw new Error('stage must assert the canonical repository')
   if (!stageJob || (text.match(/id-token:\s*write/g) ?? []).length !== 1 || !/id-token:\s*write/.test(stageJob) || /id-token:\s*write/.test(verifyJob))
     throw new Error('id-token: write must occur only in stage')
   if (/environment:/.test(verifyJob)) throw new Error('verify must not use an environment')

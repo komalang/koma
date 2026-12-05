@@ -50,6 +50,11 @@ test('npm view command rejects non-E404 failures', () => {
 test('workflow static policy is fail-closed', () => {
   const workflow = readFileSync(new URL('../.github/workflows/npm-publish.yml', import.meta.url), 'utf8')
   assertWorkflowPolicy(workflow)
+  const stageJob = workflow.match(/\n  stage:\n([\s\S]*)$/)?.[1] ?? ''
+  assert.match(stageJob, /\n    if: \$\{\{ inputs\.stage == true \}\}/)
+  assert.doesNotMatch(stageJob, /\n    if:.*env\./)
+  assert.match(stageJob, /test "\$GITHUB_REPOSITORY" = "komalang\/koma"/)
+  assert.match(stageJob, /test "\$KOMA_REPOSITORY" = "komalang\/koma"/)
   rejects(() => assertWorkflowPolicy(workflow.replace('workflow_dispatch:', 'push:')), 'workflow_dispatch')
   rejects(() => assertWorkflowPolicy(workflow.replace('npm stage publish', 'npm publish')), 'forbidden')
 })
