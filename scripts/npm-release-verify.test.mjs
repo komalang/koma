@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { assertArtifact, assertNpmViewAbsent, assertNpmViewCommand, assertReleaseInputs, assertRuntime, assertWorkflowPolicy } from './npm-release-verify.mjs'
+import { parsePackCheckArgs } from './koma-pack-check.mjs'
 
 const commit = 'a'.repeat(40)
 const pkg = { name: '@komalang/koma', version: '0.1.1' }
@@ -47,6 +48,14 @@ test('npm view command rejects non-E404 failures', () => {
   assertNpmViewCommand({ version: '0.1.1', run: () => { const e = new Error('404'); e.status = 1; e.stdout = '{"error":{"code":"E404"}}'; e.stderr = 'npm error 404 Not Found'; throw e } })
   rejects(() => assertNpmViewCommand({ version: '0.1.1', run: () => { const e = new Error('timeout'); e.status = 1; e.stderr = 'ETIMEDOUT'; throw e } }), 'failed closed')
 })
+test('pack-check accepts an exact tarball and does not infer a replacement', () => {
+  assert.deepEqual(parsePackCheckArgs(['--no-build', '--tarball', '/tmp/release/koma.tgz']), {
+    keep: false,
+    noBuild: true,
+    tarball: '/tmp/release/koma.tgz',
+  })
+  rejects(() => parsePackCheckArgs(['--tarball']), 'requires a path')
+})
 test('workflow static policy is fail-closed', () => {
   const workflow = readFileSync(new URL('../.github/workflows/npm-publish.yml', import.meta.url), 'utf8')
   assertWorkflowPolicy(workflow)
@@ -55,6 +64,18 @@ test('workflow static policy is fail-closed', () => {
   assert.doesNotMatch(stageJob, /\n    if:.*env\./)
   assert.match(stageJob, /test "\$GITHUB_REPOSITORY" = "komalang\/koma"/)
   assert.match(stageJob, /test "\$KOMA_REPOSITORY" = "komalang\/koma"/)
+  assert.match(stageJob, /test "\$GITHUB_REF" = "refs\/tags\/v\$INPUT_VERSION"/)
+  assert.match(workflow.match(/\n  verify:\n([\s\S]*?)(?=\n  stage:)/)?.[1] ?? '', /test "\$GITHUB_REF" = "refs\/tags\/v\$INPUT_VERSION"/)
+  assert.equal((workflow.match(/npm pack\b/g) ?? []).length, 1)
+  assert.match(workflow, /scripts\/koma-pack-check\.mjs --no-build --tarball /)
+  const actionPins = Object.fromEntries([
+    ['actions/checkout', '11d5960a326750d5838078e36cf38b85af677262'],
+    ['actions/setup-node', '49933ea5288caeca8642d1e84afbd3f7d6820020'],
+    ['actions/upload-artifact', 'ea165f8d65b6e75b540449e92b4886f43607fa02'],
+    ['actions/download-artifact', 'd3f86a106a0bac45b974a628896c90dbdf5c8093'],
+  ])
+  for (const [action, sha] of Object.entries(actionPins)) assert.match(workflow, new RegExp(`${action.replace('/', '\\/')}@${sha}(?:\\s|#)`))
+  for (const match of workflow.matchAll(/uses:\s*([^\s#]+)/g)) assert.match(match[1], /^actions\/[\w-]+@[0-9a-f]{40}$/)
   rejects(() => assertWorkflowPolicy(workflow.replace('workflow_dispatch:', 'push:')), 'workflow_dispatch')
   rejects(() => assertWorkflowPolicy(workflow.replace('npm stage publish', 'npm publish')), 'forbidden')
 })

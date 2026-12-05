@@ -45,12 +45,12 @@ jobs:
           [[ "$INPUT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$ ]]
           [[ "$INPUT_COMMIT" =~ ^[0-9a-f]{40}$ ]]
           [[ "$INPUT_STAGE" == true || "$INPUT_STAGE" == false ]]
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: ${{ env.KOMA_REPOSITORY }}
           ref: ${{ env.INPUT_COMMIT }}
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -66,6 +66,7 @@ jobs:
           tag_commit=
           if [[ "$INPUT_STAGE" == true ]]; then
             tag="v$INPUT_VERSION"
+            test "$GITHUB_REF" = "refs/tags/v$INPUT_VERSION"
             test "$(git cat-file -t "$tag" 2>/dev/null)" = tag
             tag_commit="$(git rev-parse "${tag}^{}")"
             test "$tag_commit" = "$INPUT_COMMIT"
@@ -77,7 +78,6 @@ jobs:
       - run: npm test
       - run: npm run public
       - run: npm run secrets
-      - run: npm run koma:pack-check
       - run: npm run koma:build
       - name: Pack and record exact verified artifact
         id: pack
@@ -93,7 +93,11 @@ jobs:
           echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
           cat SHA256SUMS
           cat build-info.json
-      - uses: actions/upload-artifact@v4
+      - name: Clean-consumer verify the exact packed artifact
+        run: node scripts/koma-pack-check.mjs --no-build --tarball "$RUNNER_TEMP/koma-release/${{ steps.pack.outputs.tarball }}"
+      - name: Re-verify exact artifact checksum before upload
+        run: cd "$RUNNER_TEMP/koma-release" && sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: koma-release-${{ env.INPUT_VERSION }}-${{ env.INPUT_COMMIT }}
           path: |
@@ -111,7 +115,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Install pinned npm and assert toolchain
@@ -119,7 +123,7 @@ jobs:
           npm install --global "npm@$NPM_VERSION"
           test "$(node -p process.versions.node)" = "$NODE_VERSION"
           test "$(npm --version)" = "$NPM_VERSION"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: koma-release-${{ env.INPUT_VERSION }}-${{ env.INPUT_COMMIT }}
           path: ${{ runner.temp }}/koma-release
@@ -130,6 +134,7 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = "komalang/koma"
           test "$KOMA_REPOSITORY" = "komalang/koma"
+          test "$GITHUB_REF" = "refs/tags/v$INPUT_VERSION"
           cd "$RELEASE_DIR"
           tarball="$(find . -maxdepth 1 -name '*.tgz' -type f -printf '%f')"
           test -n "$tarball"

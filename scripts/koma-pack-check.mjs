@@ -14,6 +14,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -616,8 +617,9 @@ function run(command, args, options) {
 async function main(argv) {
   const root = resolve(fileURLToPath(new URL('..', import.meta.url)))
   const packageDir = join(root, PACKAGE_DIR)
-  const keep = argv.includes('--keep')
-  if (!argv.includes('--no-build')) {
+  const options = parsePackCheckArgs(argv)
+  const keep = options.keep
+  if (!options.noBuild) {
     console.log('Building @komalang/koma…')
     execFileSync('npm', ['--prefix', PACKAGE_DIR, 'run', 'build'], { cwd: root, stdio: 'inherit' })
   }
@@ -627,16 +629,34 @@ async function main(argv) {
   const work = mkdtempSync(join(base, 'koma-pack-check-'))
   const failures = []
   try {
-    const packed = JSON.parse(
-      execFileSync('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', work], {
-        cwd: packageDir,
-        encoding: 'utf8',
-      }),
-    )[0]
-    const tarball = join(work, packed.filename)
-    const paths = packed.files.map((file) => file.path).sort()
+    let packed
+    let tarball
+    let paths
+    if (options.tarball) {
+      tarball = resolve(options.tarball)
+      if (!existsSync(tarball) || !statSync(tarball).isFile())
+        throw new Error(`--tarball is not a file: ${tarball}`)
+      if (!tarball.endsWith('.tgz')) throw new Error(`--tarball must name a .tgz file: ${tarball}`)
+      paths = execFileSync('tar', ['-tzf', tarball], { encoding: 'utf8' })
+        .trim()
+        .split('\n')
+        .filter((path) => path.startsWith('package/') && !path.endsWith('/'))
+        .map((path) => path.slice('package/'.length))
+        .sort()
+      packed = { filename: tarball.split('/').pop(), entryCount: paths.length, size: statSync(tarball).size }
+      console.log(`\nUsing exact supplied tarball: ${tarball}`)
+    } else {
+      packed = JSON.parse(
+        execFileSync('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', work], {
+          cwd: packageDir,
+          encoding: 'utf8',
+        }),
+      )[0]
+      tarball = join(work, packed.filename)
+      paths = packed.files.map((file) => file.path).sort()
+    }
     console.log(`\n${packed.filename}: ${packed.entryCount} files`)
-    console.log(`  packed ${megabytes(packed.size)}, unpacked ${megabytes(packed.unpackedSize)}`)
+    console.log(`  packed ${megabytes(packed.size)}${packed.unpackedSize ? `, unpacked ${megabytes(packed.unpackedSize)}` : ''}`)
     for (const [entry, count] of topLevel(paths))
       console.log(`  ${entry}${count > 1 ? ` (${count})` : ''}`)
 
@@ -845,6 +865,17 @@ async function main(argv) {
   }
   console.log('\nkoma:pack-check passed')
   return 0
+}
+
+export function parsePackCheckArgs(argv) {
+  const tarballIndex = argv.indexOf('--tarball')
+  if (tarballIndex >= 0 && (!argv[tarballIndex + 1] || argv[tarballIndex + 1].startsWith('--')))
+    throw new Error('--tarball requires a path')
+  return {
+    keep: argv.includes('--keep'),
+    noBuild: argv.includes('--no-build'),
+    tarball: tarballIndex >= 0 ? argv[tarballIndex + 1] : undefined,
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
