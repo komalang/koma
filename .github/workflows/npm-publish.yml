@@ -93,6 +93,8 @@ jobs:
           echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
           cat SHA256SUMS
           cat build-info.json
+      - name: Install the locked Playwright Chromium and OS dependencies
+        run: ./node_modules/.bin/playwright install --with-deps chromium
       - name: Clean-consumer verify the exact packed artifact
         run: node scripts/koma-pack-check.mjs --no-build --tarball "$RUNNER_TEMP/koma-release/${{ steps.pack.outputs.tarball }}"
       - name: Re-verify exact artifact checksum before upload
