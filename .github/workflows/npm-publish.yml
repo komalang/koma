@@ -11,11 +11,19 @@ on:
         description: Exact 40-character lowercase commit SHA
         required: true
         type: string
-      stage:
-        description: Stage the verified tarball for npm Trusted Publishing approval
+      publish:
+        description: Publish the exact tarball from an approved verify-only run
         required: true
         default: false
         type: boolean
+      candidate_run:
+        description: Successful verify-only Actions run ID (publish only)
+        required: false
+        type: string
+      artifact_sha256:
+        description: Exact SHA-256 of the approved npm tarball (publish only)
+        required: false
+        type: string
 
 permissions: {}
 
@@ -23,12 +31,14 @@ env:
   KOMA_REPOSITORY: ${{ vars.KOMA_NPM_REPOSITORY || 'komalang/koma' }}
   INPUT_VERSION: ${{ inputs.version }}
   INPUT_COMMIT: ${{ inputs.commit }}
-  INPUT_STAGE: ${{ inputs.stage }}
+  CANDIDATE_RUN: ${{ inputs.candidate_run }}
+  ARTIFACT_SHA256: ${{ inputs.artifact_sha256 }}
   NPM_VERSION: 11.15.0
   NODE_VERSION: 24.22.3
 
 jobs:
   verify:
+    if: ${{ !inputs.publish }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -37,14 +47,13 @@ jobs:
         env:
           INPUT_VERSION: ${{ inputs.version }}
           INPUT_COMMIT: ${{ inputs.commit }}
-          INPUT_STAGE: ${{ inputs.stage }}
           INPUT_REPOSITORY: ${{ github.repository }}
         run: |
           [[ "$INPUT_REPOSITORY" == "komalang/koma" ]]
           [[ "$KOMA_REPOSITORY" == "komalang/koma" ]]
           [[ "$INPUT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$ ]]
           [[ "$INPUT_COMMIT" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$INPUT_STAGE" == true || "$INPUT_STAGE" == false ]]
+          [[ -z "$CANDIDATE_RUN" && -z "$ARTIFACT_SHA256" ]]
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: ${{ env.KOMA_REPOSITORY }}
@@ -59,19 +68,11 @@ jobs:
           npm install --global "npm@$NPM_VERSION"
           test "$(node -p process.versions.node)" = "$NODE_VERSION"
           test "$(npm --version)" = "$NPM_VERSION"
-      - name: Verify repository, SHA, package, and optional release tag
+      - name: Verify repository, SHA, and package
         run: |
           test "$GITHUB_REPOSITORY" = "$KOMA_REPOSITORY"
           test "$(git rev-parse HEAD)" = "$INPUT_COMMIT"
-          tag_commit=
-          if [[ "$INPUT_STAGE" == true ]]; then
-            tag="v$INPUT_VERSION"
-            test "$GITHUB_REF" = "refs/tags/v$INPUT_VERSION"
-            test "$(git cat-file -t "$tag" 2>/dev/null)" = tag
-            tag_commit="$(git rev-parse "${tag}^{}")"
-            test "$tag_commit" = "$INPUT_COMMIT"
-          fi
-          node scripts/npm-release-verify.mjs inputs --repository "$GITHUB_REPOSITORY" --commit "$INPUT_COMMIT" --version "$INPUT_VERSION" --stage "$INPUT_STAGE" --tag "$tag_commit" --package-json packages/koma/package.json
+          node scripts/npm-release-verify.mjs inputs --repository "$GITHUB_REPOSITORY" --commit "$INPUT_COMMIT" --version "$INPUT_VERSION" --stage false --tag "" --package-json packages/koma/package.json
       - name: Install standalone lockfile
         run: npm ci
       - run: npm run koma:typecheck
@@ -107,14 +108,55 @@ jobs:
             ${{ runner.temp }}/koma-release/SHA256SUMS
             ${{ runner.temp }}/koma-release/build-info.json
           if-no-files-found: error
+  approve-artifact:
+    if: ${{ inputs.publish }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Verify authorized release ref and completed verify-only run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = komalang/koma
+          test "$KOMA_REPOSITORY" = komalang/koma
+          [[ "$INPUT_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          [[ "$INPUT_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$CANDIDATE_RUN" =~ ^[1-9][0-9]*$ ]]
+          [[ "$ARTIFACT_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REF" = "refs/tags/npm-publish-v$INPUT_VERSION"
+          api="repos/$GITHUB_REPOSITORY"
+          source_tag_object="$(gh api "$api/git/ref/tags/v$INPUT_VERSION" | jq -er '.object | select(.type == "tag") | .sha')"
+          gh api "$api/git/tags/$source_tag_object" |
+            jq -e --arg sha "$INPUT_COMMIT" --arg version "$INPUT_VERSION" '
+              .tag == ("v" + $version) and .object.type == "commit" and .object.sha == $sha
+            ' >/dev/null
+          gh api "$api/actions/runs/$CANDIDATE_RUN" |
+            jq -e --arg sha "$INPUT_COMMIT" --arg repo "$GITHUB_REPOSITORY" '
+              .repository.full_name == $repo and .head_repository.full_name == $repo and
+              .path == ".github/workflows/npm-publish.yml" and .event == "workflow_dispatch" and
+              .status == "completed" and .conclusion == "success" and .head_sha == $sha
+            ' >/dev/null
+          gh api "$api/actions/runs/$CANDIDATE_RUN/jobs?filter=latest&per_page=100" |
+            jq -e '
+              ([.jobs[] | select(.name == "verify" and .status == "completed" and .conclusion == "success")] | length == 1) and
+              all(.jobs[]; .name == "verify" or .conclusion == "skipped")
+            ' >/dev/null
+          gh api "$api/actions/runs/$CANDIDATE_RUN/artifacts?per_page=100" |
+            jq -e --arg name "koma-release-$INPUT_VERSION-$INPUT_COMMIT" '
+              [.artifacts[] | select(.name == $name and .expired == false)] | length == 1
+            ' >/dev/null
 
-  stage:
-    needs: verify
-    if: ${{ inputs.stage == true }}
+  publish:
+    if: ${{ inputs.publish }}
+    needs: approve-artifact
     runs-on: ubuntu-latest
     environment: npm-release
     permissions:
-      contents: read
+      actions: read
       id-token: write
     steps:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -122,49 +164,62 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - name: Install pinned npm and assert toolchain
         run: |
-          npm install --global "npm@$NPM_VERSION"
+          npm install --global --ignore-scripts "npm@$NPM_VERSION"
           test "$(node -p process.versions.node)" = "$NODE_VERSION"
           test "$(npm --version)" = "$NPM_VERSION"
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: koma-release-${{ env.INPUT_VERSION }}-${{ env.INPUT_COMMIT }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.candidate_run }}
+          name: koma-release-${{ inputs.version }}-${{ inputs.commit }}
           path: ${{ runner.temp }}/koma-release
-      - name: Re-verify exact artifact, package boundary, and registry absence
+      - name: Re-verify and publish the exact tarball
         env:
           RELEASE_DIR: ${{ runner.temp }}/koma-release
         run: |
           set -euo pipefail
-          test "$GITHUB_REPOSITORY" = "komalang/koma"
-          test "$KOMA_REPOSITORY" = "komalang/koma"
-          test "$GITHUB_REF" = "refs/tags/v$INPUT_VERSION"
+          test "$GITHUB_REPOSITORY" = komalang/koma
+          test "$KOMA_REPOSITORY" = komalang/koma
+          test "$GITHUB_REF" = "refs/tags/npm-publish-v$INPUT_VERSION"
           cd "$RELEASE_DIR"
-          tarball="$(find . -maxdepth 1 -name '*.tgz' -type f -printf '%f')"
-          test -n "$tarball"
-          test "$(find . -maxdepth 1 -name '*.tgz' -type f | wc -l)" = 1
+          tarball="komalang-koma-$INPUT_VERSION.tgz"
+          test -f "$tarball" && test ! -L "$tarball"
+          test -f SHA256SUMS && test ! -L SHA256SUMS
+          test -f build-info.json && test ! -L build-info.json
+          test "$(find . -mindepth 1 | wc -l)" = 3
+          test "$(cat SHA256SUMS)" = "$ARTIFACT_SHA256  $tarball"
           sha256sum -c SHA256SUMS
           node <<'NODE'
           const fs = require('node:fs')
           const cp = require('node:child_process')
           const info = JSON.parse(fs.readFileSync('build-info.json', 'utf8'))
-          for (const [key, value] of Object.entries({commit: process.env.INPUT_COMMIT, version: process.env.INPUT_VERSION, packageName: '@komalang/koma', repository: 'komalang/koma'})) {
+          for (const [key, value] of Object.entries({
+            commit: process.env.INPUT_COMMIT,
+            version: process.env.INPUT_VERSION,
+            packageName: '@komalang/koma',
+            repository: 'komalang/koma',
+            node: 'v' + process.env.NODE_VERSION,
+            npm: process.env.NPM_VERSION,
+          })) {
             if (info[key] !== value) throw new Error(`build-info ${key} mismatch`)
           }
-          const tarball = fs.readdirSync('.').find((name) => name.endsWith('.tgz'))
+          const tarball = `komalang-koma-${process.env.INPUT_VERSION}.tgz`
           const pkg = JSON.parse(cp.execFileSync('tar', ['-xOf', tarball, 'package/package.json'], {encoding: 'utf8'}))
-          if (pkg.name !== '@komalang/koma' || pkg.version !== process.env.INPUT_VERSION) throw new Error('tarball package identity mismatch')
-          NODE
-          node <<'NODE'
-          const cp = require('node:child_process')
-          const result = cp.spawnSync('npm', ['view', `@komalang/koma@${process.env.INPUT_VERSION}`, 'version', '--json', '--registry=https://registry.npmjs.org'], {encoding: 'utf8'})
+          if (pkg.name !== '@komalang/koma' || pkg.version !== process.env.INPUT_VERSION || pkg.private)
+            throw new Error('tarball package identity mismatch')
+          const {registry, tag, access} = pkg.publishConfig ?? {}
+          if ((registry && !/^https:\/\/registry\.npmjs\.org\/?$/.test(registry)) ||
+              (tag && tag !== 'latest') || (access && access !== 'public'))
+            throw new Error('tarball publishConfig contradicts the public release')
+          const result = cp.spawnSync('npm', [
+            'view', `@komalang/koma@${process.env.INPUT_VERSION}`, 'version', '--json',
+            '--registry=https://registry.npmjs.org/',
+          ], {encoding: 'utf8'})
           if (result.status === 0) throw new Error('version already exists on npm')
           const combined = `${result.stderr}\n${result.stdout}`
-          if (!/E404/.test(combined) || !/404\s+No match found|404\s+Not Found/i.test(combined)) throw new Error(`npm view failed closed: ${combined}`)
+          if (result.status !== 1 || !/E404/.test(combined) ||
+              !/404\s+No match found|404\s+Not Found/i.test(combined))
+            throw new Error(`npm view failed closed: ${combined}`)
           NODE
-      - name: Stage only with npm Trusted Publishing OIDC
-        env:
-          RELEASE_DIR: ${{ runner.temp }}/koma-release
-        run: |
-          set -euo pipefail
-          cd "$RELEASE_DIR"
-          tarball="$(find . -maxdepth 1 -name '*.tgz' -type f -printf '%f')"
-          npm stage publish "$tarball" --ignore-scripts --access public --provenance
+          npm publish "$tarball" --ignore-scripts --access public --provenance --registry=https://registry.npmjs.org/
