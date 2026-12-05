@@ -32,6 +32,7 @@
     "@secretlint/secretlint-rule-preset-recommend": "13.1.0",
     "@types/css-tree": "3.2.0",
     "@types/node": "26.6.6",
+    "@types/unist": "3.0.3",
     "budoux": "0.10.3",
     "css-tree": "3.2.1",
     "dompurify": "3.4.18",

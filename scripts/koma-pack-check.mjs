@@ -130,7 +130,12 @@ export function bareImports(text) {
   const names = new Set()
   for (const match of text.matchAll(IMPORT)) {
     const specifier = match[1] ?? match[2] ?? match[3]
-    if (!SPECIFIER.test(specifier) || specifier.startsWith('.') || specifier.startsWith('node:'))
+    if (
+      !SPECIFIER.test(specifier) ||
+      specifier.startsWith('.') ||
+      specifier.startsWith('node:') ||
+      specifier.endsWith('.css')
+    )
       continue
     const parts = specifier.split('/')
     names.add(specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0])
@@ -144,17 +149,34 @@ export function bareImports(text) {
  * repository's own (which the bundles were built and tested against).
  */
 export function dependencyProblems(imported, pkg, rootPkg) {
-  const declared = pkg.dependencies ?? {}
+  const declared = { ...(pkg.dependencies ?? {}), ...(pkg.peerDependencies ?? {}) }
   const repository = { ...rootPkg.devDependencies, ...rootPkg.dependencies }
   const problems = []
   for (const name of imported)
-    if (!(name in declared)) problems.push(`${name} is imported but not in dependencies`)
-  for (const [name, version] of Object.entries(declared)) {
-    if (!imported.includes(name)) problems.push(`${name} is in dependencies but never imported`)
+    if (!(name in declared) && !(name === 'unist' && '@types/unist' in declared))
+      problems.push(`${name} is imported but not in dependencies`)
+  for (const [name, version] of Object.entries(pkg.dependencies ?? {})) {
+    if (!imported.includes(name) && name !== '@types/unist')
+      problems.push(`${name} is in dependencies but never imported`)
+    if (repository[name] !== version)
+      problems.push(`${name} is ${version} here but ${repository[name]} in the repository`)
+  }
+  for (const [name, version] of Object.entries(pkg.peerDependencies ?? {})) {
+    if (!imported.includes(name)) problems.push(`${name} is in peerDependencies but never imported`)
     if (repository[name] !== version)
       problems.push(`${name} is ${version} here but ${repository[name]} in the repository`)
   }
   return problems
+}
+
+/** REL-008: every package import left in the public library has an installable declaration. */
+export function distLibDependencyProblems(paths, read, pkg) {
+  const files = paths.filter((path) => /^dist-lib\/.*\.(?:mjs|d\.mts)$/.test(path))
+  const imported = [...new Set(files.flatMap((path) => bareImports(read(path))))].sort()
+  const declared = { ...(pkg.dependencies ?? {}), ...(pkg.peerDependencies ?? {}) }
+  return imported
+    .filter((name) => !(name in declared) && !(name === 'unist' && '@types/unist' in declared))
+    .map((name) => `${name} is imported by dist-lib but not in dependencies or peerDependencies`)
 }
 
 /**
@@ -338,6 +360,9 @@ function lspSession(cwd, file) {
 export const TYPE_CONSUMER = `import { AST_VERSION, format, formatEdits, lint, parse } from '@komalang/koma'
 import type { Change, Child, Finding, FormatEdits, Node, Point, Root } from '@komalang/koma'
 import { formatKoma } from '@komalang/koma/core/lang/format'
+import { renderSlide } from '@komalang/koma/render/slide'
+import { deckOf } from '@komalang/koma/export/page/prepare-deck'
+import type { AstNode } from '@komalang/koma/core/lang/ast/tree'
 
 const version: 1 = AST_VERSION
 const tree: Root = parse('+++\\n[title: Orchard]\\n')
@@ -357,6 +382,9 @@ const kinds = (node: Node): string[] =>
 const codes = findings.map((finding) => \`\${finding.level} \${finding.code}\`)
 // REL-008: a subpath module carries its own declarations.
 const held: boolean = formatKoma('+++\\n[title  : Orchard]\\n').held
+const render: typeof renderSlide = renderSlide
+const prepare: typeof deckOf = deckOf
+const astNode: AstNode | undefined = undefined
 // @ts-expect-error a source is a string
 parse(42)
 // @ts-expect-error no such node type
@@ -372,7 +400,7 @@ export { changes, codes, kinds, offsets, start, themed, tidy, version }
 export const TYPE_CONSUMER_CONFIG = {
   compilerOptions: {
     target: 'ES2023',
-    lib: ['ES2023'],
+    lib: ['ES2023', 'DOM'],
     module: 'NodeNext',
     moduleResolution: 'NodeNext',
     strict: true,
@@ -441,6 +469,146 @@ function subpathProblem(install) {
     : result.stderr.trim() || 'no formatKoma or style sheet'
 }
 
+/** REL-008: exercise the installed public renderer in a real browser, without repository aliases. */
+async function consumerBrowserProblem(root, install) {
+  const consumer = join(install, 'consumer')
+  mkdirSync(join(consumer, 'src'), { recursive: true })
+  writeFileSync(join(consumer, 'package.json'), '{ "private": true, "type": "module" }\n')
+  const source = `+++
+[title: Orchard signals]
+
+[main step-items=all:
+  - First marker
+  - Second marker
+]
+
+  \`\`\`mermaid
+  graph LR
+    A[Start] --> B[Finish]
+  \`\`\`
+
+  \`\`\`js
+  const orchard = 1
+  \`\`\`
+
+  The orchard follows $x^2 + y^2 = z^2$.
+`
+  writeFileSync(
+    join(consumer, 'index.html'),
+    `<!doctype html><html><head><meta charset="utf-8"><title>Fictional orchard</title></head><body><main id="deck"></main><script type="module" src="/src/main.js"></script></body></html>`,
+  )
+  writeFileSync(
+    join(consumer, 'src/main.js'),
+    `import { renderSlide } from '@komalang/koma/render/slide'
+import { deckOf } from '@komalang/koma/export/page/prepare-deck'
+import { typesetMath } from '@komalang/koma/render/math/math-dom'
+import { animateEntrances } from '@komalang/koma/render/motion/page-motion'
+import '@komalang/koma/render/slide.css'
+
+const source = ${JSON.stringify(source)}
+const prepared = await deckOf({ name: 'orchard.koma', base: location.href, text: source }, false)
+const host = document.querySelector('#deck')
+host.innerHTML = prepared.deck.slides.map((slide) => renderSlide(slide, { mathRenderer: prepared.mathRenderer })).join('')
+const first = host.querySelector('.slide')
+const math = await typesetMath(host, { renderer: prepared.mathRenderer })
+const steps = [...host.querySelectorAll('[data-step]')]
+const firstStep = steps.find((element) => element.dataset.step === '1')
+const secondStep = steps.find((element) => element.dataset.step === '2')
+const stepStyle = document.createElement('style')
+stepStyle.textContent = '.slide { overflow: hidden; } .step-hidden { visibility: hidden; }'
+document.head.append(stepStyle)
+const applyStep = (step) => steps.forEach((element) => element.classList.toggle('step-hidden', Number(element.dataset.step) > step))
+applyStep(0)
+const hiddenAtZero = secondStep ? getComputedStyle(secondStep).visibility === 'hidden' : false
+applyStep(1)
+const visibleAtOne = firstStep ? getComputedStyle(firstStep).visibility !== 'hidden' : false
+const styles = getComputedStyle(first)
+const mermaid = host.querySelector('.diagram svg[id^="koma-diagram-"]')
+const diagramError = host.querySelector('.diagram-error')
+const code = host.querySelector('pre code span[style]')
+const mathSvg = host.querySelector('.math-render svg')
+const animation = animateEntrances(first, 0, 1)
+window.__komaCheck = {
+  slides: host.querySelectorAll('.slide').length,
+  css: styles.position === 'relative' && styles.overflow === 'hidden',
+  mermaid: !!mermaid && !diagramError,
+  shiki: !!code,
+  mathjax: math.issues.length === 0 && !!mathSvg,
+  steps: steps.length >= 2 && !!secondStep && hiddenAtZero && visibleAtOne,
+  metrics: {
+    stepCount: steps.length,
+    hiddenAtZero,
+    visibleAtOne,
+    animationCount: animation.length,
+    mermaidId: mermaid?.id ?? null,
+    mathIssues: math.issues.length,
+  },
+}
+if (!window.__komaCheck.css || !window.__komaCheck.mermaid || !window.__komaCheck.shiki || !window.__komaCheck.mathjax || !window.__komaCheck.steps) throw new Error(JSON.stringify(window.__komaCheck))
+`,
+  )
+  const vite = join(root, 'node_modules/vite/bin/vite.js')
+  const port = 43000 + Math.floor(Math.random() * 1000)
+  const build = run(process.execPath, [vite, 'build', '--outDir', 'dist'], { cwd: consumer })
+  if (build.status !== 0)
+    return `consumer build failed: ${(build.stderr || build.stdout).trim().split('\n')[0]}`
+  const server = spawn(
+    process.execPath,
+    [vite, 'preview', '--host', '127.0.0.1', '--port', String(port)],
+    {
+      cwd: consumer,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    },
+  )
+  try {
+    const deadline = Date.now() + 30_000
+    while (Date.now() < deadline) {
+      try {
+        const response = await fetch(`http://127.0.0.1:${port}`)
+        if (response.ok) break
+      } catch {}
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+    const playwrightEntry = execFileSync(
+      process.execPath,
+      ['-e', "process.stdout.write(require.resolve('playwright'))"],
+      { cwd: install, encoding: 'utf8' },
+    )
+    const playwright = await import(pathToFileURL(playwrightEntry).href)
+    const chromium = playwright.chromium ?? playwright.default?.chromium
+    const browser = await chromium.launch({ headless: true })
+    try {
+      const page = await browser.newPage()
+      const errors = []
+      page.on('console', (message) => {
+        if (message.type() === 'error') errors.push(`console: ${message.text()}`)
+      })
+      page.on('pageerror', (error) => errors.push(`page: ${error.message}`))
+      page.on('requestfailed', (request) =>
+        errors.push(`request: ${request.url()} ${request.failure()?.errorText}`),
+      )
+      await page.goto(`http://127.0.0.1:${port}`, { waitUntil: 'networkidle' })
+      await page.waitForFunction(() => window.__komaCheck)
+      const result = await page.evaluate(() => window.__komaCheck)
+      if (errors.length) return errors.join('; ')
+      if (
+        result.slides !== 1 ||
+        !result.css ||
+        !result.mermaid ||
+        !result.shiki ||
+        !result.mathjax ||
+        !result.steps
+      )
+        return `consumer browser features failed: ${JSON.stringify(result)}`
+      return { result }
+    } finally {
+      await browser.close()
+    }
+  } finally {
+    server.kill('SIGTERM')
+  }
+}
+
 function run(command, args, options) {
   return spawnSync(command, args, { encoding: 'utf8', ...options })
 }
@@ -482,10 +650,11 @@ async function main(argv) {
     const pkg = JSON.parse(read('package.json'))
     if (Object.keys(pkg.bin ?? {}).join() !== 'koma')
       boundary.push(`package.json: bin must name koma alone, not ${Object.keys(pkg.bin ?? {})}`)
-    const bundles = paths.filter((path) => /^dist-cli\/.*\.mjs$/.test(path))
+    const bundles = paths.filter((path) => /^dist-(?:cli|lib)\/.*\.(?:mjs|d\.mts)$/.test(path))
     const imported = [...new Set(bundles.flatMap((path) => bareImports(read(path))))].sort()
     const rootPkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
     boundary.push(...dependencyProblems(imported, pkg, rootPkg))
+    boundary.push(...distLibDependencyProblems(paths, read, pkg))
     console.log(`\nBoundary: ${boundary.length === 0 ? 'ok' : `${boundary.length} problems`}`)
     for (const problem of boundary) console.log(`  ${problem}`)
     failures.push(...boundary.map((problem) => `boundary: ${problem}`))
@@ -613,17 +782,36 @@ async function main(argv) {
       [
         '--input-type=module',
         '-e',
-        "const k = await import('@komalang/koma'); console.log(['parse','lint','format','formatEdits'].every((n) => typeof k[n] === 'function') && k.AST_VERSION === 1)",
+        "const k = await import('@komalang/koma'); const slide = await import('@komalang/koma/render/slide'); const deck = await import('@komalang/koma/export/page/prepare-deck'); const { createRequire } = await import('node:module'); const css = createRequire(process.cwd() + '/').resolve('@komalang/koma/render/slide.css'); console.log(['parse','lint','format','formatEdits'].every((n) => typeof k[n] === 'function') && typeof slide.renderSlide === 'function' && typeof deck.deckOf === 'function' && css.endsWith('/dist-lib/render/slide.css'))",
       ],
       { cwd: install },
     )
     const libraryWhy = library.stdout.trim() === 'true' ? undefined : library.stderr.trim()
-    results.push(['import library', libraryWhy ? 'FAILED' : 'ok', libraryWhy ?? ''])
+    results.push([
+      'import library, renderer, export and CSS',
+      libraryWhy ? 'FAILED' : 'ok',
+      libraryWhy ?? '',
+    ])
     if (libraryWhy) failures.push(`library: ${libraryWhy}`)
 
     const subpathWhy = subpathProblem(install)
     results.push(['import subpath', subpathWhy ? 'FAILED' : 'ok', subpathWhy ?? ''])
     if (subpathWhy) failures.push(`subpath: ${subpathWhy}`)
+
+    let browserWhy
+    try {
+      browserWhy = await consumerBrowserProblem(root, install)
+    } catch (error) {
+      browserWhy = error instanceof Error ? error.message : String(error)
+    }
+    results.push([
+      'clean consumer browser renderer, Mermaid, Shiki, MathJax and steps',
+      typeof browserWhy === 'string' ? 'FAILED' : 'ok',
+      typeof browserWhy === 'string'
+        ? browserWhy
+        : `window.__komaCheck ${JSON.stringify(browserWhy.result)}`,
+    ])
+    if (typeof browserWhy === 'string') failures.push(`clean consumer browser: ${browserWhy}`)
 
     // A TypeScript consumer compiles against the installed types, with the repository's tsc.
     const typesWhy = typeConsumerProblem(root, install)
