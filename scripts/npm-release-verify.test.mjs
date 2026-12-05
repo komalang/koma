@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { assertArtifact, assertReleaseInputs, assertRuntime, assertWorkflowPolicy } from './npm-release-verify.mjs'
+import { assertArtifact, assertNpmViewAbsent, assertNpmViewCommand, assertReleaseInputs, assertRuntime, assertWorkflowPolicy } from './npm-release-verify.mjs'
 
 const commit = 'a'.repeat(40)
 const pkg = { name: '@komalang/koma', version: '0.1.1' }
@@ -12,7 +12,7 @@ const rejects = (fn, text) => assert.throws(fn, new RegExp(text))
 
 test('positive release inputs and runtime', () => {
   assertReleaseInputs(valid)
-  assertRuntime({ node: '22.14.0', npm: '11.5.1' })
+  assertRuntime({ node: '22.14.0', npm: '11.15.0' })
 })
 test('rejects non-canonical repository', () => rejects(() => assertReleaseInputs({ ...valid, repository: 'someone/koma' }), 'repository'))
 test('rejects non-40-hex and mismatched commit', () => {
@@ -34,8 +34,18 @@ test('rejects tampered tarball', () => {
   rejects(() => assertArtifact({ tarball, sums, buildInfo: info, commit, version: '0.1.1' }), 'SHA-256')
 })
 test('rejects unsupported Node and npm versions', () => {
-  rejects(() => assertRuntime({ node: '22.13.9', npm: '11.5.1' }), 'Node')
-  rejects(() => assertRuntime({ node: '22.14.0', npm: '11.5.0' }), 'npm')
+  rejects(() => assertRuntime({ node: '22.13.9', npm: '11.15.0' }), 'Node')
+  rejects(() => assertRuntime({ node: '22.14.0', npm: '11.14.9' }), 'npm')
+})
+test('npm view allows only explicit E404', () => {
+  assertNpmViewAbsent({ status: 1, stdout: '{"error":{"code":"E404"}}', stderr: 'npm error 404 Not Found' })
+  rejects(() => assertNpmViewAbsent({ status: 0, stdout: '"0.1.1"' }), 'already exists')
+  rejects(() => assertNpmViewAbsent({ status: 1, stderr: 'npm error ECONNRESET' }), 'failed closed')
+  rejects(() => assertNpmViewAbsent({ status: 1, stdout: '{"error":{"code":"E500"}}', stderr: 'npm error 500 Internal Server Error' }), 'failed closed')
+})
+test('npm view command rejects non-E404 failures', () => {
+  assertNpmViewCommand({ version: '0.1.1', run: () => { const e = new Error('404'); e.status = 1; e.stdout = '{"error":{"code":"E404"}}'; e.stderr = 'npm error 404 Not Found'; throw e } })
+  rejects(() => assertNpmViewCommand({ version: '0.1.1', run: () => { const e = new Error('timeout'); e.status = 1; e.stderr = 'ETIMEDOUT'; throw e } }), 'failed closed')
 })
 test('workflow static policy is fail-closed', () => {
   const workflow = readFileSync(new URL('../.github/workflows/npm-publish.yml', import.meta.url), 'utf8')
