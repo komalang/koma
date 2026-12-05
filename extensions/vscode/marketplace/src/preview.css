@@ -1,0 +1,54 @@
+body {
+  margin: 0;
+  padding: 12px;
+  color: var(--vscode-editor-foreground);
+  background: var(--vscode-editor-background);
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-block-end: 12px;
+}
+
+button {
+  min-inline-size: 32px;
+  min-block-size: 28px;
+  color: var(--vscode-button-secondaryForeground);
+  background: var(--vscode-button-secondaryBackground);
+  border: 1px solid var(--vscode-button-border, transparent);
+  border-radius: 4px;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+button:focus-visible {
+  outline: 2px solid var(--vscode-focusBorder);
+}
+#preview-status:empty {
+  display: none;
+}
+#preview {
+  overflow: hidden;
+}
+
+#preview > .slide {
+  --preview-outline-width: calc(1px / var(--preview-scale, 1));
+  outline: var(--preview-outline-width) solid var(--vscode-panel-border);
+  outline-offset: calc(-1 * var(--preview-outline-width));
+  transform: scale(var(--preview-scale, 1));
+  transform-origin: top left;
+}
+
+#preview > .slide[hidden] {
+  display: none;
+}
+
+.preview-staging {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}

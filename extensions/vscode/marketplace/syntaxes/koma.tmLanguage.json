@@ -1,0 +1,110 @@
+{
+  "name": "Koma",
+  "scopeName": "text.koma",
+  "patterns": [
+    {
+      "include": "#codeFence"
+    },
+    {
+      "match": "^\\s*;.*$",
+      "name": "comment.line.semicolon.koma"
+    },
+    {
+      "match": "^\\s*\\+\\+\\+(?=\\s|$)",
+      "name": "keyword.control.page.koma"
+    },
+    {
+      "include": "#documentSettings"
+    },
+    {
+      "include": "#pageSettings"
+    },
+    {
+      "include": "#tag"
+    },
+    {
+      "match": "\\*\\*[^*]+\\*\\*",
+      "name": "markup.bold.koma"
+    },
+    {
+      "match": "`[^`]+`",
+      "name": "markup.inline.raw.koma"
+    }
+  ],
+  "repository": {
+    "documentSettings": {
+      "begin": "^\\s*(===)\\s*$",
+      "end": "^\\s*(===)\\s*$|(?=^\\s*\\+\\+\\+(?:\\s|$))",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.settings.koma"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.settings.koma"
+        }
+      },
+      "patterns": [
+        {
+          "include": "source.yaml"
+        }
+      ]
+    },
+    "pageSettings": {
+      "begin": "^\\s*(---)\\s*$",
+      "end": "^\\s*(---)\\s*$|(?=^\\s*\\+\\+\\+(?:\\s|$))",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.settings.koma"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.settings.koma"
+        }
+      },
+      "patterns": [
+        {
+          "include": "source.yaml"
+        }
+      ]
+    },
+    "tag": {
+      "begin": "(\\[)([a-zA-Z][\\w-]*)(?=[#.\\s:\\]])",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.koma"
+        },
+        "2": {
+          "name": "entity.name.tag.koma"
+        }
+      },
+      "end": "(:|\\]|$)",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.end.koma"
+        }
+      },
+      "patterns": [
+        {
+          "match": "[#.][\\w-]+",
+          "name": "entity.other.attribute-name.selector.koma"
+        },
+        {
+          "match": "[a-zA-Z][\\w-]*(?=\\s*=)",
+          "name": "entity.other.attribute-name.koma"
+        },
+        {
+          "match": "\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'",
+          "name": "string.quoted.koma"
+        }
+      ]
+    },
+    "codeFence": {
+      "name": "markup.fenced_code.block.koma",
+      "begin": "^\\s*(`{3,}|~{3,}).*$",
+      "end": "^\\s*\\1\\s*$"
+    }
+  }
+}

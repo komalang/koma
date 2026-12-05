@@ -1,0 +1,201 @@
+name: Koma VS Code release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Extension version, such as 0.1.1
+        type: string
+        required: true
+      language_commit:
+        description: Verified 40-digit commit of the separated Koma language source
+        type: string
+        required: true
+      publish:
+        description: Publish a previously verified VSIX from its approved tag
+        type: boolean
+        required: true
+        default: false
+      verified_run:
+        description: Successful candidate workflow run ID (publish only)
+        type: string
+      verified_sha256:
+        description: SHA-256 of the accepted VSIX (publish only)
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: koma-vscode-${{ inputs.version }}
+  cancel-in-progress: false
+
+env:
+  EXTENSION_DIRECTORY: extensions/vscode/marketplace
+  EXTENSION_VERSION: ${{ inputs.version }}
+  LANGUAGE_COMMIT: ${{ inputs.language_commit }}
+
+jobs:
+  candidate:
+    if: ${{ !inputs.publish }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the reviewed public build inputs
+        run: |
+          test "$GITHUB_REPOSITORY" = komalang/koma
+          [[ "$LANGUAGE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$EXTENSION_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require the approved language commit in this candidate's history
+        run: git merge-base --is-ancestor "$LANGUAGE_COMMIT" "$GITHUB_SHA"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.language_commit }}
+          path: .koma-language
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .koma-language/.nvmrc
+      - name: Build and inspect an unpublished candidate
+        env:
+          KOMA_LANGUAGE_CHECKOUT: ${{ github.workspace }}/.koma-language
+          KOMA_LANGUAGE_SHA: ${{ inputs.language_commit }}
+        run: |
+          npm ci --prefix "$KOMA_LANGUAGE_CHECKOUT"
+          npm ci --prefix "$EXTENSION_DIRECTORY"
+          npm run --prefix "$EXTENSION_DIRECTORY" typecheck
+          npm run --prefix "$EXTENSION_DIRECTORY" build
+          npm test --prefix "$EXTENSION_DIRECTORY"
+          mkdir -p "$RUNNER_TEMP/koma-vscode"
+          vsix="$RUNNER_TEMP/koma-vscode/koma.vsix"
+          npm run --prefix "$EXTENSION_DIRECTORY" package:vsix -- --out "$vsix"
+          node "$EXTENSION_DIRECTORY/scripts/audit-vsix.mjs" "$vsix"
+          manifest_xml=$(unzip -p "$vsix" extension.vsixmanifest)
+          if grep -qi 'PreRelease' <<<"$manifest_xml"; then
+            echo 'Unexpected PreRelease metadata in extension.vsixmanifest' >&2
+            exit 1
+          fi
+          grep -q '<GalleryFlags>Public</GalleryFlags>' <<<"$manifest_xml"
+          test "$(unzip -p "$vsix" extension/package.json | jq -r 'has("preview")')" = false
+          test "$(unzip -p "$vsix" extension/package.json | jq -r .version)" = "$EXTENSION_VERSION"
+          stamp=$(unzip -p "$vsix" extension/dist/build-info.json)
+          test "$(jq -r .channel <<<"$stamp")" = stable
+          test "$(jq -r .commit <<<"$stamp")" = "$GITHUB_SHA"
+          test "$(jq -r .languageCommit <<<"$stamp")" = "$LANGUAGE_COMMIT"
+          test "$(jq -r .languageLayout <<<"$stamp")" = public
+          cd "$RUNNER_TEMP/koma-vscode"
+          sha256sum koma.vsix > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: koma-vscode-candidate
+          path: ${{ runner.temp }}/koma-vscode/
+          if-no-files-found: error
+
+  verify:
+    if: ${{ inputs.publish }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Verify approval and candidate run
+        env:
+          APPROVED_REPOSITORY: ${{ vars.KOMA_MARKETPLACE_REPOSITORY }}
+          VERIFIED_RUN: ${{ inputs.verified_run }}
+          VERIFIED_SHA256: ${{ inputs.verified_sha256 }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$APPROVED_REPOSITORY" = komalang/koma
+          test "$GITHUB_REPOSITORY" = "$APPROVED_REPOSITORY"
+          [[ "$EXTENSION_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$GITHUB_REF" = "refs/tags/vscode-v$EXTENSION_VERSION"
+          [[ "$LANGUAGE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$VERIFIED_RUN" =~ ^[0-9]+$ ]]
+          [[ "$VERIFIED_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VERIFIED_RUN" |
+            jq -e --arg sha "$GITHUB_SHA" '
+              .event == "workflow_dispatch" and .conclusion == "success" and
+              .path == ".github/workflows/vscode-publish.yml" and .head_sha == $sha
+            ' >/dev/null
+      - uses: actions/download-artifact@v4
+        with:
+          name: koma-vscode-candidate
+          path: ${{ runner.temp }}/koma-vscode
+          run-id: ${{ inputs.verified_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Recheck the reviewed bytes
+        env:
+          VERIFIED_SHA256: ${{ inputs.verified_sha256 }}
+        run: |
+          vsix="$RUNNER_TEMP/koma-vscode/koma.vsix"
+          printf '%s  %s\n' "$VERIFIED_SHA256" "$vsix" | sha256sum --check
+          manifest_xml=$(unzip -p "$vsix" extension.vsixmanifest)
+          if grep -qi 'PreRelease' <<<"$manifest_xml"; then
+            echo 'Unexpected PreRelease metadata in extension.vsixmanifest' >&2
+            exit 1
+          fi
+          grep -q '<GalleryFlags>Public</GalleryFlags>' <<<"$manifest_xml"
+          test "$(unzip -p "$vsix" extension/package.json | jq -r 'has("preview")')" = false
+          test "$(unzip -p "$vsix" extension/package.json | jq -r .version)" = "$EXTENSION_VERSION"
+          stamp=$(unzip -p "$vsix" extension/dist/build-info.json)
+          test "$(jq -r .channel <<<"$stamp")" = stable
+          test "$(jq -r .commit <<<"$stamp")" = "$GITHUB_SHA"
+          test "$(jq -r .languageCommit <<<"$stamp")" = "$LANGUAGE_COMMIT"
+          test "$(jq -r .languageLayout <<<"$stamp")" = public
+          node "$EXTENSION_DIRECTORY/scripts/audit-vsix.mjs" "$vsix"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: koma-vscode-reviewed
+          path: ${{ runner.temp }}/koma-vscode/koma.vsix
+          if-no-files-found: error
+
+  publish:
+    if: ${{ inputs.publish }}
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: marketplace
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          name: koma-vscode-reviewed
+          path: ${{ runner.temp }}/koma-vscode
+      - name: Publish exactly the accepted Apple Silicon release
+        env:
+          VERIFIED_SHA256: ${{ inputs.verified_sha256 }}
+        run: |
+          vsix="$RUNNER_TEMP/koma-vscode/koma.vsix"
+          printf '%s  %s\n' "$VERIFIED_SHA256" "$vsix" | sha256sum --check
+          manifest_xml=$(unzip -p "$vsix" extension.vsixmanifest)
+          if grep -qi 'PreRelease' <<<"$manifest_xml"; then
+            echo 'Unexpected PreRelease metadata in extension.vsixmanifest' >&2
+            exit 1
+          fi
+          grep -q '<GalleryFlags>Public</GalleryFlags>' <<<"$manifest_xml"
+          test "$(unzip -p "$vsix" extension/package.json | jq -r 'has("preview")')" = false
+          test "$(unzip -p "$vsix" extension/dist/build-info.json | jq -r .channel)" = stable
+          npm ci --prefix "$EXTENSION_DIRECTORY"
+          manager="$EXTENSION_DIRECTORY/node_modules/.bin/vsce"
+          "$manager" show komalang.koma --json |
+            jq -e --arg version "$EXTENSION_VERSION" '
+              .extensionName == "koma" and .publisher.publisherName == "komalang" and
+              (.versions | type == "array" and all(.version != $version))
+            ' >/dev/null
+          "$manager" publish --oidc --packagePath "$vsix"
