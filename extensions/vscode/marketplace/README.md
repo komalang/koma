@@ -1,19 +1,23 @@
-# Koma
+# Koma for Visual Studio Code
 
-Edit `.koma` files with syntax highlighting, completion and diagnostics.
-Choose **Koma: Open Preview to the Side** from the editor toolbar or Command
-Palette to draw the current slide deck beside your source. Edits appear as you
-type. The preview has Previous and Next controls, draws inline math and local
-relative images, and uses the deck's theme. It sends no document text out of
-VS Code and does not require a separate Koma or KomaDocs installation.
+Write slides in plain text and preview them next to your source. Koma adds syntax highlighting, completions, and diagnostics for `.koma` files, so you can write and check a deck without leaving VS Code.
 
-This package targets Apple Silicon macOS and requires VS Code 1.149.0 or
-later in the 1.x series. Open a trusted local workspace for local pictures
-and theme files. The candidate is verified in a clean VS Code Server 1.149.0
-session on Apple Silicon macOS.
+## Quick start
 
-See the [Koma language reference](https://komalang.org/spec/) for examples.
+1. Open a `.koma` file in a trusted local workspace.
+2. Click the preview icon in the editor toolbar, or run **Koma: Open Preview to the Side** from the Command Palette.
+3. Keep editing. The preview updates as you type. Use **Previous** and **Next** to check how the deck reads from slide to slide.
 
-For visual editing on the web or on macOS, use [KomaDocs](https://komadocs.com/).
+The preview uses your deck’s theme and renders inline TeX math and local images with relative paths. Rendering stays inside VS Code; you don’t need to install Koma or KomaDocs to use it.
 
-License: Apache-2.0. Third-party license notices are included.
+## Edit on a canvas or present
+
+When you want to arrange slides visually or present the deck, open the same `.koma` file in [KomaDocs](https://komadocs.com/), the companion app for the web and macOS. For syntax and examples, see the [Koma language reference](https://komalang.org/spec/).
+
+## Requirements
+
+- Apple Silicon Mac
+- VS Code 1.149.0 or later in the 1.x series
+- A trusted local workspace to preview slides and load local assets
+
+Licensed under Apache-2.0. Third-party notices are included.
