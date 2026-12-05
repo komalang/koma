@@ -50,12 +50,14 @@ jobs:
         run: |
           test "$GITHUB_REPOSITORY" = "$KOMA_REPOSITORY"
           test "$(git rev-parse HEAD)" = "${{ inputs.commit }}"
-          node scripts/npm-release-verify.mjs inputs --repository "$GITHUB_REPOSITORY" --commit "${{ inputs.commit }}" --version "${{ inputs.version }}" --stage "${{ inputs.stage }}" --package-json packages/koma/package.json
+          tag_commit=
           if [ "${{ inputs.stage }}" = true ]; then
             tag="v${{ inputs.version }}"
             test "$(git cat-file -t "$tag" 2>/dev/null)" = tag
-            test "$(git rev-parse "$tag^{}")" = "${{ inputs.commit }}"
+            tag_commit="$(git rev-parse "${tag}^{}")"
+            test "$tag_commit" = "${{ inputs.commit }}"
           fi
+          node scripts/npm-release-verify.mjs inputs --repository "$GITHUB_REPOSITORY" --commit "${{ inputs.commit }}" --version "${{ inputs.version }}" --stage "${{ inputs.stage }}" --tag "$tag_commit" --package-json packages/koma/package.json
       - name: Install standalone lockfile
         run: npm ci
       - run: npm run koma:typecheck
@@ -100,14 +102,19 @@ jobs:
         with:
           repository: komalang/koma
           ref: ${{ inputs.commit }}
-          fetch-depth: 1
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
       - name: Install pinned npm and assert toolchain
         run: |
           npm install --global npm@${NPM_VERSION}
-          node scripts/npm-release-verify.mjs inputs --repository "$GITHUB_REPOSITORY" --commit "${{ inputs.commit }}" --version "${{ inputs.version }}" --stage true --package-json packages/koma/package.json
+          test "$GITHUB_REPOSITORY" = "$KOMA_REPOSITORY"
+          tag="v${{ inputs.version }}"
+          test "$(git cat-file -t "$tag" 2>/dev/null)" = tag
+          tag_commit="$(git rev-parse "${tag}^{}")"
+          test "$tag_commit" = "${{ inputs.commit }}"
+          node scripts/npm-release-verify.mjs inputs --repository "$GITHUB_REPOSITORY" --commit "${{ inputs.commit }}" --version "${{ inputs.version }}" --stage true --tag "$tag_commit" --package-json packages/koma/package.json
       - uses: actions/download-artifact@v4
         with:
           name: koma-release-${{ inputs.version }}-${{ inputs.commit }}
