@@ -1,0 +1,15 @@
+**
+!package.json
+!README.md
+!LICENSE
+!THIRD-PARTY-NOTICES.txt
+!language-configuration.json
+!media/koma.png
+!syntaxes/koma.tmLanguage.json
+!dist/extension.cjs
+!dist/server.cjs
+!dist/build-info.json
+
+!dist/preview/**
+!package.nls.json
+!package.nls.ja.json

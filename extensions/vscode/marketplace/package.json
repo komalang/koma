@@ -1,0 +1,93 @@
+{
+  "name": "koma",
+  "displayName": "Koma",
+  "description": "Language support and slide preview for Koma documents.",
+  "version": "0.1.1",
+  "publisher": "komalang",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.149.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "koma",
+    "slides",
+    "language"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/komalang/koma.git",
+    "directory": "extensions/vscode/marketplace"
+  },
+  "icon": "media/koma.png",
+  "main": "./dist/extension.cjs",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "koma",
+        "aliases": [
+          "Koma",
+          "koma"
+        ],
+        "extensions": [
+          ".koma"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "koma",
+        "scopeName": "text.koma",
+        "path": "./syntaxes/koma.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "koma.openPreview",
+        "title": "%preview.title%",
+        "category": "Koma",
+        "icon": "$(open-preview)",
+        "enablement": "isWorkspaceTrusted && resourceLangId == koma"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "koma.openPreview",
+          "when": "isWorkspaceTrusted && resourceLangId == koma",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "package:vsix": "node scripts/package.mjs",
+    "test:grammar": "node --test test/grammar.test.mjs",
+    "typecheck": "node scripts/typecheck.mjs",
+    "test": "node --test test/grammar.test.mjs test/server.test.mjs"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "vscode-languageclient": "9.0.1",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.3.2",
+    "@types/vscode": "1.146.0"
+  },
+  "activationEvents": [
+    "onCommand:koma.openPreview"
+  ]
+}
