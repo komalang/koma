@@ -604,13 +604,10 @@ export function relocateWritten(
 ): string | undefined {
   const fragment = structureFragment(src, from, to, depth)
   if (fragment === undefined) return undefined
-  const at = (root: Node, offset: number): Node | undefined => {
-    if (root.src?.from === offset && text(root, 'role') !== 'page') return root
-    for (const child of nodes(root)) {
-      const found = at(child, offset)
-      if (found) return found
-    }
-    return undefined
+  const at = (root: Node, offset: number): Node[] => {
+    if (root.src?.from === offset && text(root, 'role') !== 'page') return [root]
+    if (root.groups?.some((g) => g.from === offset)) return [root]
+    return nodes(root).flatMap((child) => at(child, offset))
   }
   const meaning = (n: Node): unknown => [
     n.head,
@@ -623,7 +620,8 @@ export function relocateWritten(
     readWritten(`${prefix + fragment}\n${']\n'.repeat(depth)}`).tree,
     prefix.length + (/^[ \t]*/.exec(fragment)?.[0].length ?? 0),
   )
-  return before && after && JSON.stringify(meaning(before)) === JSON.stringify(meaning(after))
+  return before.length > 0 &&
+    JSON.stringify(before.map(meaning)) === JSON.stringify(after.map(meaning))
     ? fragment
     : undefined
 }

@@ -1,6 +1,6 @@
 {
   "name": "@komalang/koma",
-  "version": "0.1.1",
+  "version": "0.1.3",
   "private": false,
   "description": "Koma, a plain-text language for slides, articles and posters, and the koma command that checks, formats, packs and exports it",
   "keywords": [
@@ -68,7 +68,7 @@
     "build": "npm run build:cli && npm run build:lib && npm run build:export",
     "build:cli": "vite build --config vite.config.ts --logLevel warn",
     "build:export": "cd ../.. && KOMA_SKIP_FONT_SLICES=1 vite build --mode koma --outDir packages/koma/dist --emptyOutDir --logLevel error",
-    "test": "cd ../.. && vitest run --passWithNoTests=false packages/koma/src/core/lang packages/koma/src/core/notes packages/koma/src/core/model packages/koma/src/core/themes packages/koma/src/import packages/koma/src/io/public",
+    "test": "vitest run --config ../../vite.config.ts src/core/lang src/core/notes src/core/model src/core/themes src/import src/io/public",
     "build:lib": "rm -rf dist-lib && tsc -p tsconfig.lib.json && node lib-declarations.mjs && vite build --config vite.lib.config.ts --logLevel error"
   },
   "dependencies": {

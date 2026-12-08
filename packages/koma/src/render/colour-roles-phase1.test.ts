@@ -62,12 +62,12 @@ describe('THM-026, THM-027, THM-028, THM-029, THM-030, TBL-009: Colour Roles', (
     expect(chartCss).toContain('var(--koma-chart-1, var(--koma-secondary, var(--koma-primary)))')
   })
 
-  it('THM-001, THM-008, THM-026, THM-028: uses Phase 2 secondary bar/mark, 6% primary tint, and amber secondary in official themes', () => {
+  it('THM-001, THM-008, THM-026, THM-028: uses Phase 2 secondary bar/mark, 6% primary tint, and terracotta secondary in official themes', () => {
     // bar uses secondary (falling back to primary).
     expect(slideCss).toContain(
       'border-left: 6px solid var(--_koma-box-line, var(--koma-secondary, var(--koma-primary)));',
     )
-    // mark mixes secondary 50% into the page background (preserving #f6dc84 for #edb909 on #ffffff).
+    // mark mixes secondary 50% into the page background.
     expect(slideCss).toMatch(
       /color-mix\(\s*in srgb,\s*var\(--koma-secondary, var\(--koma-primary\)\) 50%,\s*var\(--koma-background, #fff\)\s*\)/u,
     )
@@ -75,11 +75,11 @@ describe('THM-026, THM-027, THM-028, THM-029, THM-030, TBL-009: Colour Roles', (
     expect(slideCss).toContain(
       'color-mix(in srgb, var(--koma-primary) 6%, var(--koma-background, #fff))',
     )
-    // Official themes declare no legacy variables, define --koma-secondary: #edb909, and drop --koma-tint-surface.
+    // Official themes declare no legacy variables, define the shared terracotta secondary, and drop --koma-tint-surface.
     for (const [name, source] of Object.entries(OFFICIAL_THEMES)) {
       const css = /css: \|\n([\s\S]*?)\n===/.exec(source)?.[1] ?? ''
       expect(css, name).not.toMatch(/--slide-|--koma-(?:accent|on-accent|soft|mark)\s*:/u)
-      expect(css, name).toContain('--koma-secondary: #edb909;')
+      expect(css, name).toContain('--koma-secondary: #c86d4a;')
       expect(css, name).not.toContain('--koma-tint-surface')
       expect(css, name).toContain(
         'color-mix(in srgb, var(--koma-secondary, var(--koma-primary)) 50%, var(--koma-background, #fff))',

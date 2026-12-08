@@ -13,6 +13,7 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { extname, join, normalize, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isDirectExecution } from './cli-entrypoint.mjs'
 import { bareImports, releaseGaps, topLevel } from './koma-pack-check.mjs'
 
 export const PACKAGE_DIR = 'packages/embed'
@@ -420,5 +421,4 @@ async function main(argv) {
   return 0
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
-  process.exitCode = await main(process.argv.slice(2))
+if (isDirectExecution(import.meta.url)) process.exitCode = await main(process.argv.slice(2))

@@ -112,6 +112,14 @@
     margin: 0 0 0.5em;
   }
 
+  .print-deck .print-sheet-notes .print-notes p {
+    white-space: pre-wrap;
+  }
+
+  .print-deck .print-sheet-notes .print-notes :is(li, li p) {
+    white-space: pre-line;
+  }
+
   .print-deck .print-sheet-handout[data-per-page="2"] {
     justify-content: space-evenly;
     align-items: center;

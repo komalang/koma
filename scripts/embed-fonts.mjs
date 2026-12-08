@@ -27,8 +27,9 @@ import {
 } from 'node:fs'
 import { availableParallelism, homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
+import { isDirectExecution } from './cli-entrypoint.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const FONTS = join(root, 'public/fonts/cjk')
@@ -339,17 +340,13 @@ if (!isMainThread && workerData?.komaFontSliceWorker) {
   } catch (error) {
     parentPort?.postMessage({ ok: false, error: String(error) })
   }
-} else if (
-  isMainThread &&
-  import.meta.url === pathToFileURL(process.argv[1] ?? '').href &&
-  process.argv.includes('--rank')
-) {
+} else if (isMainThread && isDirectExecution(import.meta.url) && process.argv.includes('--rank')) {
   const ideographs = ranked(corpus()).map((cp) => String.fromCodePoint(cp))
   const lines = []
   for (let i = 0; i < ideographs.length; i += 64) lines.push(ideographs.slice(i, i + 64).join(''))
   writeFileSync(RANKING, `${lines.join('\n')}\n`)
   console.log(`${ideographs.length} ideographs ranked in ${RANKING}`)
-} else if (isMainThread && import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+} else if (isMainThread && isDirectExecution(import.meta.url)) {
   const at = process.argv.indexOf('--out')
   const out = resolve(at > 0 ? process.argv[at + 1] : join(root, 'dist-embed/fonts/cjk'))
   const started = performance.now()

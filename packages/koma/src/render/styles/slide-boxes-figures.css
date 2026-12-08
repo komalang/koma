@@ -242,15 +242,6 @@
   margin-block-start: 0;
 }
 
-/*
- * A callout holds its text in its middle, as high as it is low, when it is taller than its text:
- * with a height written, or stretched to its column's. Its icon goes with the first line. A
- * box's text starts at its top. An `align-content` the callout's own style gives wins.
- */
-.slide :is(.box, .koma)[data-tag="callout"]:not(.shape) {
-  align-content: safe center;
-}
-
 .slide
   :is(.box, .koma):is(.tint, [data-tag="callout"]:not(.fill, .outline, .bar, .card)):not(.shape) {
   /* Soft tint mixes primary 6% into the page background; legacy --koma-soft still overrides (THM-028, THM-030). */
