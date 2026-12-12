@@ -86,3 +86,62 @@ it('LANG-011: underline has exact source ranges and protects escaped, code and m
   expect(spans.filter(({ kind }) => kind === 'span')).toEqual([{ kind: 'span', from: 1, to: 6 }])
   expect(parsed).toContain('b file_name __raw__ ')
 })
+
+it('LANG-011: unclosed inline delimiters never swallow a later math, emphasis, or link span', () => {
+  expect(parseInline('閾値 $p が $\\mathcal{N} \\ge 0.21$ を維持')).toEqual([
+    '閾値 $p が ',
+    node('math', [], ['\\mathcal{N} \\ge 0.21']),
+    ' を維持',
+  ])
+  expect(parseInline('costs $5 when $x > 0$')).toEqual([
+    'costs $5 when ',
+    node('math', [], ['x > 0']),
+  ])
+  expect(parseInline('line break $a \\\\$ and $b$')).toEqual([
+    'line break ',
+    node('math', [], ['a \\\\']),
+    ' and ',
+    node('math', [], ['b']),
+  ])
+  // Unclosed `$` before inline HTML still keeps a later `$...$` intact (markdown-opaque mathEnds).
+  expect(parseInline('閾値 $p が $\\mathcal{N} < 1$ を維持')).toEqual([
+    '閾値 $p が ',
+    node('math', [], ['\\mathcal{N} < 1']),
+    ' を維持',
+  ])
+  expect(parseInline('閾値 **new が **重要** を維持')).toEqual([
+    '閾値 **new が ',
+    node('strong', [], ['重要']),
+    ' を維持',
+  ])
+  expect(parseInline('閾値 *new が *斜体* を維持')).toEqual([
+    '閾値 *new が ',
+    node('em', [], ['斜体']),
+    ' を維持',
+  ])
+  expect(parseInline('閾値 ~~new が ~~旧~~ を維持')).toEqual([
+    '閾値 ~~new が ',
+    node('s', [], ['旧']),
+    ' を維持',
+  ])
+  expect(parseInline('閾値 ==new が ==強調== を維持')).toEqual([
+    '閾値 ==new が ',
+    node('mark', [], ['強調']),
+    ' を維持',
+  ])
+  expect(
+    parseInline('閾値 __new が __下線__ を維持', undefined, 0, [], false, false, 'underline'),
+  ).toEqual(['閾値 __new が ', node('span', [['class', str('underline')]], ['下線']), ' を維持'])
+  expect(parseInline('閾値 [new が [link](https://example.invalid) を維持')).toEqual([
+    '閾値 [new が ',
+    node('link', [['href', str('https://example.invalid')]], ['link']),
+    ' を維持',
+  ])
+  // Nested emphasis of different lengths still parses as nested emphasis.
+  expect(parseInline('*italic **bold** italic*')).toEqual([
+    node('em', [], ['italic ', node('strong', [], ['bold']), ' italic']),
+  ])
+  expect(parseInline('**bold *italic* bold**')).toEqual([
+    node('strong', [], ['bold ', node('em', [], ['italic']), ' bold']),
+  ])
+})

@@ -49,6 +49,15 @@ export interface InlineSpan {
   table?: boolean
 }
 
+function isEscaped(text: string, at: number): boolean {
+  let slashes = 0
+  while (at - slashes > 0 && text[at - slashes - 1] === '\\') slashes++
+  return slashes % 2 === 1
+}
+
+const canCloseMath = (text: string, at: number) =>
+  !/\s/.test(text[at - 1] ?? '') && !/[0-9]/.test(text[at + 1] ?? '')
+
 /** Pandoc's rule: `$` opens before a non-space and closes after one, not followed by a digit. */
 export function closeMath(text: string, i: number): number {
   const after = text[i + 1]
@@ -57,8 +66,24 @@ export function closeMath(text: string, i: number): number {
   for (;;) {
     j = text.indexOf('$', j)
     if (j === -1) return -1
-    if (text[j - 1] !== '\\' && !/\s/.test(text[j - 1] ?? '') && !/[0-9]/.test(text[j + 1] ?? ''))
-      return j
-    j++
+    if (isEscaped(text, j)) {
+      j++
+      continue
+    }
+    // An unescaped `$` is never valid inside `$...$`: abort so an unclosed `$` (or currency
+    // like `$5`) never skips past a later formula's opening `$` and swallows its closing `$`.
+    return canCloseMath(text, j) ? j : -1
   }
+}
+
+/** Precomputed next valid closing `$` index for each position, sharing `closeMath`'s rules. */
+export function indexMathEnds(text: string): Int32Array | undefined {
+  if (!text.includes('$')) return undefined
+  const ends = new Int32Array(text.length)
+  let next = -1
+  for (let at = text.length - 1; at >= 0; at--) {
+    ends[at] = next
+    if (text[at] === '$' && !isEscaped(text, at)) next = canCloseMath(text, at) ? at : -1
+  }
+  return ends
 }

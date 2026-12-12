@@ -82,3 +82,28 @@ it('RND-004: an evicted older failure cannot discard a newer request for the sam
   expect((await newer).markup).toBe('new')
   expect(render).toHaveBeenCalledTimes(3)
 })
+
+it('RND-003: drawing many formulas gives clicks and painting a turn in between', async () => {
+  const busy = (ms: number) => {
+    const until = performance.now() + ms
+    while (performance.now() < until) {}
+  }
+  const render = vi.fn(async ({ tex }: { tex: string }) => {
+    busy(3)
+    return drawing(tex)
+  })
+  const draw = createMathRenderer(async () => ({ id: 'fixed', render }), 64)
+  let drawnBeforeTurn = -1
+  const channel = new MessageChannel()
+  channel.port1.onmessage = () => {
+    drawnBeforeTurn = render.mock.calls.length
+    channel.port1.close()
+  }
+  const all = Promise.all(
+    Array.from({ length: 20 }, (_, i) => draw({ tex: `x_${i}`, display: true })),
+  )
+  channel.port2.postMessage(undefined)
+  await all
+  expect(drawnBeforeTurn).toBeGreaterThanOrEqual(0)
+  expect(drawnBeforeTurn).toBeLessThan(20)
+})

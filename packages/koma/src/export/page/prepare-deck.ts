@@ -1,3 +1,4 @@
+import { loadDeckResources } from '../../render/deck-resources'
 /**
  * A deck made ready to draw as the app draws it (ADR-0019): its theme read and installed, its
  * diagrams drawn, its code's languages and fonts loaded. Shared by the page the command line
@@ -10,9 +11,6 @@ import { readKomaTheme, themeCssFiles } from '../../core/lang/semantics/pages/ko
 import { buildDeck, type Document } from '../../core/model/deck'
 import { OFFICIAL_THEMES } from '../../core/model/themes/official-themes'
 import { readThemeFolder } from '../../core/model/themes/theme-folder'
-import { loadCharts } from '../../render/chart/chart'
-import { codeLanguages, loadLanguages } from '../../render/code/highlight'
-import { loadDiagrams } from '../../render/diagram/diagram'
 import { mathRendererFor } from '../../render/math/math-renderer'
 import { type AnimationPlan, prepareAnimationPlan } from '../../render/motion/animation-isolation'
 import { showDeckTheme } from '../../render/styles/deck-theme'
@@ -201,7 +199,7 @@ export async function deckOf(
   }
   assertExportable(deck, animationContext, { base: input.base })
   showDeckTheme(theme)
-  await Promise.all([loadDiagrams(deck), loadCharts(deck), loadLanguages(codeLanguages(deck))])
+  await loadDeckResources(deck)
   await document.fonts.ready
   const pdf = includePdf
     ? await exportPdfImages(deck, input.base)

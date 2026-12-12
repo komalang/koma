@@ -1,6 +1,6 @@
 /** Inline HTML in a box's text, which is read as text (LANG-011). */
 
-import { ALNUM, URL_TAIL } from './markdown-marks'
+import { ALNUM, indexMathEnds, URL_TAIL } from './markdown-marks'
 
 /** Inline HTML is text (LANG-011): find its runs so Markdown inside them is not read. */
 export function inlineStyles(text: string): { opaque: { from: number; to: number }[] } {
@@ -11,20 +11,7 @@ export function inlineStyles(text: string): { opaque: { from: number; to: number
   let linkEnd = -1
   // The ordinary inline reader has to find closing dollar marks too. Index them once here so
   // incomplete math does not add another repeated suffix scan to a long editing buffer.
-  const mathEnds = text.includes('$') ? new Int32Array(text.length) : undefined
-  if (mathEnds) {
-    let next = -1
-    for (let at = text.length - 1; at >= 0; at--) {
-      mathEnds[at] = next
-      if (
-        text[at] === '$' &&
-        text[at - 1] !== '\\' &&
-        !/\s/.test(text[at - 1] ?? '') &&
-        !/[0-9]/.test(text[at + 1] ?? '')
-      )
-        next = at
-    }
-  }
+  const mathEnds = indexMathEnds(text)
   while (i < text.length) {
     const c = text[i] ?? ''
     if (c === '\\' && /[\\`*_~$[\]<>#!|{}()+/-]/.test(text[i + 1] ?? '')) {

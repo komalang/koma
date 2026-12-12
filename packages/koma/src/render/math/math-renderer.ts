@@ -8,6 +8,39 @@ import {
   mathLookKey,
 } from './math-engine'
 
+/** How long formulas are drawn in one go before input and painting have their turn. */
+const SLICE_MS = 8
+
+/** The next task, after input and painting waiting now; not clamped as a nested timeout is. */
+const nextTask = () =>
+  new Promise<void>((resolve) => {
+    const channel = new MessageChannel()
+    channel.port1.onmessage = () => {
+      channel.port1.close()
+      resolve()
+    }
+    channel.port2.postMessage(undefined)
+  })
+
+/** Formulas start drawing one at a time, in the order asked, whichever renderer draws them. */
+let queue: Promise<void> = Promise.resolve()
+let sliceStarted = 0
+
+/**
+ * Starts a drawing in its turn, giving the rest of the page a turn after every 8 ms of drawing,
+ * so a deck's formulas never hold a click or a frame for long. A drawing that waits on something
+ * else holds up none after it.
+ */
+function inTurn<T>(draw: () => Promise<T>): Promise<T> {
+  const turn = queue.then(async () => {
+    if (performance.now() - sliceStarted < SLICE_MS) return
+    await nextTask()
+    sliceStarted = performance.now()
+  })
+  queue = turn
+  return turn.then(draw)
+}
+
 /** Bounded promise sharing, without document state or a mutable global engine switch. */
 export function createMathRenderer(
   load: () => Promise<MathEngine>,
@@ -34,7 +67,7 @@ export function createMathRenderer(
         throw error
       })
     const result = loading
-      .then((engine) => engine.render(captured))
+      .then((engine) => inTurn(() => engine.render(captured)))
       .then((drawing) => Object.freeze(drawing))
     cache.set(key, result)
     if (cache.size > limit) {

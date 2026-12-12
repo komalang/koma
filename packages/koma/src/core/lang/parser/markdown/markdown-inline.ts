@@ -199,7 +199,7 @@ function linkAt(
       length: angle[0].length,
     }
   }
-  const md = c === '[' ? /^\[([^\]]+)\]\(([^)\s]+)\)/.exec(rest) : null
+  const md = c === '[' ? /^\[([^\][]+)\]\(([^)\s]+)\)/.exec(rest) : null
   if (!md && c === '[' && rest.includes(']{') && rest.includes('](')) {
     const close = bracketLabelEnd(rest, 1)
     const destination = close < 0 ? null : /^\(([^)\s]+)\)/.exec(rest.slice(close + 1))
@@ -585,7 +585,19 @@ function emphasisEnd(text: string, start: number, mark: string, adjacent: boolea
           continue
         }
       }
-      if (text.startsWith(mark, at) && canClose(at)) return at
+      if (text.startsWith(mark, at)) {
+        if (canClose(at)) return at
+        // An unescaped same-length opener (e.g. `**` before `**word**`) cannot close the outer
+        // span; abort so an unclosed delimiter never swallows a later styled span (LANG-011).
+        if (
+          text[at - 1] !== c &&
+          text[at + mark.length] !== c &&
+          /\s/.test(text[at - 1] ?? '') &&
+          text[at + mark.length] &&
+          !/\s/.test(text[at + mark.length] ?? '')
+        )
+          return -1
+      }
     }
     return -1
   }

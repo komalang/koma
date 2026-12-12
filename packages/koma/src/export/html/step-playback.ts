@@ -2,52 +2,26 @@
  * Step plan, box/code reveal, and Web Animations API entrance playback helpers inlined into
  * the standalone HTML player (EXP-004, FMT-016, CODE-004, LANG-045).
  */
+import { drawnSteps, revealBoxes, revealCode, revealed } from '../../render/motion/step-reveal'
+
 export const STEP_PLAYBACK_JS = `
-  const startOf = (el) => Number(el.closest('[data-from]')?.dataset.from ?? 0)
+  const drawnSteps = (${drawnSteps.toString()})
   const buildPlan = (slide) => {
     if (!interactiveSteps || !slide) return { boxes: [], code: [], total: 0 }
-    const boxSet = new Set()
-    for (const el of slide.querySelectorAll('[data-step]')) {
-      const n = Number(el.dataset.step)
-      if (Number.isFinite(n) && n > 0) boxSet.add(n)
-    }
-    const boxes = [...boxSet].sort((a, b) => a - b)
-    const code = [...slide.querySelectorAll('code[data-focus-steps]')]
-      .sort((a, b) => startOf(a) - startOf(b))
-      .map((el) => ({
-        el,
-        steps: (el.dataset.focusSteps || '').split('|').map((s) => s.split(',').map(Number)),
-      }))
-      .filter((entry) => entry.steps.length > 1)
-    const total = boxes.length + code.reduce((sum, entry) => sum + entry.steps.length - 1, 0)
+    const { boxes, code } = drawnSteps(slide)
+    const total = boxes.length + code.reduce((sum, steps) => sum + steps - 1, 0)
     return { boxes, code, total }
   }
   const plans = slides.map(buildPlan)
   const planOf = (index) => plans[index] || { boxes: [], code: [], total: 0 }
-  const revealed = (plan, s) => {
-    const shownBoxes = Math.min(s, plan.boxes.length)
-    let left = s - shownBoxes
-    const code = plan.code.map((entry) => {
-      const on = Math.min(left, entry.steps.length - 1)
-      left -= on
-      return on
-    })
-    return { upTo: plan.boxes[shownBoxes - 1] ?? 0, code }
-  }
+  const revealed = (${revealed.toString()})
+  const revealBoxes = (${revealBoxes.toString()})
+  const revealCode = (${revealCode.toString()})
   const revealSlide = (slide, plan, s) => {
     if (!interactiveSteps || !slide) return
     const state = revealed(plan, s)
-    for (const el of slide.querySelectorAll('[data-step]')) {
-      el.classList.toggle('step-hidden', Number(el.dataset.step) > state.upTo)
-    }
-    plan.code.forEach((entry, index) => {
-      const focus = entry.steps[state.code[index] ?? 0] ?? []
-      for (const line of entry.el.querySelectorAll('.line[data-line]')) {
-        const on = focus.includes(Number(line.dataset.line))
-        line.classList.toggle('line-focus', on)
-        line.classList.toggle('line-dim', !on)
-      }
-    })
+    revealBoxes(slide, state.upTo)
+    revealCode(slide, state.code)
   }
   let riseIds = 0
   const cssMayClip = (style) => {
