@@ -74,8 +74,8 @@ assert.match(read('extension/LICENSE.txt').toString(), /Apache License/)
 assert.match(read('extension/THIRD-PARTY-NOTICES.txt').toString(), /vscode-languageclient@/)
 const icon = read('extension/media/koma.png')
 assert.equal(icon.subarray(1, 4).toString(), 'PNG')
-assert.equal(icon.readUInt32BE(16), 128)
-assert.equal(icon.readUInt32BE(20), 128)
+assert.equal(icon.readUInt32BE(16), 256)
+assert.equal(icon.readUInt32BE(20), 256)
 for (const bundle of ['extension.cjs', 'server.cjs', 'preview/preview.js', 'preview/preview.css']) {
   const text = read(`extension/dist/${bundle}`).toString()
   assert.ok(
