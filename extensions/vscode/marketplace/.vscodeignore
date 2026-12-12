@@ -5,6 +5,7 @@
 !THIRD-PARTY-NOTICES.txt
 !language-configuration.json
 !media/koma.png
+!media/preview.gif
 !syntaxes/koma.tmLanguage.json
 !dist/extension.cjs
 !dist/server.cjs

@@ -27,8 +27,6 @@ execFileSync(
     resolve(extension, 'node_modules/@vscode/vsce/vsce'),
     'package',
     '--no-dependencies',
-    '--target',
-    'darwin-arm64',
     ...args,
   ],
   {

@@ -29,6 +29,7 @@ assert.deepEqual(
       'language-configuration.json',
       'LICENSE.txt',
       'media/koma.png',
+      'media/preview.gif',
       'package.json',
       'package.nls.json',
       'package.nls.ja.json',
@@ -40,15 +41,16 @@ assert.deepEqual(
 )
 const read = (name) => unzip('-p', archive, name)
 const metadata = read('extension.vsixmanifest').toString()
-assert.match(metadata, /TargetPlatform="darwin-arm64"/)
+assert.doesNotMatch(metadata, /TargetPlatform=/i)
 assert.doesNotMatch(metadata, /Microsoft\.VisualStudio\.Code\.PreRelease/i)
 assert.match(metadata, /<GalleryFlags>Public<\/GalleryFlags>/)
 const manifest = JSON.parse(read('extension/package.json'))
 assert.equal(`${manifest.publisher}.${manifest.name}`, 'komalang.koma')
-assert.equal(manifest.engines.vscode, '^1.149.0')
+assert.equal(manifest.engines.vscode, '^1.146.0')
 assert.equal(manifest.preview, undefined)
 assert.equal(manifest.license, 'Apache-2.0')
-assert.equal(manifest.version, '0.1.1')
+assert.match(manifest.version, /^\d+\.\d+\.\d+$/)
+if (process.env.EXTENSION_VERSION) assert.equal(manifest.version, process.env.EXTENSION_VERSION)
 assert.deepEqual(
   manifest.contributes.commands.map(({ command }) => command),
   ['koma.openPreview'],

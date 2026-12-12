@@ -36,7 +36,7 @@ const { metafile } = await build({
         plugin.onResolve({ filter: /^css-tree(?:\/.*)?$/ }, ({ path }) => ({
           path: require.resolve(path, { paths: [root] }),
         }))
-        plugin.onResolve({ filter: /\.koma\?raw$/ }, ({ path, resolveDir }) => ({
+        plugin.onResolve({ filter: /\.(?:koma|txt)\?raw$/ }, ({ path, resolveDir }) => ({
           path: relative(root, resolve(resolveDir, path.slice(0, -4))).replaceAll('\\', '/'),
           namespace: 'authored-koma-source',
         }))

@@ -1,20 +1,28 @@
 {
   "name": "koma",
-  "displayName": "Koma",
-  "description": "Language support and slide preview for Koma documents.",
-  "version": "0.1.1",
+  "displayName": "Koma Slides",
+  "description": "Plain-text slide decks (.koma) with live side-by-side preview, LaTeX math, themes, and syntax highlighting.",
+  "version": "0.1.4",
   "publisher": "komalang",
   "license": "Apache-2.0",
   "engines": {
-    "vscode": "^1.149.0"
+    "vscode": "^1.146.0"
+  },
+  "galleryBanner": {
+    "color": "#0d1626",
+    "theme": "dark"
   },
   "categories": [
-    "Programming Languages"
+    "Programming Languages",
+    "Visualization",
+    "Other"
   ],
   "keywords": [
-    "koma",
     "slides",
-    "language"
+    "presentation",
+    "markdown",
+    "latex",
+    "deck"
   ],
   "repository": {
     "type": "git",

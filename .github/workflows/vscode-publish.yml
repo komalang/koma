@@ -177,7 +177,7 @@ jobs:
         with:
           name: koma-vscode-reviewed
           path: ${{ runner.temp }}/koma-vscode
-      - name: Publish exactly the accepted Apple Silicon release
+      - name: Publish exactly the accepted release
         env:
           VERIFIED_SHA256: ${{ inputs.verified_sha256 }}
         run: |

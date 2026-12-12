@@ -28,7 +28,7 @@ export function languageSource() {
 
 export function assertSourceBoundary(path, { root, src }, extension) {
   const input = realpathSync(path)
-  const allowed = [src, resolve(root, 'scripts'), resolve(root, 'node_modules'), extension]
+  const allowed = [resolve(root, 'packages/koma'), resolve(root, 'scripts'), resolve(root, 'node_modules'), extension]
   if (
     !allowed.some((dir) => input.startsWith(dir + sep)) ||
     /[\\/]node_modules[\\/](?:@komalang[\\/]|playwright(?:-[^\\/]+)?[\\/])/.test(input)
