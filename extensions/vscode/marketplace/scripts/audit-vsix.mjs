@@ -66,7 +66,10 @@ assert.equal(
   stamp.languageLayout,
   process.env.KOMA_LOCAL_REHEARSAL === '1' ? 'monorepo-rehearsal' : 'public',
 )
-assert.match(read('extension/readme.md').toString(), /\[KomaDocs\]\(https:\/\/komadocs\.com\/\)/)
+const readme = read('extension/readme.md').toString()
+assert.match(readme, /\[KomaDocs\]\(https:\/\/komadocs\.com\/\)/)
+assert.match(readme, /https:\/\/raw\.githubusercontent\.com\/komalang\/koma\/main\/extensions\/vscode\/marketplace\/media\/preview\.gif/)
+assert.doesNotMatch(readme, /github\.com\/komalang\/koma\/raw\/HEAD\/media\//)
 assert.match(read('extension/LICENSE.txt').toString(), /Apache License/)
 assert.match(read('extension/THIRD-PARTY-NOTICES.txt').toString(), /vscode-languageclient@/)
 const icon = read('extension/media/koma.png')

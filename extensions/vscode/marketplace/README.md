@@ -1,6 +1,6 @@
 # Koma Slides
 
-![Koma Slides live preview in VS Code](media/preview.gif)
+![Koma Slides live preview in VS Code](https://raw.githubusercontent.com/komalang/koma/main/extensions/vscode/marketplace/media/preview.gif)
 
 Write slide decks in plain text (`.koma`) and preview them live beside your source — with syntax highlighting, completions, diagnostics, and LaTeX math built right into Visual Studio Code.
 

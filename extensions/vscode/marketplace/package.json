@@ -2,7 +2,7 @@
   "name": "koma",
   "displayName": "Koma Slides",
   "description": "Plain-text slide decks (.koma) with live side-by-side preview, LaTeX math, themes, and syntax highlighting.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "publisher": "komalang",
   "license": "Apache-2.0",
   "engines": {

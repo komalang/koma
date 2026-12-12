@@ -27,6 +27,8 @@ execFileSync(
     resolve(extension, 'node_modules/@vscode/vsce/vsce'),
     'package',
     '--no-dependencies',
+    '--baseImagesUrl',
+    'https://raw.githubusercontent.com/komalang/koma/main/extensions/vscode/marketplace',
     ...args,
   ],
   {
