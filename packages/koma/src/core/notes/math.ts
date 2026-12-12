@@ -36,7 +36,10 @@ const inlineMath: InlineParser = {
         end++
         continue
       }
-      if (code !== DOLLAR || isSpace(cx.char(end - 1)) || isDigit(cx.char(end + 1))) continue
+      if (code !== DOLLAR) continue
+      // An unescaped `$` is never valid inside `$...$`: if it cannot close the formula, abort so
+      // an unclosed `$` (or currency `$5`) never swallows a later formula's closing `$` (FMT-011, FMT-012).
+      if (isSpace(cx.char(end - 1)) || isDigit(cx.char(end + 1))) return -1
       return cx.addElement(
         cx.elt('InlineMath', pos, end + 1, [
           cx.elt('MathMark', pos, pos + 1),

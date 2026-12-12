@@ -17,9 +17,16 @@ export type SpeechStepPart =
  * Standard-speed seconds of silence added to the voice's own sentence gap of about 0.3 (PRS-011):
  * at a line break, at a blank line, before and after a page turns, and on a page with no speech.
  */
-export const SPEECH_PAUSE = { line: 0.3, blank: 0.7, leave: 0.6, arrive: 0.9, silent: 2 } as const
+export const SPEECH_PAUSE = { line: 0.5, blank: 1.0, leave: 0.6, arrive: 0.9, silent: 2 } as const
 export const SPEECH_SPEEDS = [0.85, 1, 1.15] as const
 export type SpeechSpeed = (typeof SPEECH_SPEEDS)[number]
+
+/** One of the speeds, or undefined for any other value, as a saved or sent rate is read. */
+export const speechSpeedOf = (value: unknown): SpeechSpeed | undefined =>
+  SPEECH_SPEEDS.find((rate) => rate === value)
+
+/** How a speed reads on its control, everywhere: 0.85×, 1.0×, 1.15× (PRS-011). */
+export const rateLabel = (rate: SpeechSpeed) => `${rate === 1 ? '1.0' : rate}×`
 
 /** The next of the three rates, round to the first: one compact button steps through them. */
 export const nextSpeed = (rate: SpeechSpeed): SpeechSpeed =>

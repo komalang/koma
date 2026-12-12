@@ -19,8 +19,8 @@ describe('LANG-004, PRS-011: spoken presenter notes', () => {
         },
       ]),
     ).toEqual([
-      { text: 'Welcome', pause: 0.3 },
-      { text: 'Talk about the figure.', pause: 0.7 },
+      { text: 'Welcome', pause: 0.5 },
+      { text: 'Talk about the figure.', pause: 1.0 },
       { text: 'Next, please. おはようございます。 Done.' },
     ])
   })
@@ -60,7 +60,7 @@ describe('LANG-004, PRS-011: spoken presenter notes', () => {
       ']]',
     ].join('\n')
     expect(planSpeech([{ body }])).toEqual([
-      { text: 'Open with the map.', pause: 0.3 },
+      { text: 'Open with the map.', pause: 0.5 },
       { text: 'Then the harbour.' },
     ])
     expect(planSpeech([{ body: '[[\n  Only a memo.\n]]' }])).toEqual([])
@@ -82,7 +82,7 @@ describe('LANG-004, PRS-011: spoken presenter notes', () => {
     const page = deck.slides[0]
     if (!page) throw Error('missing page')
     expect(pageSpeech(page)).toEqual([
-      { text: 'Read this.', pause: 0.7 },
+      { text: 'Read this.', pause: 1.0 },
       { text: 'And this, now spoken.' },
     ])
   })
@@ -141,8 +141,8 @@ describe('LANG-004, PRS-011: spoken presenter notes', () => {
     [
       '一。二。\n三。\n\n四。',
       [
-        ['一。二。', 0.3],
-        ['三。', 0.7],
+        ['一。二。', 0.5],
+        ['三。', 1.0],
         ['四。', undefined],
       ],
     ],
@@ -151,9 +151,9 @@ describe('LANG-004, PRS-011: spoken presenter notes', () => {
     [
       '「はい。」\n**次。**\nHe said (yes!)\nso.',
       [
-        ['「はい。」', 0.3],
-        ['次。', 0.3],
-        ['He said (yes!)', 0.3],
+        ['「はい。」', 0.5],
+        ['次。', 0.5],
+        ['He said (yes!)', 0.5],
         ['so.', undefined],
       ],
     ],
@@ -161,26 +161,26 @@ describe('LANG-004, PRS-011: spoken presenter notes', () => {
     [
       '一。\n\n\n\n二。\r\n\r\n三。',
       [
-        ['一。', 0.7],
-        ['二。', 0.7],
+        ['一。', 1.0],
+        ['二。', 1.0],
         ['三。', undefined],
       ],
     ],
     [
       '項目:\n- 甲\n- 乙\n  - 丙\n\n# 見出し\n本文',
       [
-        ['項目:', 0.3],
-        ['甲', 0.3],
-        ['乙', 0.3],
-        ['丙', 0.7],
-        ['見出し', 0.3],
+        ['項目:', 0.5],
+        ['甲', 0.5],
+        ['乙', 0.5],
+        ['丙', 1.0],
+        ['見出し', 0.5],
         ['本文', undefined],
       ],
     ],
     [
       '- 甲\n\n- 乙',
       [
-        ['甲', 0.7],
+        ['甲', 1.0],
         ['乙', undefined],
       ],
     ],
@@ -188,16 +188,16 @@ describe('LANG-004, PRS-011: spoken presenter notes', () => {
     [
       '一。\n; memo\n二。\n[[指す]]\n三。\n[[\nquiet\n]]\n四。',
       [
-        ['一。', 0.3],
-        ['二。', 0.3],
-        ['三。', 0.3],
+        ['一。', 0.5],
+        ['二。', 0.5],
+        ['三。', 0.5],
         ['四。', undefined],
       ],
     ],
     [
       '一。\n\n[[\nquiet\n]]\n二。',
       [
-        ['一。', 0.7],
+        ['一。', 1.0],
         ['二。', undefined],
       ],
     ],
@@ -205,7 +205,7 @@ describe('LANG-004, PRS-011: spoken presenter notes', () => {
     [
       '\n\n一。\n\n…\n\n二。\n\n。',
       [
-        ['一。 …', 0.7],
+        ['一。 …', 1.0],
         ['二。 。', undefined],
       ],
     ],
@@ -216,15 +216,15 @@ describe('LANG-004, PRS-011: spoken presenter notes', () => {
 
   it('PRS-011 LANG-004: a cue adds no pause, and the break beside it falls on its side, once', () => {
     expect(planSpeechSteps([{ body: '一。\n二。\n\n[[>]]\n\n三。[[>]]\n四。\n[[>]]' }])).toEqual([
-      { kind: 'speak', parts: [{ text: '一。', pause: 0.3 }, { text: '二。' }] },
-      { kind: 'step', before: 0.7 },
+      { kind: 'speak', parts: [{ text: '一。', pause: 0.5 }, { text: '二。' }] },
+      { kind: 'step', before: 1.0 },
       { kind: 'speak', parts: [{ text: '三。' }] },
-      { kind: 'step', after: 0.3 },
+      { kind: 'step', after: 0.5 },
       { kind: 'speak', parts: [{ text: '四。' }] },
       { kind: 'step' },
     ])
     expect(pauses('一。\n\n[[>]] 二。[[>]] 三。')).toEqual([
-      ['一。', 0.7],
+      ['一。', 1.0],
       ['二。 三。', undefined],
     ])
   })

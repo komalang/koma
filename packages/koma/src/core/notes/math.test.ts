@@ -52,4 +52,32 @@ describe('notes: math', () => {
     const text = 'between $5 and $10'
     expect(outline(parseMarkdownContent(text).tree, text, MATH)).toEqual([])
   })
+
+  it('FMT-011 FMT-012: an unclosed dollar or price never swallows a later inline formula', () => {
+    const typing = '閾値 $p が $\\mathcal{N} \\ge 0.21$ を維持'
+    expect(outline(parseMarkdownContent(typing).tree, typing, MATH)).toEqual([
+      'InlineMath:$\\mathcal{N} \\ge 0.21$',
+      'MathText:\\mathcal{N} \\ge 0.21',
+    ])
+
+    const closed = '閾値 $p$ が $\\mathcal{N} \\ge 0.21$ を維持'
+    expect(outline(parseMarkdownContent(closed).tree, closed, MATH)).toEqual([
+      'InlineMath:$p$',
+      'MathText:p',
+      'InlineMath:$\\mathcal{N} \\ge 0.21$',
+      'MathText:\\mathcal{N} \\ge 0.21',
+    ])
+
+    const priceThenMath = 'costs $5 when $x > 0$'
+    expect(outline(parseMarkdownContent(priceThenMath).tree, priceThenMath, MATH)).toEqual([
+      'InlineMath:$x > 0$',
+      'MathText:x > 0',
+    ])
+
+    const escapedInside = 'value $\\$5$ here'
+    expect(outline(parseMarkdownContent(escapedInside).tree, escapedInside, MATH)).toEqual([
+      'InlineMath:$\\$5$',
+      'MathText:\\$5',
+    ])
+  })
 })
