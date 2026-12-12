@@ -5,7 +5,7 @@ css: |
     --koma-k: calc(var(--page-height, 1080px) / 1080);
     --koma-line: #d8dadf;
     --koma-primary: #0f6b63;
-    --koma-secondary: #edb909;
+    --koma-secondary: #c86d4a;
     background: #ffffff;
     color: #17212d;
     --koma-caption-color: #17212d;

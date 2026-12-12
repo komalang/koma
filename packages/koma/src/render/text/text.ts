@@ -10,6 +10,7 @@ import { semanticHeadingLevel } from '../../core/lang/parser/line-marks'
 import { attr, type Child, isNode, type Node, text, textOf, type Value } from '../../core/lang/tree'
 import { pdfPage } from '../../core/model/resources/pdf'
 import { STAND_IN } from '../../core/model/resources/picture-size'
+import { parseStepCue, stripStepCueMarker } from '../../core/notes/step-cue'
 import { codeBlock } from '../code/code'
 import type { RenderContext } from '../context'
 import { escapeHtml, folderPath, imageSource, rangeAttributes, safeUrl, texEnd } from '../html'
@@ -161,8 +162,17 @@ function inline(n: Node, cx: RenderContext): string {
   const tag = TAGS[n.head]
   if (tag) return `<${tag}>${inlines(n.children, cx)}</${tag}>`
   switch (n.head) {
-    case 'note-direction':
+    case 'note-direction': {
+      const cue = parseStepCue(textOf(n))
+      if (cue.isCue) {
+        const body = inlines(stripStepCueMarker(n.children), cx).trim()
+        // The written marks are apart from the memo, so a speaker's view can draw its own (PRS-002).
+        const mark = (text: string) => `<span class="koma-note-step-mark">${text}</span>`
+        const label = body ? `${mark('[▸\u00a0')}${body}${mark(']')}` : mark('[▸]')
+        return `<span class="koma-note-direction koma-note-step-cue" data-step-cue="">${label}</span>`
+      }
       return `<span class="koma-note-direction">[${inlines(n.children, cx)}]</span>`
+    }
     case 'code':
       return `<code>${escapeHtml(textOf(n))}</code>`
     case 'link': {

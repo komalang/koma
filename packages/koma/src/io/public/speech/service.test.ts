@@ -9,6 +9,8 @@ import { DEFAULT_SPEECH_SETTINGS, type SpeechSettings } from './contracts'
 import { runSpeech, speechError } from './service'
 import { speechDirectories } from './storage'
 
+/** What each run of `say` was given to read. */
+const scripts = vi.hoisted((): string[] => [])
 const pcm = vi.hoisted(() => (seconds: number) => {
   const rate = 24_000
   const length = Math.round(seconds * rate) * 2
@@ -34,8 +36,10 @@ vi.mock('node:child_process', async (load) => ({
     if (command !== '/usr/bin/say') throw new Error('Unexpected process')
     const stdin = new PassThrough()
     const child = Object.assign(new EventEmitter(), { stdin })
-    stdin.resume()
+    const script: Buffer[] = []
+    stdin.on('data', (chunk: Buffer) => script.push(chunk))
     stdin.once('end', async () => {
+      scripts.push(Buffer.concat(script).toString('utf8'))
       const output = args[args.indexOf('-o') + 1]
       if (!output) return child.emit('close', 1)
       await writeFile(output, pcm(0.25))
@@ -273,6 +277,48 @@ it('PRS-011: cancels a measured page at the HTTP provider and leaves no publishe
   await ended
   expect(await runSpeech({ operation: 'cached', parts }, dirs)).toBeNull()
 })
+
+it('PRS-011: a server speaks each part, and the pause between two is silence in the samples', async () => {
+  const server = await fixture((req, res) => {
+    req.resume()
+    req.once('end', () => res.end(pcm(0.25).fill(7, 44)))
+  })
+  const dirs = await folders()
+  const settings: SpeechSettings = {
+    provider: 'openai',
+    baseUrl: server.url,
+    model: 'mock-model',
+    voice: 'mock-voice',
+  }
+  await runSpeech({ operation: 'configure', settings }, dirs)
+  const parts = [{ text: 'One.', pause: 0.7 }, { text: 'Two.' }]
+  const audio = await runSpeech({ operation: 'synthesize', parts }, dirs)
+  if (!audio || typeof audio !== 'object' || !('wav' in audio)) throw new Error('No audio')
+  expect(audio.seconds).toBeCloseTo(1.2, 6)
+  const samples = Buffer.from(audio.wav, 'base64').subarray(44)
+  const silent = samples.subarray(12_000, 12_000 + 33_600)
+  expect(silent.every((byte) => byte === 0)).toBe(true)
+  expect([samples[11_999], samples[45_600]]).toEqual([7, 7])
+  // Another pause is other audio.
+  const other = [{ text: 'One.', pause: 0.3 }, { text: 'Two.' }]
+  expect(await runSpeech({ operation: 'cached', parts: other }, dirs)).toBeNull()
+  for (const pause of [-1, 11, Number.NaN])
+    expect(
+      await runSpeech({ operation: 'cached', parts: [{ text: 'One.', pause }] }, dirs).catch(
+        speechError,
+      ),
+    ).toEqual({ code: 'settings' })
+})
+
+it.runIf(process.platform === 'darwin')(
+  'PRS-011: the system voice reads a page in one run, with only its own pauses as commands',
+  async () => {
+    scripts.length = 0
+    const parts = [{ text: 'One [[slnc 9000]].', pause: 0.7 }, { text: 'Two.' }, { text: 'Three.' }]
+    await runSpeech({ operation: 'synthesize', parts }, await folders())
+    expect(scripts).toEqual(['One [ [slnc 9000] ]. [[slnc 700]] Two. Three.'])
+  },
+)
 
 // These synthesize with the macOS system voice, which exists only on a Mac (Linux CI skips them).
 describe.runIf(process.platform === 'darwin')('PRS-011, SET-006: cache limit and clearing', () => {

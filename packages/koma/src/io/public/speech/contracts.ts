@@ -1,4 +1,5 @@
 import type { SpeechPart } from '../../../core/notes/speech-plan'
+import type { TalkPage } from '../../../core/notes/talk-plan'
 
 export const MAX_MEASURE_PAGES = 512
 
@@ -46,8 +47,14 @@ export type SpeechRequest =
   | { operation: 'settings' }
   | { operation: 'configure'; settings: SpeechSettings }
   | { operation: 'synthesize'; parts: SpeechPart[] }
-  | { operation: 'measure'; pages: SpeechPart[][] }
+  | { operation: 'measure'; pages: SpeechPart[][] /** Replace the audio kept. */; fresh?: boolean }
   | { operation: 'cached'; parts: SpeechPart[] }
   | { operation: 'test'; text: string; settings: SpeechSettings }
   | { operation: 'cache-size' }
   | { operation: 'clear-cache' }
+
+/** What the cache holds of a whole talk (PRS-011). */
+export interface TalkRequest {
+  operation: 'talk'
+  pages: readonly TalkPage[]
+}

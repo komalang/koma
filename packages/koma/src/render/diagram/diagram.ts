@@ -96,6 +96,8 @@ export function cleanSvg(svg: string): string {
     FORBID_TAGS: ['style', 'foreignObject', 'image', 'use'],
     RETURN_DOM_FRAGMENT: true,
   })
+  // What cannot be sanitized is not shown.
+  if (!fragment) return ''
   for (const element of fragment.querySelectorAll('*')) {
     for (const name of ['href', 'xlink:href']) {
       const value = element.getAttribute(name)

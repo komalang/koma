@@ -272,8 +272,8 @@ export async function buildPptx(
         return
       }
       // Set in from the box's sides as drawn; the space above is the first paragraph's own.
-      // A callout holds its text in its middle (LANG-028): PowerPoint centres it in the room
-      // its border and padding leave, from the first block's own top.
+      // A callout is top-aligned by default (LANG-028). Explicit center/end alignment is carried
+      // by look.middle and keeps the same vertical placement in PowerPoint.
       const inset = look.inset ?? { left: 0, right: 0 }
       // A frame centring its glyphs has insets of its own (RND-016).
       const glyph = frame.glyph

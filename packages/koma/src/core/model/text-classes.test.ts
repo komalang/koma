@@ -33,6 +33,16 @@ describe('LANG-011: a class on text no style sheet draws is said', () => {
     expect(unknown('===\ntheme: ./themes/own/theme.koma\n===\n[main: [x]{.mine}]\n')).toEqual([])
   })
 
+  it('external css: files are checked when cssFiles is provided and skipped when unread', () => {
+    const src = '===\ncss: style.css\n===\n[main: [a]{.bar} [b]{.typo}]\n'
+    expect(unknown(src)).toEqual([])
+    const cssFiles = new Map([['style.css', '.bar { color: red; }\n']])
+    const found = buildDeck(src, undefined, { cssFiles })
+      .findings.filter((f) => f.code === 'unknown-class')
+      .map((f) => f.detail)
+    expect(found).toEqual(['typo'])
+  })
+
   it('reads class names from Koma CSS, layouts and all', () => {
     expect([
       ...cssClassNames('@layout cover { title.big { x: 1 } }\npage.dark {}\n.a, .b {}'),

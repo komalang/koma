@@ -57,6 +57,8 @@ export function sanitizeHtml(
     ALLOWED_URI_REGEXP,
     RETURN_DOM_FRAGMENT: true,
   })
+  // What cannot be sanitized is not shown.
+  if (!fragment) return ''
   for (const element of fragment.querySelectorAll('[href], [src]')) {
     for (const name of ['href', 'src']) {
       const value = element.getAttribute(name)

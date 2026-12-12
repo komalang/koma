@@ -6,8 +6,9 @@ import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { expect, it, vi } from 'vitest'
 import { SPEECH_SPEEDS } from '../../../core/notes/speech-plan'
+import { planTalk } from '../../../core/notes/talk-plan'
 import { encodeMedia } from './media-encoder'
-import { ffMetadata, MEDIA_SAMPLE_RATE, mediaTimeline } from './media-timeline'
+import { ffMetadata, MEDIA_SAMPLE_RATE, mediaTiming } from './media-timeline'
 
 /** A fictional system voice: a page's spoken text lasts as many tenths of a second as it has words. */
 const silentWave = (seconds: number) => {
@@ -52,20 +53,43 @@ vi.mock('node:child_process', async (load) => {
 })
 
 it.each(SPEECH_SPEEDS)(
-  'EXP-011: sample-exact timeline at speed %s includes the scaled inter-page gap',
+  'EXP-011: sample-exact timeline at speed %s includes the scaled pauses as pages turn',
   (speed) => {
     const samples = (seconds: number) => Math.round((seconds * MEDIA_SAMPLE_RATE) / speed)
-    const chapters = mediaTimeline([samples(1.25), 0, samples(2.75)], speed)
-    const [first, second, last] = chapters
-    const gap = samples(0.8)
-    const firstEnd = samples(1.25) + gap
-    expect(first).toEqual({ start: 0, voiceEnd: samples(1.25), end: firstEnd })
-    expect(second).toEqual({ start: firstEnd, voiceEnd: firstEnd, end: firstEnd + gap })
-    expect(last).toEqual({
-      start: firstEnd + gap,
-      voiceEnd: firstEnd + gap + samples(2.75),
-      end: firstEnd + gap + samples(2.75),
-    })
+    const plan = planTalk([
+      {
+        page: 1,
+        steps: [
+          { kind: 'speak', parts: [{ text: 'Before.' }] },
+          { kind: 'step', before: 0.7 },
+          { kind: 'speak', parts: [{ text: 'After.' }] },
+        ],
+      },
+      { page: 3, steps: [] },
+      { page: 4, steps: [{ kind: 'speak', parts: [{ text: 'Thanks.' }] }] },
+    ])
+    const lengths = [1.25, 0.5, 2.75].map(samples)
+    const timing = mediaTiming(plan, lengths, speed)
+    const chapters = timing.pages
+    // The step advances where its cue stands, between the two sections.
+    const at = samples(1.25) + samples(0.7)
+    expect(timing.steps).toEqual([{ page: 1, cue: 1, at }])
+    const turn = at + samples(0.5) + samples(0.6)
+    // A page without speech is shown for two seconds.
+    const next = turn + samples(2)
+    const voice = next + samples(0.9)
+    const end = voice + samples(2.75)
+    expect(chapters).toEqual([
+      { page: 1, start: 0, end: turn },
+      { page: 3, start: turn, end: next },
+      { page: 4, start: next, end },
+    ])
+    expect(timing.sections).toEqual([
+      { start: 0, end: samples(1.25) },
+      { start: at, end: at + samples(0.5) },
+      { start: voice, end },
+    ])
+    expect(timing.length).toBe(end)
     expect(ffMetadata(chapters, ['p1 A=B', 'p3 A;B', 'p4 A\nB'])).toContain('title=p1 A\\=B')
   },
 )
@@ -83,9 +107,21 @@ it.runIf(hasEncoder).each(['m4a', 'mp4'] as const)(
       const cache = join(root, 'cache')
       await mkdir(folder)
       const pages = [
-        { page: 1, title: '架空 & Example', parts: [{ text: 'Three fictional words.' }] },
-        { page: 3, title: 'Closing', parts: [{ text: 'Thanks.' }] },
-        { page: 4, title: 'No speaking notes', parts: [] },
+        {
+          page: 1,
+          title: '架空 & Example',
+          steps: [
+            { kind: 'speak' as const, parts: [{ text: 'Three fictional words.' }] },
+            { kind: 'step' as const, after: 0.7 },
+            { kind: 'speak' as const, parts: [{ text: 'Then two.' }] },
+          ],
+        },
+        {
+          page: 3,
+          title: 'Closing',
+          steps: [{ kind: 'speak' as const, parts: [{ text: 'Thanks.' }] }],
+        },
+        { page: 4, title: 'No speaking notes', steps: [] },
       ]
       if (format === 'mp4') {
         for (const [index, color] of ['navy', 'orange', 'green'].entries()) {
@@ -151,7 +187,7 @@ it.runIf(hasEncoder).each(['m4a', 'mp4'] as const)(
         'p4 No speaking notes',
       ])
       const lastHold = Number(info.chapters[2]?.end_time) - Number(info.chapters[2]?.start_time)
-      expect(lastHold).toBeCloseTo(0.8 / 1.15, 2)
+      expect(lastHold).toBeCloseTo(2 / 1.15, 2)
       if (format === 'mp4') {
         const rgb = execFileSync('ffmpeg', [
           '-v',

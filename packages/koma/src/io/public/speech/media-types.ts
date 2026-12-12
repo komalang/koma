@@ -1,11 +1,11 @@
-import type { SpeechPart, SpeechSpeed } from '../../../core/notes/speech-plan'
+import type { SpeechSpeed, SpeechStepPart } from '../../../core/notes/speech-plan'
 
 export type RehearsalMediaFormat = 'm4a' | 'mp4'
 
 export interface MediaPage {
   page: number
   title: string
-  parts: readonly SpeechPart[]
+  steps: readonly SpeechStepPart[]
 }
 
 export interface MediaEncodeRequest {

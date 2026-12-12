@@ -23,6 +23,6 @@
     "README.ja.md"
   ],
   "scripts": {
-    "build": "cd ../.. && vite build --config vite.embed.config.ts --outDir ../../packages/embed/dist --emptyOutDir --logLevel warn && node scripts/embed-fonts.mjs --out packages/embed/dist/fonts/cjk && cp packages/koma/notices.txt packages/embed/dist/notices.txt"
+    "build": "cd ../.. && vite build --config vite.embed.config.ts --outDir \"$PWD/packages/embed/dist\" --emptyOutDir --logLevel warn && node scripts/embed-fonts.mjs --out packages/embed/dist/fonts/cjk && cp packages/koma/notices.txt packages/embed/dist/notices.txt"
   }
 }

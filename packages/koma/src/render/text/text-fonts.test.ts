@@ -122,6 +122,19 @@ it('THM-001 EXP-001: fonts.ready success cannot conceal a missing face; screen f
   vi.unstubAllGlobals()
 })
 
+it('THM-015: a transient first face failure succeeds on retry without a failure event', async () => {
+  const { host, load } = fixture()
+  host.innerHTML = '<p style="font-family:&quot;Noto Sans CJK JP&quot;">Startup</p>'
+  load
+    .mockRejectedValueOnce(new Error('startup race'))
+    .mockResolvedValueOnce([{ status: 'loaded' } as FontFace])
+  const notify = vi.fn()
+  host.addEventListener(TEXT_FONT_FAILURE, notify)
+  expect(await prepareTextFonts(host, () => true)).toBe(true)
+  expect(load).toHaveBeenCalledTimes(2)
+  expect(notify).not.toHaveBeenCalled()
+})
+
 it('THM-001: serif is explicit, not inferred from body or math; quoted families and weight matching work', () => {
   const { host } = fixture()
   host.innerHTML =
@@ -328,7 +341,10 @@ it('THM-015: each fallback names its face and reason, and a failure is asked aga
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   const { doc } = answering(
     () => Promise.resolve([]),
+    () => Promise.resolve([]),
     () => Promise.resolve([face('loaded'), face('error')]),
+    () => Promise.resolve([face('loaded'), face('error')]),
+    () => Promise.reject(new Error('refused')),
     () => Promise.reject(new Error('refused')),
     () => Promise.resolve([face('loaded')]),
   )
@@ -343,7 +359,10 @@ it('THM-015: each fallback names its face and reason, and a failure is asked aga
 
 it('THM-015 PRS-002: a page that falls back records which face and why', async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {})
-  const { doc } = answering(() => Promise.resolve([face('error')]))
+  const { doc } = answering(
+    () => Promise.resolve([face('error')]),
+    () => Promise.resolve([face('error')]),
+  )
   vi.stubGlobal('CustomEvent', doc.defaultView?.CustomEvent)
   const host = doc.createElement('div')
   host.innerHTML = '<p style="font-family:&quot;Noto Sans CJK JP&quot;;font-weight:400">準備</p>'

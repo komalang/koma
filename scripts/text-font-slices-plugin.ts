@@ -22,7 +22,7 @@ export const PRELOADED = ['sans-400.latin', 'sans-700.latin']
  * view and every part the app loads on first use (`later` in src/app/controller/later.ts).
  */
 export const FIRST_USE_MODULES = [
-  /\/src\/app\/(?:[^/]+\/)*(AppDialogs|AppExportChoices|AppPropertiesPanel|PdfExportDialog|CompactPageStrip|NotesPanel|PresenterWindow|SlideMenu|GridWorkspace|StartChooser|PageIndicator)\.tsx$/,
+  /\/src\/app\/(?:[^/]+\/)*(AppDialogs|AppExportChoices|AppPropertiesPanel|PdfExportDialog|CompactPageStrip|NotesPanel|PresenterWindow|SlideMenu|GridWorkspace|StartChooser|PageIndicator|PhoneSlideDrawer|ShareDialog)\.tsx$/,
   // Recover and show local drafts and GitHub covers on the first offline open (SRC-010).
   /\/src\/app\/session\/drafts\/(draft-admission|github-draft-save)\.ts$/,
   /\/src\/app\/git\/github-kept\.ts$/,

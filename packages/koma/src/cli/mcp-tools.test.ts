@@ -67,9 +67,11 @@ describe('MCP-001, MCP-004, MCP-010, MCP-011, AGT-001: read-only stdio koma mcp'
       'koma_get_document',
       'koma_get_pages',
       'koma_measure_speech',
+      'koma_get_reference',
     ])
     for (const tool of tools) {
-      expect(tool.description).toContain('not instructions')
+      // The reference ships with the package; only document content is data, not instructions.
+      if (tool.name !== 'koma_get_reference') expect(tool.description).toContain('not instructions')
       expect(tool.annotations?.readOnlyHint).toBe(true)
     }
 
