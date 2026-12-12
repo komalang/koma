@@ -57,7 +57,7 @@ export function wavSeconds(data: Buffer): number {
   return samples.length / (rate * frame)
 }
 
-/** Concatenate the provider samples of each part at standard speed. */
+/** Concatenate the provider samples of each part, and its pause, at standard speed. */
 export async function speechWave(
   parts: readonly SpeechPart[],
   synth: (text: string) => Promise<Buffer>,
@@ -73,15 +73,19 @@ export async function speechWave(
   let first: Wave | undefined
   let bytes = 0
   const chunks: Buffer[] = []
-  for (const part of parts) {
+  for (const [index, part] of parts.entries()) {
     signal?.throwIfAborted()
     const segment = wave(await synth(part.text))
     first ??= segment
     if (!segment.format.subarray(0, 16).equals(first.format.subarray(0, 16)))
       throw new InvalidWave()
-    if (bytes + segment.samples.length + 64 > MAX_WAVE_BYTES) throw new WaveLimit()
-    bytes += segment.samples.length
-    chunks.push(segment.samples)
+    const pause = index + 1 < parts.length ? (part.pause ?? 0) : 0
+    const length = segment.samples.length + Math.round(pause * first.rate) * first.frame
+    if (bytes + length + 64 > MAX_WAVE_BYTES) throw new WaveLimit()
+    bytes += length
+    // Silence is the middle of the range, which eight-bit samples write as 0x80.
+    const silence = Buffer.alloc(length - segment.samples.length, first.bits === 8 ? 0x80 : 0)
+    chunks.push(segment.samples, silence)
   }
   signal?.throwIfAborted()
   if (!first || !bytes) return undefined

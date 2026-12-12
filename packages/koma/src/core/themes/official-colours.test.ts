@@ -65,12 +65,14 @@ it('LANG-020: the official themes select the page with page { } and its number w
 describe('THM-001: the official themes hold their colours alike', () => {
   for (const [name, source] of Object.entries(OFFICIAL_THEMES)) {
     const c = coloursOf(source)
+    const primary = { default: '#24557a', talk: '#0f6b63', report: '#3b4754' }[name]
     it(`THM-001: ${name} sets every colour value`, () => {
       const { page: _page, css, label, subtitle, ...colours } = c
       for (const [key, value] of Object.entries(colours))
         expect(value, `${name} ${key}`).toMatch(/^#[0-9a-f]{6}$/i)
       expect(c.page).not.toMatch(/--koma-(?:accent|on-accent|soft|mark|tint-surface)\s*:/u)
-      expect(c.secondary.toLowerCase()).toBe('#edb909')
+      expect(c.primary.toLowerCase()).toBe(primary)
+      expect(c.secondary.toLowerCase()).toBe('#c86d4a')
       expect(c.caption).toBe(c.text)
       expect(c.citation).toBe(c.muted)
       expect(c.footnote).toBe(c.muted)

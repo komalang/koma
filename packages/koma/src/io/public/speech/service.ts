@@ -10,7 +10,7 @@ import {
   type SpeechRequest,
   type SpeechSettings,
 } from './contracts'
-import { SpeechRefusal, voiceProvider } from './providers'
+import { SpeechRefusal, speak } from './providers'
 import {
   atomicSpeechFile,
   checkedSpeechSettings,
@@ -21,10 +21,11 @@ import {
   touchSpeechCache,
   trimSpeechCache,
 } from './storage'
-import { InvalidWave, MAX_WAVE_BYTES, speechWave, WaveLimit, wavSeconds } from './wave'
+import { InvalidWave, MAX_WAVE_BYTES, WaveLimit, wavSeconds } from './wave'
 
 const MAX_INPUT = 128 * 1024
 const MAX_PARTS = 512
+const MAX_PAUSE = 10
 const MAX_BATCH = 2 * 1024 * 1024
 const inflight = new Map<string, Promise<Buffer | undefined>>()
 
@@ -37,22 +38,30 @@ function checkedParts(value: unknown): SpeechPart[] {
     if (typeof part?.text === 'string') {
       const text = part.text.trim()
       bytes += Buffer.byteLength(text)
-      if (text) parts.push({ text })
+      const { pause } = part
+      if (pause !== undefined && !(pause >= 0 && pause <= MAX_PAUSE))
+        throw new SpeechRefusal({ code: 'settings' })
+      if (text) parts.push({ text, ...(pause ? { pause } : {}) })
     } else throw new SpeechRefusal({ code: 'settings' })
   }
   if (bytes > MAX_INPUT) throw new SpeechRefusal({ code: 'limit' })
   return parts
 }
 
-function hash(value: unknown) {
+export function speechHash(value: unknown) {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex')
 }
 
-function cacheEntry(parts: readonly SpeechPart[], settings: SpeechSettings, cache: string) {
+/** Where a section's audio is kept. */
+export function speechCacheEntry(
+  parts: readonly SpeechPart[],
+  settings: SpeechSettings,
+  cache: string,
+) {
   const { provider, model, voice, baseUrl } = settings
-  const key = hash([parts, provider, model, voice])
+  const key = speechHash([parts, provider, model, voice])
   // Two loopback servers can use the same model/voice names with different weights.
-  const folder = provider === 'system' ? join(cache, 'system') : join(cache, hash(baseUrl))
+  const folder = provider === 'system' ? join(cache, 'system') : join(cache, speechHash(baseUrl))
   const name = `${key}.wav`
   return { key, folder, name, path: join(folder, name) }
 }
@@ -70,25 +79,18 @@ async function readCache(path: string): Promise<Buffer | undefined> {
 }
 
 function generate(
-  entry: ReturnType<typeof cacheEntry>,
+  entry: ReturnType<typeof speechCacheEntry>,
   parts: SpeechPart[],
   settings: SpeechSettings,
+  fresh: boolean,
   signal?: AbortSignal,
 ) {
   const write = async () => {
     signal?.throwIfAborted()
-    const cached = await readCache(entry.path)
+    const cached = fresh ? undefined : await readCache(entry.path)
     signal?.throwIfAborted()
     if (cached) return cached
-    let provider: ReturnType<typeof voiceProvider> | undefined
-    const wav = await speechWave(
-      parts,
-      (text) => {
-        provider ??= voiceProvider(settings, signal)
-        return provider(text)
-      },
-      signal,
-    )
+    const wav = await speak(parts, settings, signal)
     if (wav) await atomicSpeechFile(entry.folder, entry.name, wav, signal)
     return wav
   }
@@ -102,16 +104,22 @@ function generate(
   return writing
 }
 
+/** Only what is kept, or new audio whatever is kept; otherwise new audio when none is. */
+interface AudioSource {
+  lookupOnly?: boolean
+  fresh?: boolean
+}
+
 async function audio(
   parts: SpeechPart[],
   settings: SpeechSettings,
   cache: string,
-  lookupOnly: boolean,
+  { lookupOnly = false, fresh = false }: AudioSource,
   signal?: AbortSignal,
 ) {
-  const entry = cacheEntry(parts, settings, cache)
+  const entry = speechCacheEntry(parts, settings, cache)
   const wav = parts.length
-    ? await (lookupOnly ? readCache(entry.path) : generate(entry, parts, settings, signal))
+    ? await (lookupOnly ? readCache(entry.path) : generate(entry, parts, settings, fresh, signal))
     : undefined
   if (lookupOnly && parts.length && !wav) return null
   return {
@@ -127,20 +135,22 @@ async function withFallback(
   parts: SpeechPart[],
   settings: SpeechSettings,
   cache: string,
-  lookupOnly = false,
+  source: AudioSource = {},
   signal?: AbortSignal,
 ) {
   try {
-    return await audio(parts, settings, cache, lookupOnly, signal)
+    return await audio(parts, settings, cache, source, signal)
   } catch (error) {
     signal?.throwIfAborted()
+    // Audio is replaced by the chosen voice alone: what is kept stays when that cannot be reached.
     if (
+      source.fresh ||
       settings.provider === 'system' ||
       !(error instanceof SpeechRefusal) ||
       (error.reason.code !== 'offline' && !(error.reason.code === 'settings' && !settings.baseUrl))
     )
       throw error
-    const fallback = await audio(parts, DEFAULT_SPEECH_SETTINGS, cache, lookupOnly, signal)
+    const fallback = await audio(parts, DEFAULT_SPEECH_SETTINGS, cache, source, signal)
     return fallback ? { ...fallback, fallback: error.reason.code } : null
   }
 }
@@ -174,7 +184,7 @@ export async function runSpeech(
   if (request.operation === 'test') {
     const settings = checkedSpeechSettings(request.settings)
     const parts = checkedParts([{ text: request.text }])
-    const data = await speechWave(parts, voiceProvider(settings, signal), signal)
+    const data = await speak(parts, settings, signal)
     return { seconds: data ? wavSeconds(data) : 0, wav: data?.toString('base64') ?? '' }
   }
   if (request.operation === 'cache-size') return speechCacheSize(cache)
@@ -182,19 +192,28 @@ export async function runSpeech(
   const settings = await readSpeechSettings(config)
   if (request.operation === 'settings') return settings
   if (request.operation === 'cached') {
-    const hit = await withFallback(checkedParts(request.parts), settings, cache, true, signal)
+    const hit = await withFallback(
+      checkedParts(request.parts),
+      settings,
+      cache,
+      { lookupOnly: true },
+      signal,
+    )
     if (!hit) return null
     const { data: _data, ...measured } = hit
     return measured
   }
   if (request.operation === 'synthesize') {
-    const result = await withFallback(checkedParts(request.parts), settings, cache, false, signal)
+    const result = await withFallback(checkedParts(request.parts), settings, cache, {}, signal)
     if (!result) throw new SpeechRefusal({ code: 'internal' })
     const { data, ...measured } = result
     return trimmed({ ...measured, wav: data?.toString('base64') ?? '' }, dirs)
   }
   if (request.operation === 'measure')
-    return trimmed(await measurePages(request.pages, settings, cache, signal), dirs)
+    return trimmed(
+      await measurePages(request.pages, settings, cache, { fresh: request.fresh === true }, signal),
+      dirs,
+    )
   throw new SpeechRefusal({ code: 'settings' })
 }
 
@@ -202,6 +221,7 @@ async function measurePages(
   value: unknown,
   settings: SpeechSettings,
   cache: string,
+  source: AudioSource,
   signal?: AbortSignal,
 ) {
   if (
@@ -214,7 +234,7 @@ async function measurePages(
   const pages = value.map(checkedParts)
   const measurements: SpeechMeasurement[] = []
   for (const parts of pages) {
-    const result = await withFallback(parts, settings, cache, false, signal)
+    const result = await withFallback(parts, settings, cache, source, signal)
     if (!result) throw new SpeechRefusal({ code: 'internal' })
     const { data: _data, ...measured } = result
     measurements.push(measured)

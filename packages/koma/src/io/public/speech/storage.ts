@@ -86,7 +86,7 @@ interface CacheFile {
   temp: boolean
 }
 
-/** The WAV and temporary files under a cache folder, without following links. */
+/** The WAV, talk timing and temporary files under a cache folder, without following links. */
 async function cacheFiles(folder: string, depth = 0): Promise<CacheFile[]> {
   const entries = await readdir(folder, { withFileTypes: true }).catch(() => [])
   const files: CacheFile[] = []
@@ -97,7 +97,7 @@ async function cacheFiles(folder: string, depth = 0): Promise<CacheFile[]> {
       continue
     }
     const temp = entry.name.startsWith('.') && entry.name.endsWith('.tmp')
-    if (!entry.isFile() || (!temp && !entry.name.endsWith('.wav'))) continue
+    if (!entry.isFile() || (!temp && !/\.(wav|talk\.json)$/.test(entry.name))) continue
     try {
       const { size, mtimeMs } = await stat(path)
       files.push({ path, size, mtime: mtimeMs, temp })
@@ -145,7 +145,7 @@ export async function trimSpeechCache(cache: string, limit = SPEECH_CACHE_LIMIT)
   return size
 }
 
-/** Remove every cached WAV, leaving settings and writes in progress (SET-006). */
+/** Remove every cached WAV and talk timing, leaving settings and writes in progress (SET-006). */
 export async function clearSpeechCache(cache: string) {
   const now = Date.now()
   for (const file of await cacheFiles(cache))

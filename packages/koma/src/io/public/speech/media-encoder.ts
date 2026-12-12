@@ -4,12 +4,14 @@ import { appendFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import { promisify } from 'node:util'
-import { SPEECH_SPEEDS } from '../../../core/notes/speech-plan'
-import { ffMetadata, MEDIA_SAMPLE_RATE, type MediaChapter, mediaTimeline } from './media-timeline'
+import { SPEECH_SPEEDS, type SpeechPart } from '../../../core/notes/speech-plan'
+import type { TalkTiming } from '../../../core/notes/talk-plan'
+import { ffMetadata, MEDIA_SAMPLE_RATE, type MediaChapter, mediaTiming } from './media-timeline'
 import { type MediaEncodeRequest, mediaPngName } from './media-types'
 import { SpeechRefusal } from './providers'
 import { runSpeech } from './service'
 import { atomicSpeechFile, readSpeechSettings, type SpeechDirectories } from './storage'
+import { checkedTalk, talkSections } from './talk-audio'
 
 const runFile = promisify(execFile)
 const AUDIO_BIT_RATE = '96k'
@@ -53,8 +55,10 @@ function videoScript(chapters: readonly MediaChapter[]) {
     .join('')}file '${last}'\n`
 }
 
+/** The same audio Read Aloud plays, section by section: what the cache holds is used as it is. */
 async function sourceAudio(
   request: MediaEncodeRequest,
+  sections: readonly (readonly SpeechPart[])[],
   dirs: SpeechDirectories,
   signal: AbortSignal,
 ) {
@@ -62,14 +66,15 @@ async function sourceAudio(
   const settings = await readSpeechSettings(dirs.config)
   await atomicSpeechFile(config, 'speech.json', JSON.stringify(settings))
   const seconds: number[] = []
-  for (const [index, page] of request.pages.entries()) {
-    signal.throwIfAborted()
-    if (request.format === 'mp4') {
+  if (request.format === 'mp4')
+    for (const index of request.pages.keys()) {
       const frame = await stat(join(request.folder, mediaPngName(index))).catch(() => undefined)
       if (!frame?.isFile() || frame.size === 0) throw new MediaError('frames')
     }
+  for (const [index, parts] of sections.entries()) {
+    signal.throwIfAborted()
     const result = await runSpeech(
-      { operation: 'synthesize', parts: [...page.parts] },
+      { operation: 'synthesize', parts: [...parts] },
       { ...dirs, config },
       signal,
     )
@@ -119,23 +124,24 @@ async function tempoAudio(
   return counts
 }
 
-async function joinAudio(
-  request: MediaEncodeRequest,
-  chapters: readonly MediaChapter[],
-  signal: AbortSignal,
-) {
+async function joinAudio(request: MediaEncodeRequest, timing: TalkTiming, signal: AbortSignal) {
   const pcm = join(request.folder, 'speech.pcm')
   await writeFile(pcm, '', { mode: 0o600 })
-  for (const [index, chapter] of chapters.entries()) {
+  const silence = async (from: number, to: number) => {
+    if (to > from) await appendFile(pcm, Buffer.alloc((to - from) * 2))
+  }
+  let written = 0
+  for (const [index, { start, end }] of timing.sections.entries()) {
     signal.throwIfAborted()
-    if (chapter.voiceEnd > chapter.start) {
+    await silence(written, start)
+    if (end > start) {
       const clip = join(request.folder, `segment-${index}.pcm`)
       await pipeline(createReadStream(clip), createWriteStream(pcm, { flags: 'a' }), { signal })
       await rm(clip)
     }
-    const gap = chapter.end - chapter.voiceEnd
-    if (gap) await appendFile(pcm, Buffer.alloc(gap * 2))
+    written = end
   }
+  await silence(written, timing.length)
 }
 
 /** Called by the native worker after the document window has chosen the output file. */
@@ -157,16 +163,18 @@ export async function encodeMedia(
       !Number.isSafeInteger(row?.page) ||
       row.page < 1 ||
       typeof row.title !== 'string' ||
-      row.title.length > 300 ||
-      !Array.isArray(row.parts)
+      row.title.length > 300
     )
       throw new SpeechRefusal({ code: 'settings' })
   }
-  const seconds = await sourceAudio(request, dirs, signal)
+  const plan = checkedTalk(request.pages)
+  const sections = talkSections(plan)
+  const seconds = await sourceAudio(request, sections, dirs, signal)
   if (!seconds.some((time) => time > 0)) throw new MediaError('empty')
   const samples = await tempoAudio(request, seconds, signal)
-  const chapters = mediaTimeline(samples, request.speed)
-  await joinAudio(request, chapters, signal)
+  const timing = mediaTiming(plan, samples, request.speed)
+  const chapters = timing.pages
+  await joinAudio(request, timing, signal)
   await writeFile(
     join(request.folder, 'chapters.txt'),
     ffMetadata(

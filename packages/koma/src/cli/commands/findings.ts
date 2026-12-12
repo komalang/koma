@@ -279,7 +279,8 @@ export function unreadThemeLayouts(
   const named = reference?.replaceAll('\\', '/').replace(/\/+$/, '') ?? ''
   // A theme document is named theme.koma; another file is not read as a theme (CLI-003).
   if (!own && /\.koma$/i.test(named) && basename(named) !== 'theme.koma') return []
-  const theme = own ? '' : /\.koma$/i.test(named) ? dirname(named) : named
+  let theme = ''
+  if (!own) theme = /\.koma$/i.test(named) ? dirname(named) : named
   if (isAbsolute(theme)) return []
   const path = join(theme, 'layouts').replaceAll('\\', '/')
   if (path.startsWith('../')) return []

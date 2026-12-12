@@ -5,8 +5,8 @@ css: |
   page {
     --koma-k: calc(var(--page-height, 1080px) / 1080);
     --koma-line: #d9dbe5;
-    --koma-primary: #2d287f;
-    --koma-secondary: #edb909;
+    --koma-primary: #24557a;
+    --koma-secondary: #c86d4a;
     background: #ffffff;
     color: #16161d;
     --koma-caption-color: #16161d;

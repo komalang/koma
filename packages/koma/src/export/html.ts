@@ -1,5 +1,8 @@
 import type { Document } from '../core/model/deck'
 import { documentType } from '../core/model/page'
+import { slideSteps } from '../core/model/steps'
+import { codeOptions } from '../render/code/code-lines'
+import { fenceOf, fencesIn } from '../render/code/fence'
 import type { VectorImages } from '../render/context'
 import { sizeCropsLoaded } from '../render/crop'
 import {
@@ -12,16 +15,9 @@ import {
   markShortLines,
 } from '../render/fit'
 import { escapeHtml } from '../render/html'
-import { LASER, laserCss } from '../render/laser'
 import { mathCopyScript } from '../render/math/math-copy'
 import { requireMath, stampMathLooks } from '../render/math/math-dom'
 import type { AnimationPlan } from '../render/motion/animation-isolation'
-import {
-  createPageTurn,
-  motionDuration,
-  pageMotionAt,
-  pageTurnCss,
-} from '../render/motion/page-motion'
 import { pictureMotion } from '../render/motion/still-pictures'
 import { SHAPE_PLACED } from '../render/shape-text'
 import { renderSlide } from '../render/slide'
@@ -39,8 +35,30 @@ import {
 } from '../render/text/text-fonts'
 import { inlineCssImages } from './css-images'
 import { fileData } from './files'
+import {
+  buildHtmlFitScript,
+  buildHtmlPlayerCss,
+  buildHtmlPlayerScript,
+  buildShareMetaTags,
+  type ShareMeta,
+} from './html/player'
 import type { ExportProgress } from './progress'
 import { assertExportable } from './validation'
+
+export type { ShareMeta }
+
+/** Post-write stages inside `prepareHtmlSnapshot` reported to progress listeners (SHR-004). */
+export type HtmlSnapshotStage = 'math' | 'assets' | 'layout'
+
+/** Whether any slide in `deck` defines build steps (`step=`) or multi-step code focus (EXP-004). */
+export function deckHasSteps(deck: Document): boolean {
+  return deck.slides.some((slide) => {
+    if (slideSteps(slide).length > 0) return true
+    return fencesIn(slide.content.root).some(
+      (fence) => codeOptions(fenceOf(fence).meta).focus.length > 1,
+    )
+  })
+}
 
 export interface PreparedHtmlSnapshot {
   markup: string
@@ -61,6 +79,7 @@ export async function prepareHtmlSnapshot(
   {
     animationContext,
     progress,
+    onStage,
     hideAfterFirst = true,
     ...options
   }: {
@@ -71,6 +90,7 @@ export async function prepareHtmlSnapshot(
     signal?: AbortSignal | undefined
     animationContext?: AnimationPlan | undefined
     progress?: ExportProgress | undefined
+    onStage?: ((stage: HtmlSnapshotStage) => void | Promise<void>) | undefined
     hideAfterFirst?: boolean
   },
 ): Promise<PreparedHtmlSnapshot> {
@@ -103,6 +123,7 @@ export async function prepareHtmlSnapshot(
   }
   template.innerHTML = pages.join('')
   await progress?.({ phase: 'finish' })
+  await onStage?.('math')
   const snapshot = document.createElement('div')
   snapshot.inert = true
   snapshot.setAttribute('aria-hidden', 'true')
@@ -125,6 +146,7 @@ export async function prepareHtmlSnapshot(
   stampMathLooks(snapshot, template.content)
   snapshot.remove()
   await requireMath(template.content, { renderer: options.mathRenderer, signal: options.signal })
+  await onStage?.('assets')
   await inlineCssImages(template.content, options.signal)
   // The pictures are read together, then each put in its place.
   const images = [...template.content.querySelectorAll('img')]
@@ -146,6 +168,7 @@ export async function prepareHtmlSnapshot(
   }
   // The file is not drawn here, so a cropped picture's stand-in learns its size now (7m).
   await sizeCropsLoaded(template.content)
+  await onStage?.('layout')
   layOutTables(template.content, deck.page)
   alignFrames(template.content, deck.page)
   breakLines(template.content, deck.page)
@@ -204,6 +227,10 @@ export async function buildHtml(
     title,
     animationContext,
     progress,
+    onStage,
+    interactiveSteps = true,
+    viewerControls = false,
+    shareMeta,
     ...options
   }: {
     base?: string | undefined
@@ -216,22 +243,38 @@ export async function buildHtml(
     animationContext?: AnimationPlan | undefined
     /** Hears each page written and the file being put together (EXP-006). */
     progress?: ExportProgress | undefined
+    /** Reports post-write work phases so long builds can show live progress (SHR-004). */
+    onStage?: ((stage: HtmlSnapshotStage) => void | Promise<void>) | undefined
+    /** Enables step-by-step build playback whenever slides define steps (EXP-004). Defaults to `true`. */
+    interactiveSteps?: boolean | undefined
+    /** Renders floating viewer controls outside iframes for shared links (SHR-001). Defaults to `false`. */
+    viewerControls?: boolean | undefined
+    /** Open Graph and crawler metadata injected for shared links (SHR-001). */
+    shareMeta?: ShareMeta | undefined
   },
 ): Promise<string> {
   const { markup, css, theme, width, height, fonts } = await prepareHtmlSnapshot(deck, {
     ...options,
     animationContext,
     progress,
+    onStage,
     hideAfterFirst: true,
   })
   // The deck is one document, headed by its name over the pages' titles (LANG-017).
   const name = deck.frontmatter.title ?? ''
+  const playerScript = buildHtmlPlayerScript({
+    width,
+    height,
+    interactiveSteps,
+    viewerControls,
+  })
   return [
     '<!doctype html>',
     `<html${theme ? ` data-deck-theme="${escapeHtml(theme)}"` : ''}>`,
     '<head>',
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    ...(shareMeta ? buildShareMetaTags(title, shareMeta) : []),
     ...(fonts.size
       ? [
           '<script type="application/json" id="koma-text-font-license">' +
@@ -241,18 +284,15 @@ export async function buildHtml(
       : []),
     `<title>${escapeHtml(title)}</title>`,
     `<style>${css}</style>`,
-    `<style>${PLAYER_CSS}
-${pageTurnCss}</style>`,
+    `<style>${buildHtmlPlayerCss()}</style>`,
+    `<script>${buildHtmlFitScript(width, height)}</script>`,
     '</head>',
     '<body>',
     `<main class="player" style="--page-width: ${width}px; --page-height: ${height}px">`,
     ...(name ? [`<h1 class="deck-name">${escapeHtml(name)}</h1>`] : []),
     markup,
     '</main>',
-    `<script>${PLAYER_JS.replace('PAGE_WIDTH', String(width))
-      .replace('PAGE_HEIGHT', String(height))
-      .replace('LASER_SHARE', String(LASER.share))
-      .replace('LASER_LEAST', String(LASER.least))}\n${mathCopyScript()}</script>`,
+    `<script>${playerScript}\n${mathCopyScript()}</script>`,
     '</body>',
     '</html>',
   ].join('\n')
@@ -359,252 +399,6 @@ async function inlined(css: string, base: string): Promise<string> {
     data.has(url) ? `url("${data.get(url)}")` : whole,
   )
 }
-
-/** The player's page: black around one slide, scaled to fit. */
-const PLAYER_CSS = `
-html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
-.player { position: fixed; inset: 0; }
-.player > .slide {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%) scale(var(--fit, 1));
-}
-.player > .slide[hidden] { display: none; }
-.deck-name {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.player.laser-on { cursor: none; }
-.embed-controls {
-  position: fixed;
-  right: 12px;
-  bottom: 12px;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.72);
-  color: #f8fafc;
-  font: 13px/1 system-ui, -apple-system, sans-serif;
-  backdrop-filter: blur(6px);
-}
-.embed-controls button {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  padding: 4px 6px;
-  border-radius: 4px;
-  font: inherit;
-  line-height: 1;
-}
-.embed-controls button:hover,
-.embed-controls button:focus-visible {
-  background: rgba(255, 255, 255, 0.18);
-  outline: none;
-}
-.embed-controls button[aria-disabled="true"] {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-.embed-controls .embed-count {
-  font-variant-numeric: tabular-nums;
-  padding: 0 2px;
-}
-${laserCss('.laser-dot')}
-`
-
-/**
- * The player: keys, clicks and the slide's number in the address, as presenting has them
- * (PRS-001), and the laser pointer on L (PRS-007), its size from render/laser.ts.
- */
-const PLAYER_JS = `
-(() => {
-  // Animated pictures show their first frame while the reader asks for less motion (LANG-034).
-  const motion = matchMedia('(prefers-reduced-motion: reduce)')
-  const animated = [...document.querySelectorAll('img[data-koma-still]')].map((img) => [img, img.getAttribute('src')])
-  const holdPictures = () => {
-    for (const [img, src] of animated) img.setAttribute('src', motion.matches ? img.getAttribute('data-koma-still') : src)
-  }
-  holdPictures()
-  motion.addEventListener('change', holdPictures)
-  const slides = [...document.querySelectorAll('.player > .slide')]
-  const hydrated = new WeakSet()
-  const hydrate = (slide) => {
-    if (!slide || hydrated.has(slide)) return
-    hydrated.add(slide)
-    const definition = slide.querySelector(':scope > template[data-koma-shadow-sheet]')
-    if (!definition) return
-    const css = definition.content.querySelector('style')?.textContent || ''
-    let sheet
-    try { sheet = new CSSStyleSheet(); sheet.replaceSync(css) } catch { sheet = undefined }
-    for (const host of [slide, ...slide.querySelectorAll('[data-koma-shadow-host]')]) {
-      let root = host.shadowRoot
-      if (!root) {
-        const template = host.querySelector(':scope > template[shadowrootmode="open"]')
-        if (!template) continue
-        root = host.attachShadow({mode:'open'})
-        root.append(template.content)
-        template.remove()
-      }
-      try {
-        if (!sheet || !('adoptedStyleSheets' in root)) throw Error('No shared stylesheets')
-        root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet]
-      } catch {
-        const style = document.createElement('style')
-        style.textContent = css
-        root.prepend(style)
-      }
-    }
-    definition.remove()
-  }
-  const keys = { ArrowRight: 1, ' ': 1, PageDown: 1, ArrowDown: 1, ArrowLeft: -1, PageUp: -1, ArrowUp: -1 }
-  let embedded = false
-  try { embedded = window.self !== window.top } catch { embedded = true }
-  if (embedded) document.documentElement.dataset.komaEmbedded = 'true'
-  let at = 0
-  let embedCount = null
-  const updateEmbedControls = () => {
-    if (embedCount) embedCount.textContent = (at + 1) + ' / ' + slides.length
-  }
-  const navigation = (${createPageTurn.toString()})(document, () => slides[at], (${motionDuration.toString()}))
-  const effectAt = (${pageMotionAt.toString()})
-  const show = (n, instant = false) => {
-    navigation.finish()
-    const to = Math.max(0, Math.min(slides.length - 1, n))
-    const effect = instant ? undefined : effectAt(at, to, index => slides[index]?.dataset.komaTransition)
-    navigation.turn(effect, to > at ? 'forward' : 'backward', () => {
-      at = to
-      hydrate(slides[at])
-      slides.forEach((slide, i) => { slide.hidden = i !== at })
-      updateEmbedControls()
-      try { history.replaceState(null, '', '#' + (at + 1)) } catch { /* sandboxed iframe disallows replaceState */ }
-    })
-  }
-  const canFullscreen = () =>
-    Boolean(document.fullscreenEnabled && typeof document.documentElement.requestFullscreen === 'function')
-  const toggleFullscreen = () => {
-    if (!canFullscreen()) return false
-    try {
-      if (document.fullscreenElement) {
-        Promise.resolve(document.exitFullscreen()).catch(() => {})
-      } else {
-        Promise.resolve(document.documentElement.requestFullscreen()).catch(() => {})
-      }
-      return true
-    } catch {
-      return false
-    }
-  }
-  const fit = () => document.documentElement.style.setProperty(
-    '--fit', String(Math.min(innerWidth / PAGE_WIDTH, innerHeight / PAGE_HEIGHT)))
-  addEventListener('resize', fit)
-  const player = document.querySelector('.player')
-  if (embedded && player) {
-    const bar = document.createElement('div')
-    bar.className = 'embed-controls'
-    bar.setAttribute('role', 'toolbar')
-    bar.setAttribute('aria-label', 'Slide controls')
-    const mkBtn = (label, text, onClick, disabled = false) => {
-      const b = document.createElement('button')
-      b.type = 'button'
-      b.textContent = text
-      b.setAttribute('aria-label', label)
-      if (disabled) b.setAttribute('aria-disabled', 'true')
-      b.addEventListener('click', (e) => {
-        e.stopPropagation()
-        if (!disabled) onClick()
-      })
-      return b
-    }
-    const prevBtn = mkBtn('Previous slide', '‹', () => show(at - 1))
-    embedCount = document.createElement('span')
-    embedCount.className = 'embed-count'
-    embedCount.setAttribute('aria-live', 'polite')
-    const nextBtn = mkBtn('Next slide', '›', () => show(at + 1))
-    const fsBtn = mkBtn('Toggle fullscreen', '⛶', () => { toggleFullscreen() }, !canFullscreen())
-    bar.append(prevBtn, embedCount, nextBtn, fsBtn)
-    bar.addEventListener('click', (e) => e.stopPropagation())
-    document.body.append(bar)
-  }
-  const dot = document.createElement('div')
-  dot.className = 'laser-dot'
-  dot.setAttribute('aria-hidden', 'true')
-  dot.hidden = true
-  document.body.append(dot)
-  let laser = false
-  const point = (event) => {
-    const box = laser && slides[at] ? slides[at].getBoundingClientRect() : undefined
-    const inside = box && event.clientX >= box.left && event.clientX <= box.right &&
-      event.clientY >= box.top && event.clientY <= box.bottom
-    dot.hidden = !inside
-    if (!inside) return
-    dot.style.left = event.clientX + 'px'
-    dot.style.top = event.clientY + 'px'
-    dot.style.setProperty('--laser-size', Math.max(LASER_LEAST, box.height * LASER_SHARE) + 'px')
-  }
-  addEventListener('pointermove', point)
-  document.documentElement.addEventListener('pointerleave', () => { dot.hidden = true })
-  addEventListener('keydown', (event) => {
-    if ((event.key === 'l' || event.key === 'L') && !event.metaKey && !event.ctrlKey && !event.altKey) {
-      event.preventDefault()
-      laser = !laser
-      player.classList.toggle('laser-on', laser)
-      if (!laser) dot.hidden = true
-      return
-    }
-    if ((event.key === 'f' || event.key === 'F') && !event.metaKey && !event.ctrlKey && !event.altKey) {
-      event.preventDefault()
-      toggleFullscreen()
-      return
-    }
-    if (!(event.key === 'Home' || event.key === 'End' || event.key in keys)) return
-    navigation.finish()
-    const to = event.key === 'Home' ? 0 : event.key === 'End' ? slides.length - 1
-      : event.key in keys ? at + keys[event.key] : undefined
-    if (to === undefined) return
-    event.preventDefault()
-    show(to, event.key === 'Home' || event.key === 'End')
-  })
-  let touchStart = null
-  let swipedAt = 0
-  addEventListener('touchstart', (event) => {
-    if (event.touches.length !== 1) { touchStart = null; return }
-    const t = event.touches[0]
-    touchStart = { x: t.clientX, y: t.clientY }
-  }, { passive: true })
-  addEventListener('touchend', (event) => {
-    if (!touchStart || event.changedTouches.length === 0) return
-    const t = event.changedTouches[0]
-    const dx = t.clientX - touchStart.x
-    const dy = t.clientY - touchStart.y
-    touchStart = null
-    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-      swipedAt = Date.now()
-      navigation.finish()
-      show(at + (dx < 0 ? 1 : -1))
-    }
-  }, { passive: true })
-  addEventListener('click', (event) => {
-    if (Date.now() - swipedAt < 400) return
-    navigation.finish()
-    show(at + (event.clientX < innerWidth / 3 ? -1 : 1))
-  })
-  const fromAddress = () => show((parseInt(location.hash.slice(1), 10) || 1) - 1, true)
-  addEventListener('hashchange', fromAddress)
-  fit()
-  fromAddress()
-})()
-`
 
 /** The frames a page aligns down its height (LANG-023), in document order. */
 const ALIGNED_FRAMES = '.slide .koma:is([data-tag="col"], [data-tag="main"])'

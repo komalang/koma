@@ -62,3 +62,16 @@ it('LANG-004, PRS-002: unspoken blocks render as quiet Markdown blocks, indented
   expect(drawn).toMatch(/<code>\[\[\nkept in code\n\]\]/)
   expect(drawn).not.toContain('koma-note-silent-label')
 })
+
+it('LANG-004, PRS-011: step-advance cues render as unified [▸] chips while non-cue > stays plain', () => {
+  const drawn = renderNotes(
+    page('Intro [[>]] next [[> **重要**な図を出す]] check [[>0.99 の領域を指す]]'),
+  )
+  expect(drawn).toContain(
+    '<span class="koma-note-direction koma-note-step-cue" data-step-cue=""><span class="koma-note-step-mark">[▸]</span></span>',
+  )
+  expect(drawn).toContain(
+    '<span class="koma-note-direction koma-note-step-cue" data-step-cue=""><span class="koma-note-step-mark">[▸\u00a0</span><strong>重要</strong>な図を出す<span class="koma-note-step-mark">]</span></span>',
+  )
+  expect(drawn).toContain('<span class="koma-note-direction">[&gt;0.99 の領域を指す]</span>')
+})

@@ -4,8 +4,9 @@ import { request as httpRequest, type IncomingMessage } from 'node:http'
 import { request as httpsRequest } from 'node:https'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import type { SpeechPart } from '../../../core/notes/speech-plan'
 import type { SpeechError, SpeechSettings } from './contracts'
-import { MAX_WAVE_BYTES } from './wave'
+import { MAX_WAVE_BYTES, speechWave, wavSeconds } from './wave'
 
 const ENGINE_TIMEOUT = 120_000
 const MAX_JSON_BYTES = 2 * 1024 * 1024
@@ -162,7 +163,24 @@ async function styleId(base: URL, voice: string, cancelled?: AbortSignal): Promi
   return choice?.id ?? fail('settings')
 }
 
-async function systemVoice(text: string, voice: string, cancelled?: AbortSignal): Promise<Buffer> {
+/** The parts as `say` reads them in one run, which starts slowly: pauses are its own commands. */
+function systemScript(parts: readonly SpeechPart[]) {
+  return parts
+    .map(({ text, pause = 0 }, index) => {
+      // Prevent macOS embedded speech commands in authored text.
+      const said = text.replaceAll('[[', '[ [').replaceAll(']]', '] ]')
+      const silence = index + 1 < parts.length ? Math.round(pause * 1000) : 0
+      return silence ? `${said} [[slnc ${silence}]] ` : `${said} `
+    })
+    .join('')
+    .trim()
+}
+
+async function systemVoice(
+  parts: readonly SpeechPart[],
+  voice: string,
+  cancelled?: AbortSignal,
+): Promise<Buffer> {
   if (process.platform !== 'darwin') return fail('system')
   const folder = await mkdtemp(join(tmpdir(), 'komadocs-speech-'))
   try {
@@ -185,8 +203,8 @@ async function systemVoice(text: string, voice: string, cancelled?: AbortSignal)
       child.once('close', (status) =>
         status === 0 && !failure ? resolve() : reject(failure ?? new Error('say')),
       )
-      // Prevent macOS embedded speech commands in authored text. Keep the input off argv.
-      child.stdin.end(text.replaceAll('[[', '[ [').replaceAll(']]', '] ]'))
+      // Keep the input off argv.
+      child.stdin.end(systemScript(parts))
     })
     if ((await stat(output)).size > MAX_WAVE_BYTES) return fail('limit')
     return await readFile(output)
@@ -197,10 +215,9 @@ async function systemVoice(text: string, voice: string, cancelled?: AbortSignal)
   }
 }
 
-/** Create a provider for a single generation. The Voicevox speaker lookup is shared across spans. */
-export function voiceProvider(settings: SpeechSettings, cancelled?: AbortSignal) {
+/** Create a local server's provider for a single generation. The Voicevox speaker lookup is shared across spans. */
+function voiceProvider(settings: SpeechSettings, cancelled?: AbortSignal) {
   const { provider, baseUrl, voice, model } = settings
-  if (provider === 'system') return (text: string) => systemVoice(text, voice, cancelled)
   if (!baseUrl || !voice || (provider === 'openai' && !model)) return fail('settings')
   const base = loopbackBase(baseUrl)
   if (provider === 'openai') {
@@ -245,4 +262,20 @@ export function voiceProvider(settings: SpeechSettings, cancelled?: AbortSignal)
       cancelled,
     )
   }
+}
+
+/** The parts spoken with their pauses, at standard speed; nothing for no parts. */
+export async function speak(
+  parts: readonly SpeechPart[],
+  settings: SpeechSettings,
+  cancelled?: AbortSignal,
+) {
+  cancelled?.throwIfAborted()
+  if (!parts.length) return undefined
+  if (settings.provider !== 'system')
+    return speechWave(parts, voiceProvider(settings, cancelled), cancelled)
+  const wav = await systemVoice(parts, settings.voice, cancelled)
+  cancelled?.throwIfAborted()
+  wavSeconds(wav)
+  return wav
 }

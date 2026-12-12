@@ -6,6 +6,7 @@ import {
   type SpeechPart,
   type SpeechSpeed,
   speechSeconds,
+  talkSeconds,
 } from '../../../core/notes/speech-plan'
 import { MAX_MEASURE_PAGES, type SpeechMeasurement } from './contracts'
 
@@ -198,10 +199,7 @@ export async function measureDeckSpeech(
       pageMeasurement(page, measurements[index]?.seconds ?? 0, speeds),
     )
     const totalBudgetSec = deck.timeTotal
-    const standardTotal = targets.reduce(
-      (total, _page, index) => total + (measurements[index]?.seconds ?? 0),
-      0,
-    )
+    const standardTotal = talkSeconds(targets.map((_page, i) => measurements[i]?.seconds ?? 0))
     const totalsBySpeed = Object.fromEntries(
       speeds.map((speed) => {
         const totalSec = speechSeconds(standardTotal, speed)

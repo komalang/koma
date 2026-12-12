@@ -102,6 +102,9 @@ ${Object.values(COMMANDS)
   .join('\n')}
 
 Exit codes: 0 done, 1 a condition not met (findings, not formatted), 2 usage or I/O error.
+
+Writing Koma: llms.txt and llms-full.txt ship with this package. Over \`koma mcp\`, an agent reads
+them as koma://reference/quick and koma://reference/full, or with the koma_get_reference tool.
 `
 
 /** Runs one command; resolves to its exit code (CLI-001). Never throws. */

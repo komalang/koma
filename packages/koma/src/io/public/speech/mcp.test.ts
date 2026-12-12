@@ -59,10 +59,11 @@ it('MCP-012 measures normalized non-skipped pages and compares explicit time pla
     engine: 'voicevox',
     voice: 'A',
     totalBudgetSec: 20,
+    // The talk adds the pause as its page turns, and two seconds of the page with no speech.
     totalsBySpeed: {
-      '0.85': { totalSec: 15 / 0.85, diffSec: 15 / 0.85 - 20 },
-      '1.0': { totalSec: 15, diffSec: -5 },
-      '1.15': { totalSec: 15 / 1.15, diffSec: 15 / 1.15 - 20 },
+      '0.85': { totalSec: 17.6 / 0.85, diffSec: 17.6 / 0.85 - 20 },
+      '1.0': { totalSec: 17.6, diffSec: 17.6 - 20 },
+      '1.15': { totalSec: 17.6 / 1.15, diffSec: 17.6 / 1.15 - 20 },
     },
     pages: [
       {
@@ -94,7 +95,7 @@ it('MCP-012 honors explicit selection order, deduplicates pages and validates th
       { page: 2, skipped: true },
       { page: 1, skipped: false },
     ],
-    totalsBySpeed: { '1.15': { totalSec: 30 / 1.15, diffSec: 30 / 1.15 - 20 } },
+    totalsBySpeed: { '1.15': { totalSec: 31.5 / 1.15, diffSec: 31.5 / 1.15 - 20 } },
   })
   if (!selected.ok) throw new Error('Expected measurements')
   expect(Object.keys(selected.totalsBySpeed)).toEqual(['1.15'])

@@ -20,6 +20,12 @@ type TextFontFailure = 'faces=0' | `unloaded:${string}` | 'rejected' | 'timeout'
 const FACE_PATIENCE_MS = 15000
 /** The longest a face may keep loading before the view says it is missing. */
 const FACE_LIMIT_MS = 60000
+const nextFontAttempt = (doc: Document) =>
+  new Promise<void>((resolve) => {
+    const view = doc.defaultView
+    if (view?.requestAnimationFrame) view.requestAnimationFrame(() => view.setTimeout(resolve, 0))
+    else queueMicrotask(resolve)
+  })
 
 /**
  * Loads one face for `sample`. It fails only for a reason: no face matched, a face ended in
@@ -33,8 +39,17 @@ export function loadFace(doc: Document, id: TextFontId, sample: string): Promise
     const started = Date.now()
     let timer: ReturnType<typeof setTimeout> | undefined
     let settled = false
+    let retries = 0
     const settle = (reason?: TextFontFailure) => {
       if (settled) return
+      if (reason && retries++ === 0 && reason !== 'timeout') {
+        clearTimeout(timer)
+        void nextFontAttempt(doc).then(() => {
+          if (settled) return
+          tryLoad()
+        })
+        return
+      }
       settled = true
       clearTimeout(timer)
       if (!reason) return resolve()
@@ -50,20 +65,25 @@ export function loadFace(doc: Document, id: TextFontId, sample: string): Promise
         timer = setTimeout(watch, Math.min(FACE_PATIENCE_MS, FACE_LIMIT_MS - waited))
       else settle('timeout')
     }
-    timer = setTimeout(watch, FACE_PATIENCE_MS)
-    try {
-      doc.fonts.load(`${weight} 16px "${TEXT_FONT_FAMILIES[role]}"`, sample).then(
-        (faces) => {
-          if (!faces.length) return settle('faces=0')
-          const unloaded = faces.filter((face) => face.status !== 'loaded')
-          if (unloaded.length)
-            return settle(`unloaded:${[...new Set(unloaded.map((face) => face.status))].join(',')}`)
-          settle()
-        },
-        () => settle('rejected'),
-      )
-    } catch {
-      settle('rejected')
+    function tryLoad() {
+      timer = setTimeout(watch, FACE_PATIENCE_MS)
+      try {
+        doc.fonts.load(`${weight} 16px "${TEXT_FONT_FAMILIES[role]}"`, sample).then(
+          (faces) => {
+            if (!faces.length) return settle('faces=0')
+            const unloaded = faces.filter((face) => face.status !== 'loaded')
+            if (unloaded.length)
+              return settle(
+                `unloaded:${[...new Set(unloaded.map((face) => face.status))].join(',')}`,
+              )
+            settle()
+          },
+          () => settle('rejected'),
+        )
+      } catch {
+        settle('rejected')
+      }
     }
+    tryLoad()
   })
 }

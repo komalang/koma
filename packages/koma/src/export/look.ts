@@ -119,7 +119,7 @@ export function weightOf(fontFamily: string, fontWeight: string): { bold: boolea
  */
 export const MARKER_COLUMN = ':is(.box, .koma)[data-marker]'
 
-/** A callout, which holds its text in its middle when it is taller than its text (LANG-028). */
+/** A callout, whose explicit vertical alignment may hold its text in the middle or at its foot. */
 const CALLOUT = ':is(.box, .koma)[data-tag="callout"]'
 
 /** A box's marker drawn in its own column: the character, where it is in the box and its type. */
@@ -281,11 +281,11 @@ export function boxLookOf(box: HTMLElement): BoxLook {
   }
   if (inset.left > 0 || inset.right > 0) look.inset = inset
   const above = Number.parseFloat(style.paddingTop) - down + (top?.width ?? 0)
-  // Where the text starts: under the padding, or lower when the box holds it in its middle or
-  // at its foot, as a callout does and as a box's `align-content` says (LANG-028, FP-004).
+  // Where the text starts: under the padding, or lower when an explicit alignment holds it in its
+  // middle or at its foot (LANG-028, FP-004).
   let content = above
   const align = alignOf(style.alignContent)
-  if (box.matches(CALLOUT) ? align === 'center' : align && holdsTextOnly(box)) {
+  if (box.matches(CALLOUT) ? align === 'center' || align === 'end' : align && holdsTextOnly(box)) {
     content = contentTopOf(box) ?? above
     look.middle = {
       top: above,

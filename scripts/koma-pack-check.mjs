@@ -20,6 +20,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { isDirectExecution } from './cli-entrypoint.mjs'
 
 /**
  * The words only KomaDocs may say, from the boundary's lists where the monorepo has them. The
@@ -643,7 +644,11 @@ async function main(argv) {
         .filter((path) => path.startsWith('package/') && !path.endsWith('/'))
         .map((path) => path.slice('package/'.length))
         .sort()
-      packed = { filename: tarball.split('/').pop(), entryCount: paths.length, size: statSync(tarball).size }
+      packed = {
+        filename: tarball.split('/').pop(),
+        entryCount: paths.length,
+        size: statSync(tarball).size,
+      }
       console.log(`\nUsing exact supplied tarball: ${tarball}`)
     } else {
       packed = JSON.parse(
@@ -656,7 +661,9 @@ async function main(argv) {
       paths = packed.files.map((file) => file.path).sort()
     }
     console.log(`\n${packed.filename}: ${packed.entryCount} files`)
-    console.log(`  packed ${megabytes(packed.size)}${packed.unpackedSize ? `, unpacked ${megabytes(packed.unpackedSize)}` : ''}`)
+    console.log(
+      `  packed ${megabytes(packed.size)}${packed.unpackedSize ? `, unpacked ${megabytes(packed.unpackedSize)}` : ''}`,
+    )
     for (const [entry, count] of topLevel(paths))
       console.log(`  ${entry}${count > 1 ? ` (${count})` : ''}`)
 
@@ -878,5 +885,4 @@ export function parsePackCheckArgs(argv) {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
-  process.exitCode = await main(process.argv.slice(2))
+if (isDirectExecution(import.meta.url)) process.exitCode = await main(process.argv.slice(2))

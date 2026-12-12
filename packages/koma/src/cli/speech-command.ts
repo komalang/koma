@@ -1,12 +1,13 @@
-import type { SpeechRequest } from '../io/public/speech/contracts'
+import type { SpeechRequest, TalkRequest } from '../io/public/speech/contracts'
 import { encodeMedia, mediaError } from '../io/public/speech/media-encoder'
 import type { MediaEncodeRequest } from '../io/public/speech/media-types'
 import { SpeechRefusal } from '../io/public/speech/providers'
 import { runSpeech, speechError } from '../io/public/speech/service'
+import { talkAudio } from '../io/public/speech/talk-audio'
 
 const MAX_REQUEST = 3 * 1024 * 1024
 
-type WorkerRequest = SpeechRequest | MediaEncodeRequest
+type WorkerRequest = SpeechRequest | TalkRequest | MediaEncodeRequest
 
 function fromStdin(signal: AbortController): Promise<WorkerRequest> {
   return new Promise((resolve, reject) => {
@@ -46,10 +47,13 @@ export async function desktopSpeech(config: string, cache: string) {
   try {
     const request = await fromStdin(controller)
     const dirs = { config, cache }
-    const result =
-      request.operation === 'encode-media'
-        ? await encodeMedia(request, dirs, controller.signal)
-        : await runSpeech(request, dirs, controller.signal)
+    const { signal } = controller
+    const run = () => {
+      if (request.operation === 'encode-media') return encodeMedia(request, dirs, signal)
+      if (request.operation === 'talk') return talkAudio(request, dirs, signal)
+      return runSpeech(request, dirs, signal)
+    }
+    const result = await run()
     controller.signal.throwIfAborted()
     process.stdout.write(JSON.stringify({ result }))
   } catch (error) {

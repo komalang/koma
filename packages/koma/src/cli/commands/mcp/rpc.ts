@@ -1,3 +1,4 @@
+import { mcpInstructions, referenceResourceReply } from '../../reference'
 import { FILE_MCP_TOOLS } from '../mcp-file-tools'
 
 const SERVER_NAME = 'koma'
@@ -91,11 +92,14 @@ export function createFileRpcHandler(callTool: (name: string, args: unknown) => 
           protocolVersion,
           capabilities: {
             tools: { listChanged: false },
+            resources: { listChanged: false },
           },
           serverInfo: {
             name: SERVER_NAME,
             version: SERVER_VERSION,
           },
+          // What Koma is and where its reference is, so a client does not guess (MCP-011).
+          instructions: mcpInstructions('file'),
         },
       }
     }
@@ -119,6 +123,9 @@ export function createFileRpcHandler(callTool: (name: string, args: unknown) => 
         result: { tools: FILE_MCP_TOOLS },
       }
     }
+
+    const resources = referenceResourceReply(req.method, req.params)
+    if (resources) return { jsonrpc: '2.0', id, ...resources }
 
     if (req.method === 'tools/call') {
       const params = isPlainObject(req.params) ? req.params : undefined

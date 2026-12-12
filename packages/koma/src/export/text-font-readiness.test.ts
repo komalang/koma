@@ -117,13 +117,16 @@ it('THM-001 EXP-004: HTML snapshots font choice before a delayed load and later 
 it('THM-001 EXP-001: actual print host waits and releases on font failure without printing', async () => {
   const sheet = document.querySelector('[data-text-font-fixture]') as HTMLStyleElement
   sheet.textContent = '.slide p {font-family:"Noto Serif CJK JP";font-weight:700}'
-  let reject!: (reason: Error) => void
-  load.mockImplementation(
-    () =>
-      new Promise((_yes, no) => {
-        reject = no
-      }),
-  )
+  let rejectFirst!: (reason: Error) => void
+  let calls = 0
+  load.mockImplementation(() => {
+    calls += 1
+    if (calls === 1)
+      return new Promise((_yes, no) => {
+        rejectFirst = no
+      })
+    return Promise.reject(Error('missing local asset'))
+  })
   const print = vi.spyOn(window, 'print').mockImplementation(() => {})
   const error = vi.fn(),
     done = vi.fn()
@@ -136,7 +139,11 @@ it('THM-001 EXP-001: actual print host waits and releases on font failure withou
   await turn()
   expect(print).not.toHaveBeenCalled()
   expect(document.querySelector('.print-deck')).not.toBeNull()
-  reject(Error('missing local asset'))
+  rejectFirst(Error('missing local asset'))
+  await turn()
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  await turn()
+  expect(load).toHaveBeenCalledTimes(2)
   await turn()
   expect(print).not.toHaveBeenCalled()
   expect(error).toHaveBeenCalledTimes(1)

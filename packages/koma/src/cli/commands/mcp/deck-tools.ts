@@ -4,6 +4,7 @@ import { type Document, deckTitle, type Slide } from '../../../core/model/deck'
 import { documentType } from '../../../core/model/page'
 import { type MemoSummary, memosField, notesText } from '../../../core/model/speaker/page-reads'
 import { measureDeckSpeech } from '../../../io/public/speech/mcp'
+import { referenceToolResult } from '../../reference'
 import { versionOf } from '../common'
 import { FILE_MCP_TOOLS } from '../mcp-file-tools'
 import { decodeManagedBytes, type LoadedDeck, type ManagedFile, ToolReadError } from './files'
@@ -209,6 +210,9 @@ export function createFileToolCaller(entries: readonly ManagedFile[], options: M
     const params = args ?? {}
 
     try {
+      // The writing reference reads no document (MCP-011).
+      if (name === 'koma_get_reference') return referenceToolResult(params)
+
       if (name === 'koma_list_documents') {
         const documents = []
         for (const entry of entries) {

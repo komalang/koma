@@ -423,10 +423,10 @@ export function buildKomaDeck(
       ...(deckCss.line === undefined ? {} : { line: deckCss.line }),
       detail: file.path,
     })
-  // A class on text no style sheet draws (LANG-011), where the theme's CSS is known here: a
-  // shipped theme's, or the theme document's own. Another theme is checked where it is read.
+  // Unknown text classes (LANG-011), only when theme CSS and any `css:` files are loaded here.
   const themeCss = themeDocument ? '' : shippedThemeCss(settings.theme?.trim() || DEFAULT_THEME)
-  if (themeCss !== undefined)
+  const hasCssFiles = deckCss.pieces.some((piece) => piece.kind === 'file')
+  if (themeCss !== undefined && (!hasCssFiles || cssFiles !== undefined))
     findings.push(...unknownTextClasses(tree, source, [themeCss, sheet.css]))
   // The deck's kind is its own setting, never read from its size (PAGE-003).
   const size = withKind(
