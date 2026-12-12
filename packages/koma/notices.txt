@@ -102,7 +102,7 @@ Reviewed optional native variants are listed for all lockfile platforms, indepen
 - cose-base 2.2.0 (MIT)
 - css-select 7.0.0 (BSD-2-Clause)
 - css-tree 3.2.1 (MIT)
-- css-what 8.1.0 (BSD-2-Clause)
+- css-what 8.0.0 (BSD-2-Clause)
 - cssomnom 0.1.12 (Apache-2.0)
 - csstype 3.2.3 (MIT)
 - cytoscape 3.34.4 (MIT)
@@ -162,7 +162,7 @@ Reviewed optional native variants are listed for all lockfile platforms, indepen
 - entities 4.5.0 (BSD-2-Clause)
 - entities 7.0.1 (BSD-2-Clause)
 - es-toolkit 1.53.0 (MIT)
-- glob 14.0.9 (BlueOak-1.0.0)
+- glob 14.0.4 (BlueOak-1.0.0)
 - hachure-fill 0.5.2 (MIT)
 - hast-util-to-html 9.0.6 (MIT)
 - hast-util-whitespace 3.0.0 (MIT)
@@ -197,7 +197,7 @@ Reviewed optional native variants are listed for all lockfile platforms, indepen
 - micromark-util-sanitize-uri 2.0.1 (MIT)
 - micromark-util-symbol 2.0.1 (MIT)
 - micromark-util-types 2.0.3 (MIT)
-- minimatch 11.0.12 (BlueOak-1.0.0)
+- minimatch 11.0.5 (BlueOak-1.0.0)
 - minipass 7.1.3 (BlueOak-1.0.0)
 - mj-context-menu 1.0.0 (Apache-2.0)
 - nth-check 3.0.1 (BSD-2-Clause)
@@ -6517,7 +6517,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------
-css-what 8.1.0
+css-what 8.0.0
 Licence: BSD-2-Clause
 
 Copyright (c) Felix Böhm
@@ -8374,7 +8374,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-glob 14.0.9
+glob 14.0.4
 Licence: BlueOak-1.0.0
 
 All packages under `src/` are licensed according to the terms in
@@ -10311,7 +10311,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-minimatch 11.0.12
+minimatch 11.0.5
 Licence: BlueOak-1.0.0
 
 # Blue Oak Model License
