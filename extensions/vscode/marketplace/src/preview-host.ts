@@ -11,7 +11,7 @@ import {
   webviewMessage,
 } from './preview-protocol'
 import { previewHtml } from './preview-html'
-import { releaseResources } from './preview-resources'
+import { ImageStore, type PreviewResources, releaseResources } from './preview-resources'
 
 const FORMATS: Record<ExportFormat, { label: string; extension: string; filter: string }> = {
   pdf: { label: 'PDF', extension: 'pdf', filter: 'PDF' },
@@ -48,7 +48,8 @@ export function registerPreview(context: vscode.ExtensionContext) {
       'koma.preview',
       'Koma Slide Preview',
       { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
-      { enableScripts: true, localResourceRoots: [runtime] },
+      // A hidden preview keeps its drawn slides, so showing it again is instant.
+      { enableScripts: true, localResourceRoots: [runtime], retainContextWhenHidden: true },
     )
     const folder =
       document.uri.scheme === 'file' ? vscode.Uri.joinPath(document.uri, '..') : undefined
@@ -56,18 +57,31 @@ export function registerPreview(context: vscode.ExtensionContext) {
     let revision = 0
     let ready = false
     let closed = false
+    /** The document or a file it reads changed while the preview was hidden. */
+    let stale = false
     let timer: ReturnType<typeof setTimeout> | undefined
+    /** Encoded pictures, and those the Webview holds, so an edit sends only what changed. */
+    const images = new ImageStore()
+    /** The slide the Webview shows, whose pictures are sent with the snapshot. */
+    let shownPage = 0
+    /** Done once the pictures that follow the latest snapshot are posted. */
+    let delivered: Promise<void> = Promise.resolve()
     let watchedKey = ''
     let watched = new Set<string>()
     let watchers: vscode.Disposable[] = []
-    // A hidden Webview is unloaded and says `ready` again when shown; exports wait for the
-    // snapshot sent to the Webview that is loaded now.
+    // A reloaded Webview says `ready` again; exports wait for the snapshot sent to the Webview
+    // that is loaded now.
     const deferred = () => {
       let resolve: () => void = () => {}
       const promise = new Promise<void>((done) => {
         resolve = done
       })
-      return { promise, resolve }
+      const value = { promise, done: false, resolve: () => {} }
+      value.resolve = () => {
+        value.done = true
+        resolve()
+      }
+      return value
     }
     let snapshot = deferred()
     const pending = new Map<number, { resolve(value: unknown): void; reject(error: Error): void }>()
@@ -115,9 +129,16 @@ export function registerPreview(context: vscode.ExtensionContext) {
       if (closed || !ready || !vscode.workspace.isTrusted || document.isClosed) return
       const { version, uri } = document
       const text = document.getText()
-      const inputs = await releaseResources(text, uri.scheme === 'file' ? uri.fsPath : undefined, {
+      const inputs: PreviewResources = await releaseResources(text, uri.scheme === 'file' ? uri.fsPath : undefined, {
         openText,
-      }).catch(() => ({ images: [], watched: [], problem: 'Local resources could not be read.' }))
+        store: images,
+        page: shownPage,
+      }).catch(() => ({
+        images: [],
+        imageKeys: [],
+        watched: [],
+        problem: 'Local resources could not be read.',
+      }))
       if (
         closed ||
         mine !== revision ||
@@ -126,18 +147,41 @@ export function registerPreview(context: vscode.ExtensionContext) {
       )
         return
       watch(inputs.watched)
-      const { watched: _watched, ...resources } = inputs
-      await post({
+      const { watched: _watched, sent, remaining, ...resources } = inputs
+      const current = () => !closed && ready && mine === revision
+      const posted = await post({
         kind: 'snapshot',
         revision: mine,
         text,
         name: uri.scheme === 'file' ? basename(uri.fsPath) : 'Untitled.koma',
         ...resources,
       })
+      if (posted && current()) images.commit(resources.imageKeys ?? [], sent ?? [])
+      // The other slides' pictures follow, so the shown slide is drawn without waiting for them.
+      delivered = remaining
+        ? remaining(current).then(async (rest) => {
+            if (!posted || !current()) return
+            const { sent: restSent, ...message } = rest
+            const changed =
+              message.images.length ||
+              resources.pendingImages?.length ||
+              message.problem !== resources.problem ||
+              message.imageKeys.length !== resources.imageKeys?.length
+            if (changed && (await post({ kind: 'images', revision: mine, ...message })) && current())
+              images.commit(message.imageKeys, restSent)
+          })
+        : Promise.resolve()
+      await delivered.catch(() => {})
       snapshot.resolve()
     }
     const redraw = () => {
       if (timer) clearTimeout(timer)
+      timer = undefined
+      // A hidden preview is drawn again when it is shown.
+      if (!panel.visible) {
+        stale = true
+        return
+      }
       timer = setTimeout(() => void send(), 120)
     }
 
@@ -147,6 +191,7 @@ export function registerPreview(context: vscode.ExtensionContext) {
       shownSlideAt(editor.document.getText(), editor.document.offsetAt(editor.selection.active))
     const editor = vscode.window.visibleTextEditors.find((shown) => shown.document === document)
     let lastSlide = editor ? cursorSlide(editor) : undefined
+    shownPage = lastSlide ?? 0
 
     const handlers = [
       panel.webview.onDidReceiveMessage((raw: unknown) => {
@@ -154,10 +199,15 @@ export function registerPreview(context: vscode.ExtensionContext) {
         if (!message) return
         if (message.kind === 'ready') {
           ready = true
+          stale = false
+          images.reset()
+          if (snapshot.done) snapshot = deferred()
           for (const waiting of pending.values()) waiting.reject(Error('The preview was reloaded.'))
           pending.clear()
           if (lastSlide !== undefined) void post({ kind: 'reveal', page: lastSlide })
           void send()
+        } else if (message.kind === 'page') {
+          shownPage = message.page
         } else if (message.kind === 'export') {
           void exportDeck(document, message.format)
         } else {
@@ -184,13 +234,14 @@ export function registerPreview(context: vscode.ExtensionContext) {
         const slide = cursorSlide(event.textEditor)
         if (slide === lastSlide) return
         lastSlide = slide
+        shownPage = slide
         if (ready) void post({ kind: 'reveal', page: slide })
       }),
+      // The Webview is kept while hidden; what changed meanwhile is drawn once it is shown.
       panel.onDidChangeViewState(() => {
-        if (panel.visible) redraw()
-        else {
-          ready = false
-          snapshot = deferred()
+        if (panel.visible && stale) {
+          stale = false
+          redraw()
         }
       }),
     ]
@@ -213,12 +264,15 @@ export function registerPreview(context: vscode.ExtensionContext) {
       async draw(drawing) {
         if (!panel.visible) panel.reveal(undefined, true)
         // Export what the editor holds now, not the snapshot before the last keystrokes.
-        if (timer && ready) {
+        if ((timer || stale) && ready) {
           clearTimeout(timer)
           timer = undefined
+          stale = false
           await send()
         }
         await snapshot.promise
+        // Every picture of the deck reaches the Webview before it draws the export.
+        await delivered.catch(() => {})
         const id = ++exportId
         let expire: ReturnType<typeof setTimeout> | undefined
         const result = new Promise<unknown>((resolve, reject) => {

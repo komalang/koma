@@ -1,9 +1,13 @@
 import '@language/render/slide-layer.css'
 import './preview.css'
-import { shownDeck } from '@language/core/model/deck'
+import { type Document, shownDeck } from '@language/core/model/deck'
 import { documentType } from '@language/core/model/page'
 import { deckOf } from '@language/export/page/prepare-deck'
-import { cancelStaticAnimations, freezeAnimations } from '@language/export/static-animation'
+import {
+  cancelStaticAnimations,
+  freezeAnimations,
+  stillPseudoElements,
+} from '@language/export/static-animation'
 import { fitSlots } from '@language/render/fit'
 import { cancelMath, requireMath } from '@language/render/math/math-dom'
 import { applyAnimationSheet } from '@language/render/motion/animation-isolation'
@@ -60,6 +64,8 @@ let size = { width: 1920, height: 1080 }
 let zoom: Zoom = 'fit'
 let active = true
 let drawn: DrawnDeck | undefined
+/** What the host said it could not read for the current revision. */
+let problem = ''
 /** Drawing and exporting take turns: each installs the deck's theme in the document. */
 let turn: Promise<unknown> = Promise.resolve()
 const inTurn = <T>(work: () => Promise<T>): Promise<T> => {
@@ -91,18 +97,233 @@ function setZoom(value: Zoom) {
   scale()
 }
 
-function show(index: number) {
-  page = Math.max(0, Math.min(index, count - 1))
-  for (const [i, slide] of [...root.querySelectorAll<HTMLElement>(':scope > .slide')].entries())
-    slide.hidden = i !== page
+/** A deck as one snapshot prepared it: slides are drawn from it one at a time, on demand. */
+interface Prepared {
+  revision: number
+  prepared: Awaited<ReturnType<typeof deckOf>>
+  deck: Document
+}
+/** A drawn slide, and the pictures it was drawn without because they had not arrived yet. */
+interface Drawn {
+  section: HTMLElement
+  waiting: ReadonlySet<string>
+}
+
+/** The pictures the host sent, by path, and those it says follow for this revision. */
+const pictures = new Map<string, string>()
+let pending = new Set<string>()
+let picturesIn: (() => void)[] = []
+/** Counts pictures arriving, so a slide drawn without one is drawn again. */
+let arrivals = 0
+let current: Prepared | undefined
+/** The current revision's drawn slides, so going back to one is instant. */
+const slides = new Map<number, Drawn>()
+/** Counts navigations and exports; a prefetch stops when it changes. */
+let nav = 0
+/** The slide being drawn now, cancelled when it is no longer wanted. */
+let inflight: { staging: HTMLElement; index: number } | undefined
+let prefetchHandle: number | undefined
+// The still pseudo-elements of every drawn slide, installed once for the preview.
+document.head.append(stillPseudoElements(root))
+
+/** Apply the pictures a snapshot or the message after it carries. */
+function receive(images: [string, string][], keys: readonly string[] | undefined) {
+  let replaced = false
+  if (keys) {
+    const kept = new Set(keys)
+    for (const name of pictures.keys())
+      if (!kept.has(name)) {
+        pictures.delete(name)
+        replaced = true
+      }
+  } else {
+    replaced = pictures.size > 0
+    pictures.clear()
+  }
+  for (const [name, url] of images) {
+    if (pictures.has(name) && pictures.get(name) !== url) replaced = true
+    pictures.set(name, url)
+  }
+  return replaced
+}
+function settlePictures(names: Iterable<string>) {
+  pending = new Set(names)
+  if (pending.size) return
+  for (const done of picturesIn) done()
+  picturesIn = []
+}
+/** Done once every picture of the deck has arrived. */
+const allPictures = () =>
+  pending.size ? new Promise<void>((done) => picturesIn.push(done)) : Promise.resolve()
+
+const live = (state: Prepared) => active && state === current && state.revision === revision
+
+function updateToolbar() {
   position.textContent = count ? `${page + 1} / ${count}` : '0 / 0'
   previous.disabled = page === 0
   next.disabled = page + 1 >= count
+}
+
+function cancelInflight(unless?: number) {
+  if (inflight && inflight.index !== unless) cancelMath(inflight.staging)
+}
+
+function cancelPrefetch() {
+  if (prefetchHandle !== undefined) cancelIdleCallback(prefetchHandle)
+  prefetchHandle = undefined
+}
+
+/** Draw slide `index` of `state` alone, while `wanted` holds; nothing when it stops holding. */
+async function drawSlide(
+  state: Prepared,
+  index: number,
+  wanted: () => boolean,
+): Promise<Drawn | undefined> {
+  const slide = state.deck.slides[index]
+  if (!slide) return undefined
+  const { prepared, deck } = state
+  const waiting = new Set<string>()
+  // Pictures still to come are drawn as missing for now; which ones a slide asked for is kept.
+  class Arriving extends Map<string, undefined> {
+    override has(name: string) {
+      const coming = super.has(name)
+      if (coming) waiting.add(name)
+      return coming
+    }
+  }
+  const images = Object.assign(new Map(pictures), {
+    localOnly: true,
+    arriving: new Arriving([...pending].map((name) => [name, undefined])),
+  })
+  const staging = document.createElement('div')
+  staging.className = 'preview-staging'
+  staging.style.setProperty('--page-width', `${deck.page.width}px`)
+  staging.style.setProperty('--page-height', `${deck.page.height}px`)
+  staging.innerHTML = renderSlide(slide, {
+    images,
+    kind: documentType(deck.page),
+    mathRenderer: prepared.mathRenderer,
+    animationContext: prepared.animationContext?.sheets.get(slide.content),
+  })
+  const section = staging.firstElementChild
+  if (!(section instanceof HTMLElement)) return undefined
+  const sheet = prepared.animationContext?.sheets.get(slide.content)
+  if (sheet) applyAnimationSheet(section, sheet)
+  freezeAnimations(staging)
+  for (const anchor of staging.querySelectorAll('a[href]')) anchor.removeAttribute('href')
+  document.body.append(staging)
+  cancelStaticAnimations(staging)
+  const mine = { staging, index }
+  inflight = mine
+  const still = () => wanted() && live(state)
+  try {
+    await Promise.all([
+      requireMath(staging, { renderer: prepared.mathRenderer, current: still }),
+      requireCssImages(staging),
+      prepareTextFonts(staging, still),
+      ...[...staging.querySelectorAll('img')].map((image) => image.decode().catch(() => {})),
+    ])
+    if (!still()) return undefined
+    fitSlots(staging)
+    section.hidden = false
+    return { section, waiting }
+  } catch (error) {
+    // A drawing cancelled because it is no longer wanted is not a failure.
+    if (!still()) return undefined
+    throw error
+  } finally {
+    if (inflight === mine) inflight = undefined
+    staging.remove()
+  }
+}
+
+function mount(state: Prepared, drawn: Drawn) {
+  size = state.deck.page
+  root.style.setProperty('--page-width', `${size.width}px`)
+  root.style.setProperty('--page-height', `${size.height}px`)
+  root.replaceChildren(drawn.section)
+  root.dataset.revision = String(state.revision)
+  root.dataset.page = String(page)
+  cancelStaticAnimations(root)
   scale()
 }
 
+/** Show the slide the toolbar points at: drawn already, or drawn now in its turn. */
+async function present(state: Prepared) {
+  while (live(state)) {
+    const index = page
+    let drawn = slides.get(index)
+    if (!drawn) {
+      const seen = arrivals
+      drawn = await drawSlide(state, index, () => index === page)
+      if (!drawn) {
+        if (index === page && live(state)) return
+        continue
+      }
+      // A picture it waited for arrived while it was drawn: draw it again.
+      if (drawn.waiting.size && seen !== arrivals) continue
+      slides.set(index, drawn)
+    }
+    if (index !== page) continue
+    mount(state, drawn)
+    prefetch(state)
+    return
+  }
+}
+
+/** Draw the next slide, then the previous one, while the preview is idle. */
+function prefetch(state: Prepared) {
+  cancelPrefetch()
+  const ticket = nav
+  const step = () => {
+    prefetchHandle = undefined
+    if (!live(state) || ticket !== nav) return
+    const index = [page + 1, page - 1].find((i) => i >= 0 && i < count && !slides.has(i))
+    if (index === undefined) return
+    void inTurn(async () => {
+      if (!live(state) || ticket !== nav || slides.has(index)) return
+      const seen = arrivals
+      const drawn = await drawSlide(state, index, () => ticket === nav || index === page)
+      if (drawn && !(drawn.waiting.size && seen !== arrivals) && live(state))
+        slides.set(index, drawn)
+      if (ticket === nav) prefetchHandle = requestIdleCallback(step, { timeout: 2000 })
+    }).catch(() => {})
+  }
+  prefetchHandle = requestIdleCallback(step, { timeout: 2000 })
+}
+
+function show(index: number) {
+  const target = Math.max(0, Math.min(index, count - 1))
+  if (target !== page) {
+    page = target
+    nav++
+    cancelPrefetch()
+    cancelInflight(page)
+    api.postMessage({ kind: 'page', page })
+  }
+  updateToolbar()
+  const state = current
+  // A snapshot still being prepared shows this page when it is ready.
+  if (!state || !live(state)) return scale()
+  const drawn = slides.get(page)
+  if (drawn) {
+    if (root.dataset.page !== String(page) || root.dataset.revision !== String(state.revision))
+      mount(state, drawn)
+    else scale()
+    prefetch(state)
+    return
+  }
+  void inTurn(() => present(state)).catch(failed(state.revision))
+}
+
+const failed = (at: number) => (error: unknown) => {
+  if (active && at === revision)
+    status.textContent = `The slide preview could not be drawn${
+      error instanceof Error && error.message ? `: ${error.message}` : '.'
+    }`
+}
+
 async function draw(message: Snapshot) {
-  const still = () => active && revision === message.revision
   const prepared = await deckOf(
     {
       text: message.text,
@@ -113,54 +334,23 @@ async function draw(message: Snapshot) {
     },
     false,
   )
-  if (!still()) return
+  if (!active || revision !== message.revision) return
   const deck = shownDeck(prepared.deck)
-  const images = Object.assign(new Map(message.images), { localOnly: true })
-  const staging = document.createElement('div')
-  staging.className = 'preview-staging'
-  staging.style.setProperty('--page-width', `${deck.page.width}px`)
-  staging.style.setProperty('--page-height', `${deck.page.height}px`)
-  staging.innerHTML = deck.slides
-    .map((slide) =>
-      renderSlide(slide, {
-        images,
-        kind: documentType(deck.page),
-        mathRenderer: prepared.mathRenderer,
-        animationContext: prepared.animationContext?.sheets.get(slide.content),
-      }),
-    )
-    .join('')
-  for (const [index, section] of [...staging.children].entries()) {
-    const slide = deck.slides[index]
-    const sheet = slide && prepared.animationContext?.sheets.get(slide.content)
-    if (sheet && section instanceof HTMLElement) applyAnimationSheet(section, sheet)
-  }
-  freezeAnimations(staging)
-  cancelStaticAnimations(staging)
-  for (const anchor of staging.querySelectorAll('a[href]')) anchor.removeAttribute('href')
-  document.body.append(staging)
-  try {
-    await Promise.all([
-      requireMath(staging, { renderer: prepared.mathRenderer, current: still }),
-      requireCssImages(staging),
-      prepareTextFonts(staging, still),
-      ...[...staging.querySelectorAll('img')].map((image) => image.decode().catch(() => {})),
-    ])
-    if (!still()) return
-    fitSlots(staging)
-    size = deck.page
-    count = deck.slides.length
-    drawn = { prepared, deck, images, name: message.name || 'preview.koma' }
-    cancelMath(root)
-    root.replaceChildren(...staging.children)
-    root.style.setProperty('--page-width', `${size.width}px`)
-    root.style.setProperty('--page-height', `${size.height}px`)
-    root.dataset.revision = String(revision)
-    status.textContent = message.problem ?? ''
-    show(page)
-  } finally {
-    staging.remove()
-  }
+  const state: Prepared = { revision: message.revision, prepared, deck }
+  current = state
+  slides.clear()
+  cancelPrefetch()
+  count = deck.slides.length
+  page = Math.max(0, Math.min(page, count - 1))
+  drawn = { prepared, deck, images: pictures, name: message.name || 'preview.koma' }
+  updateToolbar()
+  if (!count) {
+    root.replaceChildren()
+    root.dataset.revision = String(state.revision)
+    delete root.dataset.page
+    scale()
+  } else await present(state)
+  if (live(state)) status.textContent = problem
 }
 
 // Page number: a button that becomes a compact field to jump to a slide.
@@ -278,15 +468,36 @@ addEventListener('message', (event: MessageEvent<unknown>) => {
   const value = hostMessage(event.data)
   if (!active || !value) return
   if (value.kind === 'reveal') {
-    page = value.page
-    if (count) show(page)
+    if (count) show(value.page)
+    else page = value.page
+    return
+  }
+  if (value.kind === 'images') {
+    if (value.revision !== revision) return
+    const replaced = receive(value.images, value.imageKeys)
+    arrivals++
+    settlePictures([])
+    problem = value.problem ?? ''
+    if (current?.revision === revision) status.textContent = problem
+    // Slides drawn before their pictures came are drawn again, the shown one at once.
+    for (const [index, slide] of slides) if (replaced || slide.waiting.size) slides.delete(index)
+    const state = current
+    if (state && live(state) && !slides.has(page))
+      void inTurn(() => present(state)).catch(failed(state.revision))
     return
   }
   if (value.kind === 'draw-export') {
     const { id, drawing } = value
+    // An export takes the next turn: a prefetch stops for it.
+    nav++
+    cancelPrefetch()
+    cancelInflight(page)
     void inTurn(async () => {
+      // The export draws every slide with every picture of the deck.
+      await allPictures()
       if (!drawn) throw Error('The preview has not drawn the deck yet.')
-      return drawExport(drawing, drawn)
+      const images = Object.assign(new Map(pictures), { localOnly: true })
+      return drawExport(drawing, { ...drawn, images })
     }).then(
       (result) => api.postMessage({ kind: 'exported', id, ...result }),
       (error: unknown) =>
@@ -300,19 +511,22 @@ addEventListener('message', (event: MessageEvent<unknown>) => {
   }
   if (value.revision <= revision) return
   revision = value.revision
-  void inTurn(() => draw(value)).catch((error: unknown) => {
-    if (active && value.revision === revision)
-      status.textContent = `The slide preview could not be drawn${
-        error instanceof Error && error.message ? `: ${error.message}` : '.'
-      }`
-  })
+  cancelPrefetch()
+  cancelInflight()
+  // Pictures are taken in as they come, in order with the messages that follow.
+  receive(value.images, value.imageKeys)
+  settlePictures(value.imageKeys ? (value.pendingImages ?? []) : [])
+  problem = value.problem ?? ''
+  void inTurn(() => draw(value)).catch(failed(value.revision))
 })
 const resize = new ResizeObserver(scale)
 resize.observe(viewport)
 addEventListener('pagehide', () => {
   active = false
   resize.disconnect()
-  cancelMath(root)
+  cancelPrefetch()
+  cancelInflight()
 })
-show(0)
+updateToolbar()
+scale()
 api.postMessage({ kind: 'ready' })

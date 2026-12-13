@@ -89,3 +89,23 @@ test('Keyboard shortcuts navigate and zoom, Cmd on macOS and Ctrl elsewhere', ()
   assert.equal(keyCommand(key('ArrowLeft', { metaKey: true }), true), undefined)
   assert.equal(keyCommand(key('a'), true), undefined)
 })
+
+test('Picture deltas, the pictures that follow and the shown page are checked on arrival', () => {
+  assert.ok(
+    hostMessage({
+      kind: 'snapshot',
+      revision: 2,
+      text: '',
+      images: [['a.png', 'data:']],
+      imageKeys: ['a.png', 'b.png'],
+      pendingImages: ['b.png'],
+    }),
+  )
+  assert.equal(hostMessage({ kind: 'snapshot', revision: 2, text: '', images: [['a.png']] }), undefined)
+  assert.equal(hostMessage({ kind: 'snapshot', revision: 2, text: '', images: [], imageKeys: [1] }), undefined)
+  assert.ok(hostMessage({ kind: 'images', revision: 2, images: [['b.png', 'data:']], imageKeys: ['b.png'] }))
+  assert.equal(hostMessage({ kind: 'images', revision: 2, images: [] }), undefined)
+  assert.equal(hostMessage({ kind: 'images', revision: 2, images: [], imageKeys: [], problem: 3 }), undefined)
+  assert.deepEqual(webviewMessage({ kind: 'page', page: 3 }), { kind: 'page', page: 3 })
+  assert.equal(webviewMessage({ kind: 'page', page: -1 }), undefined)
+})

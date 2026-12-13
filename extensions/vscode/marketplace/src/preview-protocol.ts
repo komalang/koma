@@ -15,19 +15,39 @@ export interface Snapshot {
   text: string
   /** The deck file's name, which titles exports. */
   name: string
+  /**
+   * Pictures by path as data URLs. Without `imageKeys`, all of the deck's; with it, only those
+   * the Webview does not hold yet.
+   */
   images: [string, string][]
+  /** Every picture of the deck: the Webview keeps those it holds and drops the others. */
+  imageKeys?: string[] | undefined
+  /** Pictures in `imageKeys` that follow in an `images` message for this revision. */
+  pendingImages?: string[] | undefined
   cssFiles?: [string, string][] | undefined
   theme?: { text: [string, string][]; assets: [string, string][] } | undefined
   problem?: string | undefined
 }
 
+/** The pictures that follow a snapshot: after it, `imageKeys` is all the deck's pictures. */
+export interface Images {
+  kind: 'images'
+  revision: number
+  images: [string, string][]
+  imageKeys: string[]
+  problem?: string | undefined
+}
+
 export type HostMessage =
   | Snapshot
+  | Images
   | { kind: 'reveal'; page: number }
   | { kind: 'draw-export'; id: number; drawing: ExportDrawing }
 
 export type WebviewMessage =
   | { kind: 'ready' }
+  /** The slide the Webview shows, so its pictures are sent first. */
+  | { kind: 'page'; page: number }
   | { kind: 'export'; format: ExportFormat }
   | { kind: 'exported'; id: number; data: string; encoding: 'utf8' | 'base64' }
   | { kind: 'export-failed'; id: number; message: string }
@@ -46,6 +66,10 @@ export function webviewMessage(value: unknown): WebviewMessage | undefined {
   switch (value.kind) {
     case 'ready':
       return { kind: 'ready' }
+    case 'page':
+      return Number.isSafeInteger(value.page) && Number(value.page) >= 0
+        ? { kind: 'page', page: Number(value.page) }
+        : undefined
     case 'export':
       return exportFormat(value.format) ? { kind: 'export', format: value.format } : undefined
     case 'exported':
@@ -67,14 +91,36 @@ export function webviewMessage(value: unknown): WebviewMessage | undefined {
   }
 }
 
+const strings = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === 'string')
+
+const entries = (value: unknown): value is [string, string][] =>
+  Array.isArray(value) &&
+  value.every(
+    (item) =>
+      Array.isArray(item) &&
+      item.length === 2 &&
+      typeof item[0] === 'string' &&
+      typeof item[1] === 'string',
+  )
+
 /** A message the host sent, or nothing when it is not one the Webview understands. */
 export function hostMessage(value: unknown): HostMessage | undefined {
   if (!record(value)) return undefined
   if (value.kind === 'snapshot')
     return Number.isSafeInteger(value.revision) &&
       typeof value.text === 'string' &&
-      Array.isArray(value.images)
+      entries(value.images) &&
+      (value.imageKeys === undefined || strings(value.imageKeys)) &&
+      (value.pendingImages === undefined || strings(value.pendingImages))
       ? (value as unknown as Snapshot)
+      : undefined
+  if (value.kind === 'images')
+    return Number.isSafeInteger(value.revision) &&
+      entries(value.images) &&
+      strings(value.imageKeys) &&
+      (value.problem === undefined || typeof value.problem === 'string')
+      ? (value as unknown as Images)
       : undefined
   if (value.kind === 'reveal')
     return Number.isSafeInteger(value.page) && Number(value.page) >= 0
