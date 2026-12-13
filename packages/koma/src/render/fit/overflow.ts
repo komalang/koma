@@ -23,7 +23,13 @@ export function overflows(slot: HTMLElement) {
   // just like clientHeight above. Canvas and presentation must fit the same authored text.
   const tolerance = Number.isFinite(pageScale) && pageScale > 0 ? pageScale : 1
   const checksScroll = !sizedByContent && slot.scrollHeight > slot.clientHeight + 1
-  if (checksScroll && !headingLinesFit(slot) && !captionLinesFit(slot, box, tolerance)) return true
+  if (
+    checksScroll &&
+    !headingLinesFit(slot) &&
+    !captionLinesFit(slot, box, tolerance) &&
+    !trimmedLinesFit(slot)
+  )
+    return true
   // A slot that grows with its text, as on a cover or a section, runs out of its layout.
   const layout = laidOutIn(slot)?.getBoundingClientRect()
   if (layout && (box.top < layout.top - tolerance || box.bottom > layout.bottom + tolerance))
@@ -72,6 +78,45 @@ function captionLinesFit(slot: HTMLElement, box: DOMRect, tolerance: number) {
     const lines = drawnLines(block)
     return lines > 0 && lines * lineHeight <= block.clientHeight + 1
   })
+}
+
+/**
+ * Slots whose blocks are trimmed to their glyphs with `text-box-trim`: a page's references and
+ * footer end on their last line's glyphs (LYT-017), and a shape's label is trimmed on both edges
+ * (LANG-041).
+ */
+const TRIMMED_SLOTS =
+  ':is([data-slot="references"], [data-slot="footer"], .koma-footer-group, .shape)'
+
+/**
+ * WebKit counts the ink a trimmed line's glyphs draw past the trimmed edge in scrollHeight, so a
+ * page's footnotes that fit their band read as running out of it at every size, and fitting made
+ * them as small as they go. In a trimmed slot, what scrollHeight adds is that ink when it is
+ * less than half of a line, and every block's wrapped lines fit its own height but for the
+ * trimmed part. A block drawn outside the slot, as footnotes past the band's cap pushed above
+ * it by `align-content: end`, is still caught by the drawn-box checks after this one.
+ */
+function trimmedLinesFit(slot: HTMLElement) {
+  if (!slot.matches(TRIMMED_SLOTS)) return false
+  // Bare text has no block whose lines can be counted.
+  if ([...slot.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim()))
+    return false
+  let tallestLine = 0
+  for (const child of slot.children) {
+    if (!(child instanceof HTMLElement)) return false
+    const drawn = child.getBoundingClientRect()
+    if (drawn.width === 0 && drawn.height === 0) continue
+    const style = getComputedStyle(child)
+    if (style.display === 'inline') return false
+    const lines = drawnLines(child)
+    if (!lines) continue
+    const lineHeight = Number.parseFloat(style.lineHeight)
+    if (!Number.isFinite(lineHeight) || lineHeight <= 0) return false
+    // Trimming takes less than half a line; a block cut short by a whole line hides text.
+    if (lines * lineHeight > child.clientHeight + lineHeight / 2 + 1) return false
+    tallestLine = Math.max(tallestLine, lineHeight)
+  }
+  return tallestLine > 0 && slot.scrollHeight - slot.clientHeight <= tallestLine / 2 + 1
 }
 
 /** A renderer heading's line boxes, unlike font ink, determine its text flow height.

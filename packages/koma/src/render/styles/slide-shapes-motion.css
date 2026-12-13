@@ -133,6 +133,38 @@
   margin: 0;
 }
 
+/*
+ * A shape centres its label by the glyphs it draws, not by the line box (LANG-041): text and
+ * headings are trimmed to cap height and baseline. Only the shape's own blocks are trimmed, so an
+ * in-slot editor's lines keep their boxes for the caret and the selection.
+ */
+.slide :is(.box, .koma).shape > :is(p, h1, h2, h3, h4, h5, h6, .heading) {
+  margin: 0;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+/*
+ * A label that is one formula alone centres the formula's drawing: no line box of the body face
+ * around it, and none of the baseline drop an inline formula takes among words. A formula among
+ * words is not marked and keeps their baseline.
+ */
+.slide :is(.box, .koma).shape > :is(p[data-math-only], .math-display) {
+  margin: 0;
+  line-height: 0;
+  text-box-trim: none;
+}
+.slide :is(.box, .koma).shape > :is(p[data-math-only], .math-display) .math-render {
+  display: inline-block;
+  line-height: 0;
+}
+.slide :is(.box, .koma).shape > :is(p[data-math-only], .math-display) .math-render > svg {
+  display: block;
+  margin-inline: auto;
+  /* biome-ignore lint/complexity/noImportantStyles: overrides the inline baseline drop the math renderer writes on the SVG */
+  vertical-align: 0 !important;
+}
+
 /* Explicit subtitle emphasis requests Bold, independently of face matching. */
 :where(.slide .koma[data-tag="subtitle"]) strong {
   font-weight: 700;

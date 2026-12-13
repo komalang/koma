@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { faceOf, shadowOf, weightOf } from './look'
+import { faceOf, fillOf, opaque, shadowOf, weightOf } from './look'
 
 describe('EXP-002: PowerPoint font names', () => {
   it('keeps the system face when Hiragino Sans is only its Japanese fallback', () => {
@@ -39,6 +39,29 @@ describe('EXP-002, THM-008: a box shadow as PowerPoint draws it', () => {
       'rgba(0, 0, 0, 0) 0px 4px 16px 0px',
     ])
       expect(shadowOf(css)).toBeUndefined()
+  })
+})
+
+describe('EXP-002: a fill as PowerPoint draws it, with its alpha when see-through', () => {
+  it('keeps a see-through fill’s own colour and alpha rather than mixing it with the paper', () => {
+    // As `.shape.tint` and `.shape.bar` draw the accent.
+    expect(fillOf('rgba(45, 40, 127, 0.14)')).toEqual({ color: '2D287F', alpha: 0.14 })
+    expect(fillOf('rgba(45, 40, 127, 0.08)')).toEqual({ color: '2D287F', alpha: 0.08 })
+    expect(fillOf('rgb(45 40 127 / 0.5)')).toEqual({ color: '2D287F', alpha: 0.5 })
+    expect(fillOf('rgb(45 40 127 / 25%)')).toEqual({ color: '2D287F', alpha: 0.25 })
+    // As `color-mix(… transparent)` is computed.
+    expect(fillOf('color(srgb 0.1765 0.1569 0.498 / 0.1)')).toEqual({ color: '2D287F', alpha: 0.1 })
+  })
+  it('gives an opaque fill no alpha, and a clear one no fill', () => {
+    expect(fillOf('rgb(45, 40, 127)')).toEqual({ color: '2D287F' })
+    expect(fillOf('rgba(45, 40, 127, 1)')).toEqual({ color: '2D287F' })
+    expect(fillOf('rgba(0, 0, 0, 0)')).toBeUndefined()
+    expect(fillOf('color(srgb 0 0 0 / 0)')).toBeUndefined()
+  })
+  it('counts only a fill that hides what is under it as opaque', () => {
+    expect(opaque('rgb(45, 40, 127)')).toBe(true)
+    expect(opaque('rgba(45, 40, 127, 0.14)')).toBe(false)
+    expect(opaque('rgba(0, 0, 0, 0)')).toBe(false)
   })
 })
 

@@ -504,10 +504,12 @@ async function fitText(content: DocumentFragment, page: { width: number; height:
       if (!copy) continue
       const padding = copy.style.getPropertyValue(FIT_BLOCK_PADDING)
       if (padding) box.style.setProperty(FIT_BLOCK_PADDING, padding)
-      if (copy.dataset.fit === undefined && copy.dataset.fitGap === undefined) continue
+      const marks = (['fit', 'fitGap', 'fitLine'] as const).filter(
+        (name) => copy.dataset[name] !== undefined,
+      )
+      if (!marks.length) continue
       box.setAttribute('style', copy.getAttribute('style') ?? '')
-      if (copy.dataset.fit !== undefined) box.dataset.fit = copy.dataset.fit
-      if (copy.dataset.fitGap !== undefined) box.dataset.fitGap = copy.dataset.fitGap
+      for (const name of marks) box.dataset[name] = copy.dataset[name]
     }
     keepRoleColours(host, content)
     // A table filling its written height has its rows' heights as its copy shared them (TBL-010).

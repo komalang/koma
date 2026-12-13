@@ -18,14 +18,15 @@ const rule = (selector: string) =>
     .join('\n')
 
 describe('LANG-017: asymmetric vertical margins on local headings', () => {
-  it('tightens default bottom margin to 0.2em while keeping --koma-local-heading-gap', () => {
+  it('AGE-1418: sets the default bottom margin to 0.4em while keeping --koma-local-heading-gap', () => {
     const heading = rule('.slide :is(h3, h4, h5, h6).heading')
-    expect(heading).toMatch(/margin: 0 0 var\(--koma-local-heading-gap, 0\.2em\);/)
+    expect(heading).toMatch(/margin: 0 0 var\(--koma-local-heading-gap, 0\.4em\);/)
 
     const inSlot = rule(
       '.slide [data-in-slot-editor]:has(.cm-line.md-koma-heading:last-child) > .cm-editor',
     )
-    expect(inSlot).toMatch(/margin-bottom: var\(--koma-local-heading-gap, 0\.2em\);/)
+    expect(inSlot).toMatch(/margin-bottom: var\(--koma-local-heading-gap, 0\.4em\);/)
+    expect(css).not.toContain('--koma-local-heading-gap, 0.2em')
   })
 
   it('widens top margin to 1.35em immediately after a paragraph, list or display block', () => {
@@ -118,15 +119,52 @@ describe('LANG-017: asymmetric vertical margins on local headings', () => {
         '.slide\n  :is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure, .grid)\n  + :is(h3, h4, h5, h6).heading',
       ),
     ).toMatch(/margin-top: 1\.35em;/)
-    // The block gap closes up with the item gap from the theme's value towards 0.35em.
+    // The block gap closes up with the item gap from its wide value towards 0.35em.
     const blockGap = rule('.slide,\n.slide :is(.koma, .slot, .box)')
-    expect(blockGap).toContain('min(var(--koma-block-gap-min, 0.35em), var(--koma-block-gap))')
+    expect(blockGap).toContain('min(var(--koma-block-gap-min, 0.35em), var(--block-gap-wide))')
     expect(blockGap).toContain('var(--list-gap-share, 1)')
+  })
+
+  it('LANG-017 AGE-1418: display math right under a heading stands a little closer than the block gap', () => {
+    expect(rule(`${scope}.heading\n  + .math-display`)).toMatch(
+      /margin-top: var\(--heading-math-gap\);/,
+    )
+    // 0.5em, or the heading's own gap where larger, never wider than the block gap.
+    expect(rule('.slide,\n.slide :is(.koma, .slot, .box)')).toContain(
+      '--heading-math-gap: min(max(var(--koma-local-heading-gap, 0.4em), 0.5em), var(--block-gap));',
+    )
+    // A paragraph and display math stay set apart by the one symmetric block gap.
+    expect(rule(`${scope}*\n  + ${DISPLAY}`)).toMatch(/margin-top: var\(--block-gap\);/)
+    expect(css).not.toMatch(/\bp\s*\+\s*\.math-display/)
+    expect(css).not.toMatch(/\.math-display\s*\+\s*p\b/)
+  })
+
+  it('LYT-017 AGE-1418: the slide block gap follows the box text size, 28px in the 40px body', () => {
+    const SLIDE = '.slide:not([data-document-type="article"], [data-document-type="poster"])'
+    const wide = rule(`${SLIDE},\n${SLIDE} :is(.koma, .slot, .box)`)
+    // 0.7em of the box's text, capped by the theme's value and held up by an explicit minimum.
+    expect(wide).toContain(
+      '--block-gap-wide: min(var(--koma-block-gap), max(0.7em, var(--koma-block-gap-min, 0px)));',
+    )
+    const tokens = rule('.slide,\n.slide-layer,\n.slide-tokens')
+    const body = Number(/--koma-font-size: (\d+)px;/.exec(tokens)?.[1])
+    const block = Number(/--koma-block-gap: (\d+)px;/.exec(tokens)?.[1])
+    expect(block / body).toBeCloseTo(0.7, 5)
+    // Both ends are registered lengths, so their em is the box's, not a code block's or a table's.
+    for (const name of ['--block-gap-wide', '--block-gap-tight'])
+      expect(rule(`@property ${name}`)).toMatch(/syntax: "<length>";\s*inherits: true;/)
+    // A document or a poster keeps its kind's fixed value; a grid keeps the theme's gap.
+    expect(rule('.slide,\n.slide :is(.koma, .slot, .box)')).toContain(
+      '--block-gap-wide: var(--koma-block-gap);',
+    )
+    expect(rule('.slide .grid:not(:where(.koma[data-tag="table"]))')).toContain(
+      'gap: var(--koma-block-gap) var(--koma-column-gap, var(--koma-block-gap));',
+    )
   })
 
   it('LANG-017 LYT-017: a list under a heading takes the item gap, on the list alone', () => {
     expect(rule(`${scope}.heading\n  + :is(ul, ol, dl)`)).toMatch(
-      /margin-top: max\(var\(--koma-local-heading-gap, 0\.2em\), var\(--list-item-gap\)\);/,
+      /margin-top: max\(var\(--koma-local-heading-gap, 0\.4em\), var\(--list-item-gap\)\);/,
     )
     expect(css).not.toContain('var(--list-item-gap) * 1.5')
   })

@@ -113,10 +113,9 @@ export function assertPptxDecorations(section: HTMLElement, page: number): Eleme
         !strokeOnly(element)
       )
         throw new PptxLimitError(page, 'element opacity')
+      // A see-through fill is carried with its alpha (`BoxLook.fillAlpha`); a shadow behind one
+      // is still refused below, as PowerPoint draws it through the fill.
       refuseUnsolidLines(style, page)
-      const fill = /^rgba\([^)]*,\s*([\d.]+)\s*\)$/.exec(style.backgroundColor)
-      if (fill && Number(fill[1]) > 0 && Number(fill[1]) < 1)
-        throw new PptxLimitError(page, 'translucent fill')
     }
     // A figure's line round its picture (LANG-004) is drawn as an element's is: solid only.
     if (element.classList.contains('koma-crop')) refuseUnsolidLines(getComputedStyle(element), page)

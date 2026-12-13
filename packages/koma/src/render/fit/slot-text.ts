@@ -1,6 +1,7 @@
 import { fitTablesIn } from '../table-columns'
 import { hasTightenableGaps } from '../text/text-gaps'
 import { alignOf } from './aligned-frames'
+import { ONE_LINE_REFERENCES_MIN, onOneLine, prefersOneLine } from './one-line-references'
 import { overflows } from './overflow'
 
 /** The size tokens a slot's text is set in; each is scaled by the same amount. */
@@ -35,9 +36,11 @@ const SMALLEST = 0.5
 const STEPS = 7
 
 type Declaration = { value: string; priority: string }
-/** The marks fitting leaves: `data-fit` when the text is made smaller, `data-fit-gap` when its
- * list gap is taken down. */
-type Mark = 'fit' | 'fitGap'
+/** The marks fitting leaves: `data-fit` when the text is made smaller to fit, `data-fit-gap` when
+ * its list gap is taken down, `data-fit-line` when a slide's footnotes that fit are made smaller
+ * only to stand on one line (THM-024), which is not reported as `text-shrunk`. */
+type Mark = 'fit' | 'fitGap' | 'fitLine'
+const MARKS: Mark[] = ['fit', 'fitGap', 'fitLine']
 type FitStyle = {
   original: Map<string, Declaration>
   applied: Map<string, Declaration>
@@ -67,8 +70,7 @@ export function restore(slot: HTMLElement) {
     if (original?.value) slot.style.setProperty(name, original.value, original.priority)
     else slot.style.removeProperty(name)
   }
-  delete slot.dataset.fit
-  delete slot.dataset.fitGap
+  for (const name of MARKS) delete slot.dataset[name]
 }
 
 /**
@@ -78,8 +80,7 @@ export function restore(slot: HTMLElement) {
 function atAuthoredSize<T>(slot: HTMLElement, measure: () => T): T {
   const state = fitting.get(slot)
   const style = slot.getAttribute('style')
-  const fit = slot.dataset.fit
-  const fitGap = slot.dataset.fitGap
+  const marks = MARKS.map((name) => [name, slot.dataset[name]] as const)
   if (state) restore(slot)
   else {
     for (const name of FIT_SIZE_TOKENS) slot.style.removeProperty(name)
@@ -91,8 +92,7 @@ function atAuthoredSize<T>(slot: HTMLElement, measure: () => T): T {
   } finally {
     if (style === null) slot.removeAttribute('style')
     else slot.setAttribute('style', style)
-    if (fit !== undefined) slot.dataset.fit = fit
-    if (fitGap !== undefined) slot.dataset.fitGap = fitGap
+    for (const [name, value] of marks) if (value !== undefined) slot.dataset[name] = value
     if (state) fitting.set(slot, state)
   }
 }
@@ -128,12 +128,27 @@ function mark(slot: HTMLElement, state: FitStyle, name: Mark, share: number) {
   slot.dataset[name] = state.marks[name]
 }
 
+/** The sizes the slot's text is set in at its authored size: its size tokens and its own size. */
+type TextSizes = { tokens: [string, number][]; fontSize: number }
+
+function textSizes(slot: HTMLElement): TextSizes {
+  const style = getComputedStyle(slot)
+  const tokens = FIT_SIZE_TOKENS.flatMap((name): [string, number][] => {
+    const size = Number.parseFloat(style.getPropertyValue(name))
+    return Number.isFinite(size) ? [[name, size]] : []
+  })
+  return { tokens, fontSize: Number.parseFloat(style.fontSize) }
+}
+
 /** Sets the slot's text at `share` of its authored size. */
-function scale(slot: HTMLElement, sizes: [string, number][], fontSize: number, share: number) {
+function scale(slot: HTMLElement, sizes: TextSizes, share: number, name: Mark = 'fit') {
   let state: FitStyle | undefined
-  for (const [name, size] of [...sizes, ['font-size', fontSize]] as [string, number][])
-    state = apply(slot, name, `${size * share}px`)
-  if (state) mark(slot, state, 'fit', share)
+  for (const [token, size] of [...sizes.tokens, ['font-size', sizes.fontSize]] as [
+    string,
+    number,
+  ][])
+    state = apply(slot, token, `${size * share}px`)
+  if (state) mark(slot, state, name, share)
 }
 
 /** Sets the slot's list gap `share` of the way from its tight value to its wide one. */
@@ -141,23 +156,22 @@ function tighten(slot: HTMLElement, share: number) {
   mark(slot, apply(slot, LIST_GAP_SHARE, String(share)), 'fitGap', share)
 }
 
-/** The largest share in [low, high] for which `set` leaves the slot not overflowing, given that
- * `low` fits and `high` does not; the slot is left set at it. */
+/** The largest share in [low, high] for which `set` leaves the slot fitting (by default, not
+ * overflowing), given that `low` fits and `high` does not; the slot is left set at it. */
 function largestFitting(
   slot: HTMLElement,
   low: number,
   high: number,
   set: (share: number) => void,
+  fits = () => !overflows(slot),
 ) {
-  let fits = low
-  let over = high
   for (let step = 0; step < STEPS; step++) {
-    const share = (fits + over) / 2
+    const share = (low + high) / 2
     set(share)
-    if (overflows(slot)) over = share
-    else fits = share
+    if (fits()) low = share
+    else high = share
   }
-  set(fits)
+  set(low)
 }
 
 /** Fit a fixed-height text box by yielding its default padding before its text size (LYT-017). */
@@ -199,7 +213,9 @@ export function fitSlot(slot: HTMLElement) {
   // Its tables take their column widths at the authored size, before any text is made smaller.
   fitTablesIn(slot, slot)
   fitCenteredPadding(slot)
-  if (!overflows(slot)) return
+  const over = overflows(slot)
+  if (prefersOneLine(slot) && fitOnOneLine(slot, over)) return
+  if (!over) return
   // A page's subtitle and the label over its title keep their size. More space is an explicit
   // geometry edit; overflowing text is reported rather than made small or rewritten (LANG-010).
   if (KEEPS_SIZE.has(slot.dataset.tag ?? '') || KEEPS_SIZE.has(slot.dataset.role ?? '')) return
@@ -213,10 +229,31 @@ export function fitSlot(slot: HTMLElement) {
       return
     }
   }
-  const sizes = FIT_SIZE_TOKENS.flatMap((name): [string, number][] => {
-    const size = Number.parseFloat(style.getPropertyValue(name))
-    return Number.isFinite(size) ? [[name, size]] : []
-  })
-  const fontSize = Number.parseFloat(style.fontSize)
-  largestFitting(slot, SMALLEST, 1, (share) => scale(slot, sizes, fontSize, share))
+  const sizes = textSizes(slot)
+  largestFitting(slot, SMALLEST, 1, (share) => scale(slot, sizes, share))
+}
+
+/**
+ * Sets a slide's footnotes on one line when they stand on it at their size, or at no less than
+ * `ONE_LINE_REFERENCES_MIN` of it, at the largest share that keeps them there (THM-024). Returns
+ * whether they are on one line; if not, they are put back at their size for ordinary fitting.
+ * Made smaller only to stand on one line, they are marked `data-fit-line`; made smaller while
+ * they also ran out of their slot at full size, `data-fit`, as any text made smaller to fit.
+ */
+function fitOnOneLine(slot: HTMLElement, over: boolean) {
+  if (!over && onOneLine(slot)) return true
+  const sizes = textSizes(slot)
+  const written = slot.getAttribute('style')
+  const name: Mark = over ? 'fit' : 'fitLine'
+  const set = (share: number) => scale(slot, sizes, share, name)
+  set(ONE_LINE_REFERENCES_MIN)
+  if (!onOneLine(slot)) {
+    restore(slot)
+    // Not even an empty `style` attribute is left behind.
+    if (written === null) slot.removeAttribute('style')
+    else slot.setAttribute('style', written)
+    return false
+  }
+  largestFitting(slot, ONE_LINE_REFERENCES_MIN, 1, set, () => onOneLine(slot))
+  return true
 }

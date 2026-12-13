@@ -120,7 +120,18 @@ export async function buildPptx(
       const look = frame.look ?? {}
       // Made anew for each shape, as the library rewrites a shadow's values in place.
       const outline = () => ({
-        ...(look.fill ? { fill: { color: look.fill } } : {}),
+        // A see-through fill keeps its colour and takes its alpha as the library's transparency,
+        // in percent, which it writes as the colour's `a:alpha`.
+        ...(look.fill
+          ? {
+              fill: {
+                color: look.fill,
+                ...(look.fillAlpha === undefined
+                  ? {}
+                  : { transparency: (1 - look.fillAlpha) * 100 }),
+              },
+            }
+          : {}),
         ...(look.line
           ? {
               line: {

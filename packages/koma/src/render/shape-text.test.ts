@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
 import { buildDeck } from '../core/model/deck'
 import { placeShapeText } from './shape-text'
@@ -112,5 +113,40 @@ describe('LANG-041: a rectangle grown to its text takes its radius from the heig
     const final = 60 + 2 * radius * inset
     expect(radius).toBeCloseTo(final / 2, 1)
     expect(px(p.style.paddingTop)).toBeCloseTo(radius * inset, 1)
+  })
+})
+
+describe('LANG-041: a shape centres its label by the glyphs it draws', () => {
+  const shapeCss = readFileSync('packages/koma/src/render/styles/slide-shapes-motion.css', 'utf8')
+  const flat = shapeCss.replace(/\s+/g, ' ')
+
+  it('marks a paragraph that is one inline formula alone, and not one with words beside it', () => {
+    const alone = html('[shape#a type=ellipse x=0 y=0 w=120px h=120px: $\\mathrm{Q_A}$]')
+    expect(alone).toMatch(/<p[^>]*\bdata-math-only\b/)
+    const spaced = html('[shape#b type=ellipse x=0 y=0 w=120px h=120px:  $Q_A$  ]')
+    expect(spaced).toMatch(/<p[^>]*\bdata-math-only\b/)
+    const mixed = html('[shape#c type=rect x=0 y=0 w=240px h=120px: qubit $Q_A$]')
+    expect(mixed).toContain('math-render')
+    expect(mixed).not.toContain('data-math-only')
+    expect(html('[shape#d type=rect x=0 y=0 w=240px h=120px: qubit]')).not.toContain(
+      'data-math-only',
+    )
+  })
+
+  it('trims text labels to cap height and baseline and centres a formula’s own drawing', () => {
+    expect(flat).toContain(
+      '.slide :is(.box, .koma).shape > :is(p, h1, h2, h3, h4, h5, h6, .heading) { margin: 0; text-box-trim: trim-both; text-box-edge: cap alphabetic; }',
+    )
+    expect(flat).toContain(
+      '.shape > :is(p[data-math-only], .math-display) { margin: 0; line-height: 0; text-box-trim: none; }',
+    )
+    expect(flat).toContain(
+      '.shape > :is(p[data-math-only], .math-display) .math-render { display: inline-block; line-height: 0; }',
+    )
+    expect(flat).toMatch(
+      /\.shape > :is\(p\[data-math-only\], \.math-display\) \.math-render > svg \{ display: block; margin-inline: auto;[^}]*vertical-align: 0 !important; \}/,
+    )
+    // The in-slot editor's lines are never trimmed, so its caret keeps its line box.
+    expect(flat).not.toMatch(/\.cm-line[^{]*\{[^}]*text-box-trim/)
   })
 })

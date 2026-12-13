@@ -51,16 +51,11 @@ const serializeCsp = (directives: Directives): string =>
 
 /**
  * The product site's inline appearance script (sites/komadocs/index.html, ja/index.html,
- * download/index.html, ja/download/index.html) and SoftwareApplication JSON-LD blocks;
- * security-headers.test.ts recomputes them from the pages.
+ * download/index.html, ja/download/index.html); security-headers.test.ts recomputes it from the
+ * pages. Their SoftwareApplication JSON-LD is a data block the browser never runs, so script-src
+ * does not govern it and its build-filled version (%RELEASE_VERSION%) needs no hash.
  */
-export const PRODUCT_SITE_SCRIPT_HASHES = [
-  "'sha256-D3I/L3cWO03jBGJ5Q7Y4PZslfgMUepCZy3P+OoTJ1KE='",
-  "'sha256-U/uC2uEHoLNvhTi46NsfXNhBx9MNb61BaAyU2MNDVzM='",
-  "'sha256-e/rYR8mHUS1WQPmkYh7ZXoNBfW7QiLumRFzt0R92lNY='",
-  "'sha256-eK3oOci7BPc4uY/TGtFu7fUunJFBUZqZ+qNypoRTrJk='",
-  "'sha256-oK7EEBljfkL7nxkFOLeaNEIf5qKNGDWYdNfJiildXhY='",
-]
+export const PRODUCT_SITE_SCRIPT_HASHES = ["'sha256-D3I/L3cWO03jBGJ5Q7Y4PZslfgMUepCZy3P+OoTJ1KE='"]
 
 /**
  * The macOS app (NAT-006): its own pages on tauri://localhost and each document's local

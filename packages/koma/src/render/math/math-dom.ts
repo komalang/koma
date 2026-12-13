@@ -1,6 +1,7 @@
 import { isMathFont, type MathFont } from '../../core/lang/css/theme-settings'
 import { mathSource } from './math'
 import {
+  type MathDrawing,
   type MathIssue,
   type MathLook,
   MathOutputError,
@@ -92,6 +93,56 @@ export function cancelMath(root: Root): void {
   leases.get(root)?.stop()
 }
 
+/** One formula as `typesetMath` found it, and what draws it. */
+interface Capture {
+  readonly target: HTMLElement
+  readonly tex: string
+  readonly look: MathLook | undefined
+  readonly drawer: MathRenderer
+  readonly encoded: string | undefined
+  readonly sourceError: string | undefined
+  readonly display: boolean
+  readonly profile: string | undefined
+  invalid: boolean
+}
+
+/** Why a drawing cannot be shown in a view, or undefined when its SVG can. */
+function issueOf(drawing: MathDrawing | Error): string | undefined {
+  if (drawing instanceof Error) return drawing.message
+  if (drawing.error) return drawing.error
+  if (drawing.format !== 'svg') return 'Math output format is not supported by this view'
+  return undefined
+}
+
+/** Whether a formula was moved, removed or rewritten since it was captured. */
+function isStale(root: Root, connected: boolean, capture: Capture): boolean {
+  const { target } = capture
+  return (
+    capture.invalid ||
+    !root.contains(target) ||
+    (connected && !target.isConnected) ||
+    target.dataset.mathTex !== capture.encoded ||
+    (target.dataset.mathDisplay === 'block') !== capture.display ||
+    target.dataset.mathProfile !== capture.profile
+  )
+}
+
+/** Whether a formula already shows this drawing, from this renderer, for this view. */
+function isDrawn(capture: Capture, profile: string, readyKey: string): boolean {
+  const { target } = capture
+  return (
+    capture.profile === profile &&
+    drawnBy.get(target) === capture.drawer &&
+    target.dataset.mathStatus === 'ready' &&
+    target.dataset.mathReady === readyKey
+  )
+}
+
+/** The drawing the renderer has made already for a formula, so it is shown without waiting. */
+function peekDrawn({ sourceError, drawer, tex, display, look }: Capture) {
+  return sourceError ? undefined : drawer.peek?.({ tex, display, look })
+}
+
 /** Call after drawing a view, and cancel on disposal. Every call owns its own DOM snapshot. */
 export async function typesetMath(
   root: Root,
@@ -105,7 +156,7 @@ export async function typesetMath(
   const renderer = options.renderer ?? drawMath
   const profile = mathProfileKey(renderer.profile)
   const connected = root.isConnected
-  const captures = [...root.querySelectorAll<HTMLElement>(selector)].map((target) => {
+  const captures = [...root.querySelectorAll<HTMLElement>(selector)].map((target): Capture => {
     let tex = target.textContent ?? '',
       sourceError: string | undefined
     try {
@@ -186,29 +237,69 @@ export async function typesetMath(
   const current = () => lease.active && !options.signal?.aborted && (options.current?.() ?? true)
   const issues: MathIssue[] = []
   let cancelled = false
+  /** Checks what an engine gave and writes it in, unless the formula changed meanwhile. */
+  const settle = (capture: Capture, readyKey: string, drawing: MathDrawing | Error) => {
+    const { target, tex, drawer } = capture
+    const detail = issueOf(drawing)
+    // Drain queued records too: removing and reinserting a node in one task is still stale.
+    records(observer.takeRecords())
+    if (!current() || isStale(root, connected, capture)) {
+      cancelled = true
+      return
+    }
+    if (detail !== undefined) {
+      target.textContent = tex
+      target.dataset.mathStatus = 'error'
+      target.title = detail
+      target.setAttribute('aria-invalid', 'true')
+      target.setAttribute('aria-description', detail)
+      delete target.dataset.mathReady
+      issues.push({ tex, detail })
+    } else if (!(drawing instanceof Error)) {
+      target.innerHTML = drawing.markup
+      target.dataset.mathStatus = 'ready'
+      target.dataset.mathReady = readyKey
+      target.removeAttribute('title')
+      target.removeAttribute('aria-invalid')
+      target.removeAttribute('aria-description')
+      drawnBy.set(target, drawer)
+      target.querySelector('svg')?.setAttribute('aria-hidden', 'true')
+    }
+    // No user code runs while inserting validated SVG: these records are our own writes.
+    target.removeAttribute('aria-busy')
+    target.setAttribute('aria-label', tex)
+    observer.takeRecords()
+  }
+  // Formulas the renderer has drawn already are written in now, before this call returns, so a
+  // view drawn in this task shows them in its first frame rather than their TeX (PRS-002).
+  const waiting: { capture: Capture; readyKey: string }[] = []
   try {
+    for (const capture of captures) {
+      const { tex, display, look, drawer } = capture
+      if (!current()) {
+        cancelled = true
+        continue
+      }
+      const readyKey = JSON.stringify([
+        tex,
+        display,
+        profile,
+        mathLookKey(look),
+        mathProfileKey(drawer.profile),
+      ])
+      if (isDrawn(capture, profile, readyKey)) continue
+      const drawn = capture.profile === profile ? peekDrawn(capture) : undefined
+      if (drawn) settle(capture, readyKey, drawn)
+      else waiting.push({ capture, readyKey })
+    }
     await Promise.all(
-      captures.map(async (capture) => {
-        const { target, tex, display, look, drawer } = capture
+      waiting.map(async ({ capture, readyKey }) => {
+        const { tex, display, look, drawer } = capture
         if (!current()) {
           cancelled = true
           return
         }
-        const readyKey = JSON.stringify([
-          tex,
-          display,
-          profile,
-          mathLookKey(look),
-          mathProfileKey(drawer.profile),
-        ])
-        if (
-          capture.profile === profile &&
-          drawnBy.get(target) === drawer &&
-          target.dataset.mathStatus === 'ready' &&
-          target.dataset.mathReady === readyKey
-        )
-          return
-        let markup: string | undefined, detail: string | undefined
+        let drawing: MathDrawing | Error
         try {
           if (capture.sourceError) throw new Error(capture.sourceError)
           if (capture.profile !== profile) throw new Error('Math profile does not match this view')
@@ -217,64 +308,15 @@ export async function typesetMath(
             cancelled = true
             return
           }
-          if (result.error) throw new Error(result.error)
-          if (result.format !== 'svg')
-            throw new Error('Math output format is not supported by this view')
-          markup = result.markup
+          drawing = result
         } catch (error) {
-          detail = error instanceof Error ? error.message : String(error)
+          drawing = error instanceof Error ? error : new Error(String(error))
         }
-        // Drain queued records too: removing and reinserting a node in one task is still stale.
-        records(observer.takeRecords())
-        if (
-          !current() ||
-          capture.invalid ||
-          !root.contains(target) ||
-          (connected && !target.isConnected) ||
-          target.dataset.mathTex !== capture.encoded ||
-          (target.dataset.mathDisplay === 'block') !== display ||
-          target.dataset.mathProfile !== capture.profile
-        ) {
-          cancelled = true
-          return
-        }
-        if (detail !== undefined) {
-          target.textContent = tex
-          target.dataset.mathStatus = 'error'
-          target.title = detail
-          target.setAttribute('aria-invalid', 'true')
-          target.setAttribute('aria-description', detail)
-          delete target.dataset.mathReady
-          issues.push({ tex, detail })
-        } else if (markup !== undefined) {
-          target.innerHTML = markup
-          target.dataset.mathStatus = 'ready'
-          target.dataset.mathReady = readyKey
-          target.removeAttribute('title')
-          target.removeAttribute('aria-invalid')
-          target.removeAttribute('aria-description')
-          drawnBy.set(target, drawer)
-          target.querySelector('svg')?.setAttribute('aria-hidden', 'true')
-        }
-        // No user code runs while inserting validated SVG: these records are our own writes.
-        target.removeAttribute('aria-busy')
-        target.setAttribute('aria-label', tex)
-        observer.takeRecords()
+        settle(capture, readyKey, drawing)
       }),
     )
     records(observer.takeRecords())
-    if (
-      captures.some(
-        ({ target, encoded, display, profile: sourceProfile, invalid }) =>
-          invalid ||
-          !root.contains(target) ||
-          (connected && !target.isConnected) ||
-          target.dataset.mathTex !== encoded ||
-          (target.dataset.mathDisplay === 'block') !== display ||
-          target.dataset.mathProfile !== sourceProfile,
-      )
-    )
-      cancelled = true
+    if (captures.some((capture) => isStale(root, connected, capture))) cancelled = true
     return { issues, cancelled: cancelled || !current() }
   } finally {
     lease.stop()
