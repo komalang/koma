@@ -100,6 +100,17 @@ describe.runIf(process.env.KOMA_BROWSER_TEST === '1')('headless folder themes', 
             '<style>#decoration-probe::before { content:none; box-shadow:0 0 4px black; }</style>',
             '',
           ],
+          // A see-through fill is carried with its alpha; a shadow behind one is not.
+          [
+            '',
+            '<div class="koma" style="width:10px;height:10px;background-color:color-mix(in srgb, #2d287f 14%, transparent)"></div>',
+            '',
+          ],
+          [
+            '',
+            '<div class="koma" style="width:10px;height:10px;background-color:rgba(45, 40, 127, 0.14);box-shadow:0 4px 16px rgba(0, 0, 0, 0.1)"></div>',
+            'box-shadow',
+          ],
         ]
         return cases.map(([css, content, expected]) => {
           const section = document.createElement('section')

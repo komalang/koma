@@ -192,6 +192,8 @@ export const carriedShadows = new WeakSet<Element>()
  */
 export interface BoxLook {
   fill?: string
+  /** Its fill's alpha when the fill is see-through, from 0 to 1; opaque when absent. */
+  fillAlpha?: number
   line?: { color: string; width: number }
   bar?: { color: string; width: number }
   /**
@@ -221,12 +223,35 @@ type BoxSide = 'top' | 'right' | 'bottom' | 'left'
 
 const SIDE_NAMES: readonly BoxSide[] = ['top', 'right', 'bottom', 'left']
 
+/** Where a drawn colour's alpha is written: after a fourth `rgba()` value or a slash. */
+const ALPHA = /(?:^rgba\([^)]*,|\/)\s*([\d.]+)(%?)\s*\)$/u
+
+/** A drawn colour's own alpha, from 0 to 1; 1 when it writes none. */
+function colourAlpha(css: string): number {
+  const alpha = ALPHA.exec(css.trim())
+  return alpha ? Number(alpha[1]) / (alpha[2] ? 100 : 1) : 1
+}
+
 /** Whether a drawn colour hides what is under it. */
 export function opaque(css: string): boolean {
-  const text = css.trim()
-  const alpha = /(?:^rgba\([^)]*,|\/)\s*([\d.]+)(%?)\s*\)$/u.exec(text)
-  const opacity = alpha ? Number(alpha[1]) / (alpha[2] ? 100 : 1) : 1
-  return opacity >= 1 && hexOf(css) !== undefined
+  return colourAlpha(css) >= 1 && hexOf(css) !== undefined
+}
+
+/**
+ * A drawn fill as PowerPoint can draw it: its colour as six hex digits and, when it is
+ * see-through, its own alpha, so the fill shows what lies under it there as on the page; or
+ * undefined when it is not seen.
+ */
+export function fillOf(css: string, paper?: Rgb): { color: string; alpha?: number } | undefined {
+  const alpha = colourAlpha(css)
+  if (!(alpha > 0)) return undefined
+  if (alpha >= 1) {
+    const color = hexOf(css, paper)
+    return color ? { color } : undefined
+  }
+  // The colour itself is the one written without its alpha.
+  const color = hexOf(css.trim().replace(/(?:,|\/)\s*[\d.]+%?\s*\)$/u, ')'), paper)
+  return color ? { color, alpha } : undefined
 }
 
 /** How `box` is drawn, as a PowerPoint shape can draw it. */
@@ -237,8 +262,11 @@ export function boxLookOf(box: HTMLElement): BoxLook {
   const paper = slide
     ? colourChannels(slide.style.getPropertyValue('--_koma-role-paper'))
     : undefined
-  const fill = hexOf(style.backgroundColor, paper)
-  if (fill) look.fill = fill
+  const fill = fillOf(style.backgroundColor, paper)
+  if (fill) {
+    look.fill = fill.color
+    if (fill.alpha !== undefined) look.fillAlpha = fill.alpha
+  }
   // A shadow falls from the shape's fill, so only a filled box carries one.
   const shadow = fill && opaque(style.backgroundColor) ? shadowOf(style.boxShadow) : undefined
   if (shadow) {

@@ -208,6 +208,12 @@
 .math-render[data-math-status="error"] {
   font-family: system-ui, sans-serif;
 }
+/* Pending TeX keeps its box so nothing moves when the SVG arrives, but never shows its source:
+   a cold renderer (a new presenter window) would otherwise flash raw TeX (RND-003). */
+.math-render[data-math-status="pending"] {
+  color: transparent;
+  user-select: none;
+}
 
 /* The formula may extend outside its viewport; nested delimiter pieces use their own clips (RND-003). */
 .math-render > svg {

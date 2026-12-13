@@ -225,7 +225,7 @@
 .slide :is(h3, h4, h5, h6).heading {
   font-size: inherit;
   font-weight: 700;
-  margin: 0 0 var(--koma-local-heading-gap, 0.2em);
+  margin: 0 0 var(--koma-local-heading-gap, 0.4em);
 }
 
 .slide
@@ -251,6 +251,13 @@
 
 .slide:not([data-document-type="article"], [data-document-type="poster"])
   :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
+  > .heading
+  + .math-display {
+  margin-top: var(--heading-math-gap);
+}
+
+.slide:not([data-document-type="article"], [data-document-type="poster"])
+  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
   > :is(ul, ol, dl)
   + :is(.math-display, pre, table, blockquote, .diagram, .figure, .grid),
 .slide:not([data-document-type="article"], [data-document-type="poster"])
@@ -264,7 +271,7 @@
   :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
   > .heading
   + :is(ul, ol, dl) {
-  margin-top: max(var(--koma-local-heading-gap, 0.2em), var(--list-item-gap));
+  margin-top: max(var(--koma-local-heading-gap, 0.4em), var(--list-item-gap));
 }
 
 .slide:not([data-document-type="article"], [data-document-type="poster"])

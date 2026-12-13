@@ -36,6 +36,11 @@ export interface MathProfile {
 export interface MathRenderer {
   (request: MathRequest): Promise<MathDrawing>
   readonly profile: MathProfile
+  /**
+   * The drawing already made for `request`, without waiting, so a view can show it in the frame
+   * it draws: undefined while it is still being drawn, after it failed, or when never asked.
+   */
+  readonly peek?: ((request: MathRequest) => MathDrawing | undefined) | undefined
 }
 
 export const mathProfileKey = (profile: MathProfile) =>

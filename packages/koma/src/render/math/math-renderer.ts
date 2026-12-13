@@ -49,17 +49,26 @@ export function createMathRenderer(
 ): MathRenderer {
   if (!Number.isInteger(limit) || limit < 1) throw new Error('Invalid math cache capacity')
   const cache = new Map<string, Promise<MathDrawing>>()
+  // Drawings whose promise has resolved, kept exactly as long as their cache entry.
+  const drawn = new WeakMap<Promise<MathDrawing>, MathDrawing>()
   let loading: Promise<MathEngine> | undefined
-  const draw = (request: MathRequest): Promise<MathDrawing> => {
+  const keyOf = (request: MathRequest) => {
     const look = request.look && Object.freeze({ bold: request.look.bold, face: request.look.face })
     const captured = Object.freeze({ tex: request.tex, display: request.display, look })
-    const key = JSON.stringify([captured.tex, captured.display, mathLookKey(look)])
-    const hit = cache.get(key)
-    if (hit) {
+    return { captured, key: JSON.stringify([captured.tex, captured.display, mathLookKey(look)]) }
+  }
+  const hit = (key: string) => {
+    const result = cache.get(key)
+    if (result) {
       cache.delete(key)
-      cache.set(key, hit)
-      return hit
+      cache.set(key, result)
     }
+    return result
+  }
+  const draw = (request: MathRequest): Promise<MathDrawing> => {
+    const { captured, key } = keyOf(request)
+    const cached = hit(key)
+    if (cached) return cached
     loading ??= Promise.resolve()
       .then(load)
       .catch((error) => {
@@ -68,7 +77,11 @@ export function createMathRenderer(
       })
     const result = loading
       .then((engine) => inTurn(() => engine.render(captured)))
-      .then((drawing) => Object.freeze(drawing))
+      .then((drawing) => {
+        const frozen = Object.freeze(drawing)
+        drawn.set(result, frozen)
+        return frozen
+      })
     cache.set(key, result)
     if (cache.size > limit) {
       const oldest = cache.keys().next().value
@@ -79,7 +92,15 @@ export function createMathRenderer(
     })
     return result
   }
-  return Object.freeze(Object.assign(draw, { profile: Object.freeze({ ...profile }) }))
+  const peek = (request: MathRequest): MathDrawing | undefined => {
+    const { key } = keyOf(request)
+    const result = cache.get(key)
+    const drawing = result && drawn.get(result)
+    if (!result || !drawing || drawing.error) return undefined
+    hit(key)
+    return drawing
+  }
+  return Object.freeze(Object.assign(draw, { profile: Object.freeze({ ...profile }), peek }))
 }
 
 /** Shared derived drawing for slide views, live CodeMirror widgets and exports. */

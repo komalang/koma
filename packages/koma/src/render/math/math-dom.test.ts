@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { renderMath } from './math'
 import { cancelMath, requireMath, typesetMath } from './math-dom'
 import type { MathDrawing, MathRenderer } from './math-engine'
+import { createMathRenderer } from './math-renderer'
 
 const svg = (text: string): MathDrawing => ({
   format: 'svg',
@@ -156,4 +157,59 @@ it('RND-004 EXP-004: source remains visible on failure and a detached output bar
     'font unavailable',
   )
   expect(root.querySelector('svg')).toBeNull()
+})
+
+it('RND-003 PRS-002: formulas drawn already are swapped in before typesetMath returns', async () => {
+  const drawn: Record<string, MathDrawing> = { a: svg('a'), b: svg('b') }
+  const later: { tex: string; resolve(value: MathDrawing): void }[] = []
+  const renderer = createMathRenderer(
+    async () => ({
+      id: 'fixture',
+      render: ({ tex }) => {
+        if (drawn[tex]) return Promise.resolve(drawn[tex])
+        if (tex === 'bad')
+          return Promise.resolve({ ...svg('bad'), error: 'Undefined control sequence' })
+        return new Promise<MathDrawing>((resolve) => later.push({ tex, resolve }))
+      },
+    }),
+    16,
+    { engine: 'fixture', font: 'cached', options: 'fixed' },
+  )
+  // Warm the cache as the presenter's preparation does: the same formulas, drawn out of sight.
+  const warm = host(renderer, 'a')
+  warm.innerHTML += renderMath('b', true, renderer) + renderMath('bad', false, renderer)
+  expect((await typesetMath(warm, { renderer })).issues).toHaveLength(1)
+  warm.remove()
+  const look = { bold: false, face: 'sans' } as const
+  expect(renderer.peek?.({ tex: 'a', display: false, look })).toBe(drawn.a)
+  expect(renderer.peek?.({ tex: 'a', display: true, look })).toBeUndefined()
+  // A failure is never shown from the cache: it is drawn, and reported, again.
+  expect(renderer.peek?.({ tex: 'bad', display: false, look })).toBeUndefined()
+
+  const root = host(renderer, 'a')
+  root.innerHTML += renderMath('b', true, renderer)
+  const all = typesetMath(root, { renderer })
+  const formulas = [...root.querySelectorAll<HTMLElement>('.math-render')]
+  expect(formulas.map((node) => node.dataset.mathStatus)).toEqual(['ready', 'ready'])
+  expect(formulas.every((node) => node.querySelector('svg[aria-hidden="true"]'))).toBe(true)
+  expect(root.querySelector('[aria-busy]')).toBeNull()
+  expect(formulas[0]?.getAttribute('aria-label')).toBe('a')
+  expect(await all).toEqual({ issues: [], cancelled: false })
+
+  const mixed = host(renderer, 'a')
+  mixed.innerHTML += renderMath('c', false, renderer) + renderMath('bad', false, renderer)
+  const some = typesetMath(mixed, { renderer })
+  const [hit, missed, failed] = [...mixed.querySelectorAll<HTMLElement>('.math-render')]
+  expect(hit?.dataset.mathStatus).toBe('ready')
+  expect(missed?.dataset.mathStatus).toBe('pending')
+  expect(missed?.querySelector('svg')).toBeNull()
+  expect(failed?.dataset.mathStatus).toBe('pending')
+  await vi.waitFor(() => expect(later).toHaveLength(1))
+  later[0]?.resolve(svg('c'))
+  const result = await some
+  expect(result.cancelled).toBe(false)
+  expect(result.issues).toEqual([{ tex: 'bad', detail: 'Undefined control sequence' }])
+  expect(missed?.dataset.mathStatus).toBe('ready')
+  expect(failed?.dataset.mathStatus).toBe('error')
+  expect(failed?.textContent).toBe('bad')
 })

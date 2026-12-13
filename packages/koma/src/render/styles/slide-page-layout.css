@@ -250,7 +250,7 @@
 }
 
 .slide [data-in-slot-editor]:has(.cm-line.md-koma-heading:last-child) > .cm-editor {
-  margin-bottom: var(--koma-local-heading-gap, 0.2em);
+  margin-bottom: var(--koma-local-heading-gap, 0.4em);
 }
 
 .slide
@@ -305,17 +305,48 @@
 }
 
 /*
- * The block gap around display blocks (LANG-017) closes up with the items' gap, from the theme's
- * `--koma-block-gap` towards `--koma-block-gap-min` (0.35em, never above the wide value).
+ * The block gap's two ends are lengths taken in the em of the box they are set on, so a code
+ * block, a table or display math in its own size keeps its box's gap.
+ */
+@property --block-gap-wide {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --block-gap-tight {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/*
+ * The block gap around display blocks (LANG-017) closes up with the items' gap, from its wide
+ * value towards `--koma-block-gap-min` (0.35em, never above the wide value). A document's or a
+ * poster's wide value is the kind's `--koma-block-gap` (PAGE-004).
+ *
+ * Display math straight under a local heading stands a little closer than the full block gap,
+ * 0.5em or the heading's own gap if larger, never more than the block gap (LANG-017).
  */
 .slide,
 .slide :is(.koma, .slot, .box) {
-  --block-gap-tight: min(var(--koma-block-gap-min, 0.35em), var(--koma-block-gap));
+  --block-gap-wide: var(--koma-block-gap);
+  --block-gap-tight: min(var(--koma-block-gap-min, 0.35em), var(--block-gap-wide));
   --block-gap: calc(
     var(--block-gap-tight) +
-    (var(--koma-block-gap) - var(--block-gap-tight)) *
+    (var(--block-gap-wide) - var(--block-gap-tight)) *
     var(--list-gap-share, 1)
   );
+  --heading-math-gap: min(max(var(--koma-local-heading-gap, 0.4em), 0.5em), var(--block-gap));
+}
+
+/*
+ * On a slide the wide value follows the box's text size, 0.7em, 28px in the 40px body (LYT-017):
+ * the theme's `--koma-block-gap` caps it, and a `--koma-block-gap-min` above 0.7em holds it there.
+ */
+.slide:not([data-document-type="article"], [data-document-type="poster"]),
+.slide:not([data-document-type="article"], [data-document-type="poster"]) :is(.koma, .slot, .box) {
+  --block-gap-wide: min(var(--koma-block-gap), max(0.7em, var(--koma-block-gap-min, 0px)));
 }
 
 :is(.slide :is(figcaption, .koma-table-notes, .footnote), .box-editor.figure-caption)

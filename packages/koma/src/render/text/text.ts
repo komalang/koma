@@ -114,6 +114,15 @@ function inlines(cs: readonly Child[], cx: RenderContext): string {
   return parts.join('')
 }
 
+/**
+ * A paragraph that holds one inline formula and nothing else but spaces: a shape centres the
+ * formula's own drawing rather than a line of text around it (LANG-041).
+ */
+function isMathOnly(cs: readonly Child[]): boolean {
+  const pieces = cs.filter((c) => typeof c !== 'string' || c.trim() !== '')
+  return pieces.length === 1 && isInlineMath(pieces[0])
+}
+
 const TAGS: Record<string, string> = { em: 'em', strong: 'strong', s: 'del', mark: 'mark' }
 
 let pdfDrawing = 0
@@ -301,8 +310,10 @@ export function renderBlockNode(n: Node, cx: RenderContext, attributes: string):
       const role = cx.headingScope ? ` class="heading heading-${sourceLevel}"` : ''
       return `<h${level}${role}${attributes}>${inner}</h${level}>`
     }
-    case 'p':
-      return `<p${attributes}>${renderInlines(n.children, cx, PARAGRAPH)}</p>`
+    case 'p': {
+      const mathOnly = isMathOnly(n.children) ? ' data-math-only' : ''
+      return `<p${attributes}${mathOnly}>${renderInlines(n.children, cx, PARAGRAPH)}</p>`
+    }
     case 'fn': {
       const label = written(n, 'label') ?? ''
       const name = escapeHtml(cx.footnoteLabels?.get(label) ?? label)
