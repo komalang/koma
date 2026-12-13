@@ -45,8 +45,18 @@ const COMMANDS = {
   },
   export: {
     usage:
-      'koma export <file> -o <out> [--to html|pdf|pptx|png] [--handout slides|notes|2|4] [--include-skipped] [--pages 1,3-4] [--browser <path>] [--force] [--json]   draw the document into HTML, PDF or PowerPoint, chosen by the ending of -o, or with --to png a picture per page into a folder (needs a browser)',
-    options: ['to', 'out', 'handout', 'include-skipped', 'pages', 'browser', 'force', 'json'],
+      'koma export <file> -o <out> [--to html|pdf|pptx|png] [--handout slides|notes|2|4] [--include-skipped] [--steps] [--pages 1,3-4] [--browser <path>] [--force] [--json]   draw the document into HTML, PDF or PowerPoint, chosen by the ending of -o, or with --to png a picture per page into a folder (needs a browser)',
+    options: [
+      'to',
+      'out',
+      'handout',
+      'include-skipped',
+      'steps',
+      'pages',
+      'browser',
+      'force',
+      'json',
+    ],
   },
   pack: {
     usage:
@@ -138,6 +148,7 @@ export async function run(argv: readonly string[], env: Env): Promise<number> {
         out: { type: 'string', short: 'o' },
         handout: { type: 'string' },
         'include-skipped': { type: 'boolean' },
+        steps: { type: 'boolean' },
         force: { type: 'boolean' },
         pages: { type: 'string' },
         layout: { type: 'boolean' },
@@ -241,6 +252,7 @@ export async function run(argv: readonly string[], env: Env): Promise<number> {
             out: values.out,
             handout: values.handout,
             includeSkipped: values['include-skipped'],
+            steps: values.steps,
             pages: values.pages,
             browser: values.browser,
             force: values.force ?? false,
@@ -263,6 +275,7 @@ export async function run(argv: readonly string[], env: Env): Promise<number> {
         out: values.out,
         handout: values.handout,
         includeSkipped: values['include-skipped'],
+        steps: values.steps,
         pages: values.pages,
         browser: values.browser,
         force: values.force ?? false,

@@ -1,6 +1,6 @@
 import type { SpeechRequest, TalkRequest } from '../io/public/speech/contracts'
 import { encodeMedia, mediaError } from '../io/public/speech/media-encoder'
-import type { MediaEncodeRequest } from '../io/public/speech/media-types'
+import type { MediaEncodeRequest, MediaProgress } from '../io/public/speech/media-types'
 import { SpeechRefusal } from '../io/public/speech/providers'
 import { runSpeech, speechError } from '../io/public/speech/service'
 import { talkAudio } from '../io/public/speech/talk-audio'
@@ -41,6 +41,14 @@ function fromStdin(signal: AbortController): Promise<WorkerRequest> {
   })
 }
 
+/**
+ * A media export's progress, one JSON line on stderr each, which native forwards to the window
+ * that asked (EXP-011). Stdout keeps the one reply.
+ */
+const reportProgress = (progress: MediaProgress) => {
+  process.stderr.write(`${JSON.stringify({ progress })}\n`)
+}
+
 /** Native sends one JSON line and a second newline on cancellation. EOF-only input also works. */
 export async function desktopSpeech(config: string, cache: string) {
   const controller = new AbortController()
@@ -49,7 +57,8 @@ export async function desktopSpeech(config: string, cache: string) {
     const dirs = { config, cache }
     const { signal } = controller
     const run = () => {
-      if (request.operation === 'encode-media') return encodeMedia(request, dirs, signal)
+      if (request.operation === 'encode-media')
+        return encodeMedia(request, dirs, signal, reportProgress)
       if (request.operation === 'talk') return talkAudio(request, dirs, signal)
       return runSpeech(request, dirs, signal)
     }

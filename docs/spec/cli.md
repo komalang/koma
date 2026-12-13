@@ -57,8 +57,9 @@ The CLI uses the shared language core and the app's exporter. See [the command-l
 
 ## Rendering and packaging
 
-- **CLI-007 (agreed)** `koma export <file> -o <output> [--to html|pdf|pptx|png] [--handout slides|notes|2|4] [--include-skipped] [--pages 1,3-4] [--browser <path>] [--force] [--json]` uses the app's export logic (EXP-001, EXP-002, EXP-004).
+- **CLI-007 (agreed)** `koma export <file> -o <output> [--to html|pdf|pptx|png] [--handout slides|notes|2|4] [--include-skipped] [--steps] [--pages 1,3-4] [--browser <path>] [--force] [--json]` uses the app's export logic (EXP-001, EXP-002, EXP-004).
   - Infer HTML, PDF or PPTX from the extension. An explicit `--to` must agree, or exit 2. PNG requires an explicit format and a directory. Page selection applies only to PNG.
+  - `--handout`, `--include-skipped` and `--steps` apply only to PDF; with another format they exit 2. `--steps` prints a page per build stage, as Include Build Steps does (EXP-001).
   - Open `.koma` or `.komadoc`. A package's renderer uses only its owned assets and theme.
 - **CLI-006 (agreed)** `koma export <file> --to png [--pages 1,3-4] -o <directory>` writes one PNG per page, with the source stem and an index padded to the total page count's digit width. An invalid requested page exits 2 before output.
 - Shared conversion rules for CLI-006 and CLI-007:

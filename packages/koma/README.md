@@ -30,7 +30,7 @@ Drawing (`export`, `check --layout`) uses Google Chrome, Chromium or Microsoft E
 | `koma lint <file>` | Report problems |
 | `koma format <file>` | Check the standard form; `--write` updates the file |
 | `koma parse <file>` | Print the Koma AST; `--json` for programs, with its AST version |
-| `koma export <file> -o <out>` | Write HTML, PDF, PowerPoint or per-page PNG |
+| `koma export <file> -o <out>` | Write HTML, PDF, PowerPoint or per-page PNG; `--steps` prints a PDF page per build stage |
 | `koma pack <file> -o <out.komadoc>` | Collect the document, its local files and its theme into one `.komadoc` |
 | `koma theme copy` / `koma theme freeze` | Make an editable theme copy, or pin a validated one beside the document |
 | `koma mcp <file>…` | Serve the named files to an MCP client over stdio |

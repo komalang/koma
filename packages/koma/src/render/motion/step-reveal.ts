@@ -12,6 +12,11 @@ export interface StepCounts {
   code: readonly number[]
 }
 
+/** How many times Next shows more of the slide before the page turns. */
+export function stepCount(plan: StepCounts): number {
+  return plan.boxes.length + plan.code.reduce((count, steps) => count + steps - 1, 0)
+}
+
 /**
  * What a slide shows after `step` moves: boxes up to step `upTo` (0 for none of them), then each
  * code block's emphasis step, block by block as they are written.

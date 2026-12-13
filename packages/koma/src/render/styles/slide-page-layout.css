@@ -5,21 +5,8 @@
 
 /*
  * A figure (FMT-021): its pictures, then the caption, which a theme can put
- * above with `order: -1`. A grid (FMT-022) lays its blocks out in columns; a table's `grid`
- * style (TBL-008) is a class of the same name that rules the table's cells instead.
+ * above with `order: -1`.
  */
-.slide .grid:not(:where(.koma[data-tag="table"])) {
-  display: grid;
-  grid-template-columns: var(--grid-template, repeat(var(--grid-cols, 2), minmax(0, 1fr)));
-  gap: var(--koma-block-gap) var(--koma-column-gap, var(--koma-block-gap));
-  align-items: start;
-  margin: 0 0 var(--block-gap);
-}
-
-.slide .grid:not(:where(.koma[data-tag="table"])) > * {
-  margin: 0;
-}
-
 .slide .figure {
   display: flex;
   flex-direction: column;
@@ -291,7 +278,7 @@
   > :is(p, ul, ol, dl):has(+ :is(p, ul, ol, dl)),
 .slide:not([data-document-type="article"], [data-document-type="poster"])
   :not(li, figcaption, .koma-table-notes, .footnote)
-  > :is(ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure, .grid),
+  > :is(ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure),
 :is(.slide, .box-editor) .cm-line.md-li,
 :is(.slide:not([data-document-type="article"], [data-document-type="poster"]), .box-editor)
   .cm-line:is(.cm-gap-paragraph, .cm-heading-list, .cm-gap-list) {

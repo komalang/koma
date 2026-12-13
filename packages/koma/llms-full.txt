@@ -495,7 +495,7 @@ Check the timetable against the harbour office.
 | `koma lint <file>` | Report problems only |
 | `koma format <file>` | Check the standard form; `--write` rewrites the file |
 | `koma parse <file>` | Print the Koma syntax tree; `--json` for programs, with its `astVersion` |
-| `koma export <file> -o <out>` | Write HTML, PDF or PowerPoint by the ending of `-o`, or `--to png` a picture per page into a folder |
+| `koma export <file> -o <out>` | Write HTML, PDF or PowerPoint by the ending of `-o`, or `--to png` a picture per page into a folder; for PDF, `--steps` prints a page per build stage |
 | `koma pack <file> -o <out.komadoc>` | Collect the document, its files and its theme into one `.komadoc` |
 | `koma theme copy` and `koma theme freeze` | Make an editable copy of a theme, or pin the document's theme beside it |
 | `koma mcp <file>…` | Serve the named files to an MCP client over stdio, read-only: reading, drawing and checking |

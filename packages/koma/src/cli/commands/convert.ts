@@ -120,6 +120,7 @@ interface ConvertOptions {
   pages: string | undefined
   handout?: string | undefined
   includeSkipped?: boolean | undefined
+  steps?: boolean | undefined
   browser: string | undefined
   force: boolean
   json: boolean
@@ -151,8 +152,19 @@ async function drawDeck(
     ...(pages ? { pages } : {}),
     ...(pdf?.layout ? { pdfLayout: pdf.layout } : {}),
     ...(pdf?.includeSkipped ? { includeSkipped: true } : {}),
+    ...(pdf?.includeSteps ? { includeSteps: true } : {}),
   })
   return { version, findings, result }
+}
+
+/** The options only a PDF has, refused for any other output (CLI-007). */
+function refuseOutsidePdf(options: ConvertOptions) {
+  const named = [
+    options.handout !== undefined && '--handout',
+    options.includeSkipped && '--include-skipped',
+    options.steps && '--steps',
+  ].find(Boolean)
+  if (named) throw new Failure('usage', `koma export: ${named} is only supported for PDF output`)
 }
 
 /** Each problem that stopped the drawing, on stderr with how to fix it. */
@@ -182,6 +194,7 @@ export async function convert(
   if (to !== undefined && to !== 'png' && !FORMATS.includes(to as Format))
     throw new Failure('usage', `koma export: --to is one of ${[...FORMATS, 'png'].join(', ')}`)
   if (!out) throw new Failure('usage', 'koma export: -o <out> names where it goes')
+  if (to === 'png') refuseOutsidePdf(options)
   if (to === 'png') return await pictures(env, file, out, pages, options, packageSource)
   if (pages !== undefined)
     throw new Failure('usage', 'koma export: --pages draws pictures, with --to png')
@@ -194,10 +207,9 @@ export async function convert(
     )
   if (to !== undefined && to !== format)
     throw new Failure('usage', `koma export: --to ${to} does not match ${out}`)
+  if (format !== 'pdf') refuseOutsidePdf(options)
   let pdfLayout: PdfLayout | undefined
   if (options.handout !== undefined) {
-    if (format !== 'pdf')
-      throw new Failure('usage', 'koma export: --handout is only supported for PDF output')
     pdfLayout = parsePdfLayout(options.handout)
     if (!pdfLayout)
       throw new Failure(
@@ -205,8 +217,6 @@ export async function convert(
         'koma export: --handout is slides, notes, 2 (handout-2), or 4 (handout-4)',
       )
   }
-  if (options.includeSkipped && format !== 'pdf')
-    throw new Failure('usage', 'koma export: --include-skipped is only supported for PDF output')
   if (resolve(out) === resolve(file) || env.sameFile?.(file, out))
     throw new Failure('usage', 'koma export: output must not replace the input')
   if (env.exists(out) && !force)
@@ -218,6 +228,7 @@ export async function convert(
   } = await drawDeck(env, file, options, packageSource, format, undefined, {
     layout: pdfLayout,
     includeSkipped: options.includeSkipped,
+    includeSteps: options.steps,
   })
   if ('problems' in result) {
     reportProblems(env, file, result.problems)
@@ -297,6 +308,7 @@ export async function pdfOf(
       to: 'pdf',
       ...(options?.layout ? { pdfLayout: options.layout } : {}),
       ...(options?.includeSkipped ? { includeSkipped: true } : {}),
+      ...(options?.includeSteps ? { includeSteps: true } : {}),
     })
     if ('problems' in result) {
       reportProblems(listening, file, result.problems)

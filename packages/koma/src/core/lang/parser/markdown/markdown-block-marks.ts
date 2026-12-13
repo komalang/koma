@@ -5,6 +5,8 @@ export const LIST = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/
 export const DEFINITION = /^ {0,3}:[ \t]+(.*)$/
 /** A description's next line: indented, and not a description of its own. */
 export const DEFINITION_GOES_ON = /^[ \t]{2,}\S/
+/** A horizontal rule: `***` or `___`; a line of `-` is text, as `---` marks page settings (LANG-011). */
+export const RULE = /^ {0,3}(?:\*(?:[ \t]*\*){2,}|_(?:[ \t]*_){2,})[ \t]*\r?$/
 const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/
 
 /** The opening of a code fence, or null. A fence closes on the same mark, at least as long. */

@@ -557,7 +557,12 @@ const api = {
    */
   print: async (
     input: ExportInput,
-    options: { mathText?: boolean; layout?: PdfLayout; includeSkipped?: boolean } = {},
+    options: {
+      mathText?: boolean
+      layout?: PdfLayout
+      includeSkipped?: boolean
+      includeSteps?: boolean
+    } = {},
   ) => {
     const prepared = await preparedDeck(input)
     const deck = options.includeSkipped ? prepared.deck : shownDeck(prepared.deck)
@@ -577,6 +582,7 @@ const api = {
             tables={tables}
             animationContext={prepared.animationContext}
             layout={options.layout}
+            includeSteps={options.includeSteps}
             mathText={options.mathText}
             onDone={() => {}}
             onError={reject}

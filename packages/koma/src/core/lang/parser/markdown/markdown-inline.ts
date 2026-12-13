@@ -14,6 +14,15 @@ import {
 import { inlineStyles } from './markdown-opaque'
 
 /**
+ * Where a table cell's line breaks are (TBL-006): only the exact editor-generated `<br>` token,
+ * outside opaque HTML, code and math.
+ */
+export const cellBreaks = (text: string): number[] => breaksIn(text, inlineStyles(text).opaque)
+
+const breaksIn = (text: string, opaque: readonly { from: number; to: number }[]) =>
+  opaque.filter((range) => text.slice(range.from, range.to) === '<br>').map((range) => range.from)
+
+/**
  * Reads a line of text into inlines. Given `spans`, it also records where code, math, emphasis,
  * links and their marks are, offset by `base`, so what is coloured as one is what is read as one
  * (LANG-018).
@@ -30,14 +39,7 @@ export function parseInline(
   const out: Child[] = []
   const scanned = inlineStyles(text)
   const mayHaveSpan = text.includes(']{')
-  // Only the exact editor-generated token, outside opaque HTML, code and math.
-  const breaks = tableCell
-    ? new Set(
-        scanned.opaque
-          .filter((range) => text.slice(range.from, range.to) === '<br>')
-          .map((range) => range.from),
-      )
-    : undefined
+  const breaks = tableCell ? new Set(breaksIn(text, scanned.opaque)) : undefined
   // The caller's ranges are already sorted and disjoint. Only inherit those intersecting this
   // recursive slice; copying the whole document for every adjacent style would be quadratic.
   let first = 0,
