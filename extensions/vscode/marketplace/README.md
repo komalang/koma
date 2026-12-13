@@ -6,10 +6,12 @@ Write slide decks in plain text (`.koma`) and preview them live beside your sour
 
 ## Highlights
 
-- **Live side-by-side preview** — updates as you type, with slide navigation (`Previous` / `Next`).
-- **Built for technical talks** — inline and display math, custom themes, and relative local images/SVGs.
-- **Full `.koma` language support** — TextMate syntax highlighting, LSP completions, and real-time diagnostics.
-- **100% local & private** — renders inside VS Code with no cloud uploads and no separate CLI install required.
+- **Live side-by-side preview** — updates as you type, including the style sheets your deck names with `css:` and the images they use.
+- **Follows your cursor** — moving the cursor into another slide shows that slide; paging in the preview stays put while you edit.
+- **Keyboard and zoom** — `←` / `→`, `Page Up` / `Page Down`, `Home` / `End` to page; `Cmd`/`Ctrl` + `=` / `-` / `0` to zoom in, out, or back to Fit. Click the page number to jump to a slide.
+- **Export to PDF, HTML, or PowerPoint** — from the preview's **Export** menu or the Command Palette. PDF uses a local Chrome, Chromium, or Edge.
+- **Full `.koma` language support** — syntax highlighting, completions, diagnostics, LaTeX math, themes, and local images/SVGs.
+- **Local and private** — renders inside VS Code with no cloud uploads and no separate CLI install.
 
 ## Quick start
 
@@ -19,21 +21,29 @@ Write slide decks in plain text (`.koma`) and preview them live beside your sour
 
 ```koma
 ===
-theme: talk
+theme: default
 size: 16:9
+css: style.css
 ===
-
-# Hello, Koma Slides
-
-Plain-text slides with inline math $E = mc^2$ and live preview.
-
+[title: Hello, Koma Slides]
+[subtitle: Plain-text slides with live preview]
+[main:
+  [box.card: Inline math like $E = mc^2$ renders as you type.]
+]
 +++
-
-# Next Slide
-
-- Version-controlled in Git
-- Easy for both humans and coding agents to edit
+[title: Why plain text?]
+[subtitle: Slides that live next to your code]
+[main:
+  [col:
+    [box.tint: Version-controlled in Git]
+  ]
+  [col:
+    [box.tint: Easy for humans and coding agents to edit]
+  ]
+]
 ```
+
+To export, choose **Export** in the preview toolbar, or run **Koma: Export to PDF**, **Koma: Export to HTML**, or **Koma: Export to PowerPoint**.
 
 ## Visual canvas editing
 
@@ -43,5 +53,6 @@ When you want to arrange slides visually or present the deck, open the same `.ko
 
 - VS Code 1.146.0 or later (macOS, Windows, or Linux)
 - A trusted local workspace for slide preview and local images
+- For PDF export: Google Chrome, Chromium, or Microsoft Edge (or set `KOMA_CHROMIUM_EXECUTABLE_PATH`)
 
 Licensed under Apache-2.0. Third-party notices are included.

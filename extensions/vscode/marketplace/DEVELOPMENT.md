@@ -33,6 +33,14 @@ text and a base URL, while this Webview supplies a bounded image map and
 a local theme snapshot through the host. Reusing the renderer directly keeps
 those paths local and avoids serving an embed editor or a second frame.
 
+`npm test` bundles the tested `src/` modules against the same language source. Its
+browser check of the built Webview (`test/webview.test.mjs`) uses Playwright Chromium from
+`KOMA_LANGUAGE_CHECKOUT`, and its PDF checks use a local Chrome, Chromium or Edge (or
+`KOMA_CHROMIUM_EXECUTABLE_PATH`); each is skipped when its browser is missing. PDF export in the
+extension prints the Webview's print HTML with that local browser; HTML and PowerPoint are drawn
+in the Webview with the renderer's export pipeline. After a build, `node scripts/screencast.mjs`
+re-records `media/preview.gif` from the built Webview (needs ffmpeg).
+
 For a windowless Apple Silicon smoke check, run
 `test/run-headless-smoke.sh /absolute/path/to/koma.vsix /absolute/path/to/vscode-server-darwin-arm64-web`
 from this directory. Use the official VS Code Server 1.149.0 build and install

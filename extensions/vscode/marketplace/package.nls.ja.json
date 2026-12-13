@@ -1,1 +1,6 @@
-{ "preview.title": "プレビューを横に開く" }
+{
+  "preview.title": "プレビューを横に開く",
+  "export.pdf.title": "PDF にエクスポート",
+  "export.html.title": "HTML にエクスポート",
+  "export.pptx.title": "PowerPoint にエクスポート"
+}
