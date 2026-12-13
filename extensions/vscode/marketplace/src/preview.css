@@ -1,41 +1,199 @@
-body {
+/*
+ * The preview's own chrome. Every rule is scoped to `[data-koma-preview]`, which only the preview
+ * body carries, so an exported deck that copies the document's styles never inherits them.
+ */
+body[data-koma-preview] {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
   margin: 0;
-  padding: 12px;
-  color: var(--vscode-editor-foreground);
+  padding: 0;
+  overflow: hidden;
+  color: var(--vscode-foreground);
   background: var(--vscode-editor-background);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size, 13px);
 }
 
-nav {
+[data-koma-preview] .toolbar {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--vscode-panel-border, transparent);
+}
+
+[data-koma-preview] .toolbar-group {
   display: flex;
   align-items: center;
+  gap: 2px;
+}
+
+[data-koma-preview] .toolbar-end {
+  position: relative;
+  justify-content: flex-end;
+}
+
+[data-koma-preview] .toolbar button {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  gap: 12px;
-  margin-block-end: 12px;
-}
-
-button {
-  min-inline-size: 32px;
-  min-block-size: 28px;
-  color: var(--vscode-button-secondaryForeground);
-  background: var(--vscode-button-secondaryBackground);
-  border: 1px solid var(--vscode-button-border, transparent);
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: 26px;
+  height: 26px;
+  margin: 0;
+  padding: 0 4px;
+  color: var(--vscode-foreground);
+  font: inherit;
+  background: transparent;
+  border: 0;
   border-radius: 4px;
+  cursor: pointer;
 }
 
-button:disabled {
-  opacity: 0.5;
+[data-koma-preview] .toolbar button:hover:not(:disabled),
+[data-koma-preview] .toolbar button[aria-expanded='true'] {
+  background: var(--vscode-toolbar-hoverBackground);
 }
-button:focus-visible {
-  outline: 2px solid var(--vscode-focusBorder);
+
+[data-koma-preview] .toolbar button:active:not(:disabled) {
+  background: var(--vscode-toolbar-activeBackground, var(--vscode-toolbar-hoverBackground));
 }
-#preview-status:empty {
+
+[data-koma-preview] .toolbar button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+[data-koma-preview] .toolbar :is(button, input):focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+[data-koma-preview] .toolbar svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+[data-koma-preview] .toolbar .chevron {
+  width: 10px;
+  height: 10px;
+  opacity: 0.8;
+}
+
+[data-koma-preview] .toolbar :is(.position, .zoom-label) {
+  padding: 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-koma-preview] .toolbar .position {
+  min-width: 56px;
+}
+
+[data-koma-preview] .toolbar .zoom-label {
+  min-width: 42px;
+}
+
+[data-koma-preview] .toolbar .jump {
+  box-sizing: content-box;
+  height: 20px;
+  margin: 0 2px;
+  padding: 1px 4px;
+  color: var(--vscode-input-foreground);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, var(--vscode-focusBorder));
+  border-radius: 2px;
+}
+
+[data-koma-preview] .toolbar [hidden] {
   display: none;
 }
-#preview {
+
+[data-koma-preview] .divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 6px;
+  background: var(--vscode-panel-border, var(--vscode-widget-border, currentColor));
+  opacity: 0.8;
+}
+
+[data-koma-preview] .toolbar .export {
+  padding: 0 6px;
+}
+
+[data-koma-preview] .menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 168px;
+  padding: 4px;
+  color: var(--vscode-menu-foreground, var(--vscode-foreground));
+  background: var(--vscode-menu-background, var(--vscode-editorWidget-background));
+  border: 1px solid var(--vscode-menu-border, var(--vscode-widget-border, transparent));
+  border-radius: 6px;
+  box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgb(0 0 0 / 0.36));
+}
+
+[data-koma-preview] .menu[hidden] {
+  display: none;
+}
+
+[data-koma-preview] .toolbar .menu button {
+  justify-content: flex-start;
+  height: 24px;
+  padding: 0 8px;
+  color: inherit;
+  border-radius: 3px;
+}
+
+[data-koma-preview] .toolbar .menu button:is(:hover, :focus) {
+  color: var(--vscode-menu-selectionForeground, inherit);
+  background: var(--vscode-menu-selectionBackground, var(--vscode-list-activeSelectionBackground));
+  outline: none;
+}
+
+[data-koma-preview] #preview-status {
+  flex: none;
+  margin: 8px 12px 0;
+  white-space: pre-line;
+  color: var(--vscode-descriptionForeground);
+}
+
+[data-koma-preview] #preview-status:empty {
+  display: none;
+}
+
+[data-koma-preview] #viewport {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  padding: 12px;
+  overflow: hidden;
+  place-items: safe center;
+}
+
+[data-koma-preview] #viewport[data-zoom='manual'] {
+  overflow: auto;
+  scroll-behavior: smooth;
+}
+
+[data-koma-preview] #preview {
+  flex: none;
   overflow: hidden;
 }
 
-#preview > .slide {
+[data-koma-preview] #preview > .slide {
   --preview-outline-width: calc(1px / var(--preview-scale, 1));
   outline: var(--preview-outline-width) solid var(--vscode-panel-border);
   outline-offset: calc(-1 * var(--preview-outline-width));
@@ -43,11 +201,11 @@ button:focus-visible {
   transform-origin: top left;
 }
 
-#preview > .slide[hidden] {
+[data-koma-preview] #preview > .slide[hidden] {
   display: none;
 }
 
-.preview-staging {
+[data-koma-preview] .preview-staging {
   position: absolute;
   visibility: hidden;
   pointer-events: none;

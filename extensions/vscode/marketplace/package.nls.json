@@ -1,1 +1,6 @@
-{ "preview.title": "Open Preview to the Side" }
+{
+  "preview.title": "Open Preview to the Side",
+  "export.pdf.title": "Export to PDF",
+  "export.html.title": "Export to HTML",
+  "export.pptx.title": "Export to PowerPoint"
+}

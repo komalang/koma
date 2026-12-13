@@ -53,7 +53,7 @@ assert.match(manifest.version, /^\d+\.\d+\.\d+$/)
 if (process.env.EXTENSION_VERSION) assert.equal(manifest.version, process.env.EXTENSION_VERSION)
 assert.deepEqual(
   manifest.contributes.commands.map(({ command }) => command),
-  ['koma.openPreview'],
+  ['koma.openPreview', 'koma.exportPdf', 'koma.exportHtml', 'koma.exportPptx'],
 )
 assert.equal(manifest.capabilities.untrustedWorkspaces.supported, false)
 const stamp = JSON.parse(read('extension/dist/build-info.json'))

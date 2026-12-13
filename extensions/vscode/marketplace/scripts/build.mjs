@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process'
 import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { createRequire, isBuiltin } from 'node:module'
-import { dirname, isAbsolute, relative, resolve } from 'node:path'
+import { dirname, isAbsolute, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
+import { nodeBundleOptions } from './bundle-options.mjs'
 import { assertSourceBoundary, languageSource } from './language-source.mjs'
 
 const extension = resolve(import.meta.dirname, '..')
@@ -14,40 +15,11 @@ const require = createRequire(import.meta.url)
 const json = async (path) => JSON.parse(await readFile(path, 'utf8'))
 
 const { metafile } = await build({
-  absWorkingDir: root,
+  ...nodeBundleOptions(language, extension),
   entryPoints: ['extension', 'server'].map((name) => resolve(extension, 'src', `${name}.ts`)),
-  bundle: true,
-  format: 'cjs',
-  outExtension: { '.js': '.cjs' },
-  platform: 'node',
-  alias: { '@language': src },
   minifyWhitespace: true,
-  target: 'node22',
   outdir,
-  external: ['vscode'],
   legalComments: 'inline',
-  nodePaths: [resolve(root, 'node_modules')],
-  metafile: true,
-  plugins: [
-    {
-      name: 'authored-koma-source',
-      setup(plugin) {
-        // css-tree's CJS entry uses static JSON requires that can be bundled.
-        plugin.onResolve({ filter: /^css-tree(?:\/.*)?$/ }, ({ path }) => ({
-          path: require.resolve(path, { paths: [root] }),
-        }))
-        plugin.onResolve({ filter: /\.(?:koma|txt)\?raw$/ }, ({ path, resolveDir }) => ({
-          path: relative(root, resolve(resolveDir, path.slice(0, -4))).replaceAll('\\', '/'),
-          namespace: 'authored-koma-source',
-        }))
-        plugin.onLoad({ filter: /.*/, namespace: 'authored-koma-source' }, async ({ path }) => {
-          const file = resolve(root, path)
-          assertSourceBoundary(file, language, extension)
-          return { contents: await readFile(file, 'utf8'), loader: 'text' }
-        })
-      },
-    },
-  ],
 })
 
 for (const output of Object.values(metafile.outputs)) {

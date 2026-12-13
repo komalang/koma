@@ -1,8 +1,8 @@
 {
   "name": "koma",
   "displayName": "Koma Slides",
-  "description": "Plain-text slide decks (.koma) with live side-by-side preview, LaTeX math, themes, and syntax highlighting.",
-  "version": "0.1.5",
+  "description": "Plain-text slide decks (.koma) with live side-by-side preview, LaTeX math, themes, syntax highlighting, and PDF/HTML/PowerPoint export.",
+  "version": "0.1.6",
   "publisher": "komalang",
   "license": "Apache-2.0",
   "engines": {
@@ -68,6 +68,24 @@
         "category": "Koma",
         "icon": "$(open-preview)",
         "enablement": "isWorkspaceTrusted && resourceLangId == koma"
+      },
+      {
+        "command": "koma.exportPdf",
+        "title": "%export.pdf.title%",
+        "category": "Koma",
+        "enablement": "isWorkspaceTrusted && resourceLangId == koma"
+      },
+      {
+        "command": "koma.exportHtml",
+        "title": "%export.html.title%",
+        "category": "Koma",
+        "enablement": "isWorkspaceTrusted && resourceLangId == koma"
+      },
+      {
+        "command": "koma.exportPptx",
+        "title": "%export.pptx.title%",
+        "category": "Koma",
+        "enablement": "isWorkspaceTrusted && resourceLangId == koma"
       }
     ],
     "menus": {
@@ -77,6 +95,24 @@
           "when": "isWorkspaceTrusted && resourceLangId == koma",
           "group": "navigation"
         }
+      ],
+      "commandPalette": [
+        {
+          "command": "koma.openPreview",
+          "when": "isWorkspaceTrusted && resourceLangId == koma"
+        },
+        {
+          "command": "koma.exportPdf",
+          "when": "isWorkspaceTrusted && resourceLangId == koma"
+        },
+        {
+          "command": "koma.exportHtml",
+          "when": "isWorkspaceTrusted && resourceLangId == koma"
+        },
+        {
+          "command": "koma.exportPptx",
+          "when": "isWorkspaceTrusted && resourceLangId == koma"
+        }
       ]
     }
   },
@@ -85,7 +121,7 @@
     "package:vsix": "node scripts/package.mjs",
     "test:grammar": "node --test test/grammar.test.mjs",
     "typecheck": "node scripts/typecheck.mjs",
-    "test": "node --test test/grammar.test.mjs test/server.test.mjs"
+    "test": "node --test test/*.test.mjs"
   },
   "devDependencies": {
     "@vscode/vsce": "4.1.1",
@@ -96,6 +132,9 @@
     "@types/vscode": "1.146.0"
   },
   "activationEvents": [
-    "onCommand:koma.openPreview"
+    "onCommand:koma.openPreview",
+    "onCommand:koma.exportPdf",
+    "onCommand:koma.exportHtml",
+    "onCommand:koma.exportPptx"
   ]
 }
