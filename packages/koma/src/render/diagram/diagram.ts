@@ -73,6 +73,12 @@ export function loadDiagrams(deck: Document): Promise<void> {
   return queue
 }
 
+/**
+ * Draws `source` on its own, apart from the deck's drawings, as a diagram's editor previews what
+ * is written before it is applied (DGM-008). It loads the diagram library as a deck's drawing does.
+ */
+export const drawDiagram = (diagram: DiagramSource): Promise<Drawn> => drawOne(diagram)
+
 async function drawOne({ kind, source }: DiagramSource): Promise<Drawn> {
   try {
     const draw = DRAWERS[kind] as Draw

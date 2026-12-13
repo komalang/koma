@@ -5,12 +5,16 @@
  * - `'notes'`: A4 portrait, 1 slide in the upper half + rendered speaker notes below.
  * - `'handout-2'`: A4 portrait, 2 slides per page stacked vertically with page numbers.
  * - `'handout-4'`: A4 portrait, 4 slides per page in a 2×2 grid with page numbers.
+ *
+ * With `includeSteps`, a slide with N builds prints N + 1 times in any layout, for stages 0 to N.
  */
 export type PdfLayout = 'slides' | 'notes' | 'handout-2' | 'handout-4'
 
 export interface PdfExportOptions {
   layout?: PdfLayout | undefined
   includeSkipped?: boolean | undefined
+  /** One page per build stage of each slide with `step=` builds (default false). */
+  includeSteps?: boolean | undefined
 }
 
 export function parsePdfLayout(raw: string | undefined): PdfLayout | undefined {

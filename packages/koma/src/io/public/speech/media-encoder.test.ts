@@ -7,8 +7,9 @@ import { PassThrough } from 'node:stream'
 import { expect, it, vi } from 'vitest'
 import { SPEECH_SPEEDS } from '../../../core/notes/speech-plan'
 import { planTalk } from '../../../core/notes/talk-plan'
-import { encodeMedia } from './media-encoder'
+import { encodeMedia, progressSeconds } from './media-encoder'
 import { ffMetadata, MEDIA_SAMPLE_RATE, mediaTiming } from './media-timeline'
+import type { MediaProgress } from './media-types'
 
 /** A fictional system voice: a page's spoken text lasts as many tenths of a second as it has words. */
 const silentWave = (seconds: number) => {
@@ -98,6 +99,14 @@ const hasEncoder = ['ffmpeg', 'ffprobe'].every(
   (binary) => spawnSync(binary, ['-version'], { stdio: 'ignore' }).status === 0,
 )
 
+it('EXP-011: reads the seconds written from the last out_time_us of an ffmpeg progress block', () => {
+  expect(
+    progressSeconds('frame=1\nout_time_us=1500000\nout_time_us=2250000\nprogress=continue\n'),
+  ).toBe(2.25)
+  expect(progressSeconds('out_time_us=N/A\nprogress=continue\n')).toBeUndefined()
+  expect(progressSeconds('')).toBeUndefined()
+})
+
 it.runIf(hasEncoder).each(['m4a', 'mp4'] as const)(
   'EXP-011: writes a real chaptered %s from cached local audio',
   async (format) => {
@@ -141,6 +150,7 @@ it.runIf(hasEncoder).each(['m4a', 'mp4'] as const)(
           ])
         }
       }
+      const heard: MediaProgress[] = []
       const result = await encodeMedia(
         {
           operation: 'encode-media',
@@ -152,8 +162,26 @@ it.runIf(hasEncoder).each(['m4a', 'mp4'] as const)(
         },
         { config: join(root, 'settings'), cache },
         new AbortController().signal,
+        (update) => heard.push(update),
       )
       expect(result.chapters).toBe(3)
+      // Each section of audio, then the encoding, whose share written only grows (EXP-011).
+      const generated = heard.filter((update) => update.stage === 'audio')
+      expect(generated.map((update) => [update.current, update.total])).toEqual([
+        [0, 3],
+        [1, 3],
+        [2, 3],
+        [3, 3],
+      ])
+      const encode = heard.slice(generated.length)
+      expect(encode[0]).toEqual({ stage: 'encode' })
+      const shares = encode.flatMap((update) =>
+        update.stage === 'encode' && update.fraction !== undefined ? [update.fraction] : [],
+      )
+      expect(shares.length).toBeGreaterThan(0)
+      expect(shares).toEqual([...shares].sort((a, b) => a - b))
+      expect(shares.at(-1)).toBeGreaterThan(0.9)
+      expect(shares.at(-1)).toBeLessThanOrEqual(1)
       const file = join(folder, `output.${format}`)
       const info = JSON.parse(
         execFileSync(

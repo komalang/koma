@@ -1,10 +1,12 @@
 import { onCleanup, onMount } from 'solid-js'
-import type { Document } from '../core/model/deck'
+import type { Document, Slide } from '../core/model/deck'
 import { documentType } from '../core/model/page'
 import type { PdfLayout } from '../core/model/resources/pdf-layout'
 import { fitSlots } from '../render/fit'
 import { cancelMath, requireMath } from '../render/math/math-dom'
 import type { AnimationPlan } from '../render/motion/animation-isolation'
+import { stepCount, stepPlan } from '../render/motion/step-plan'
+import { revealBoxes, revealCode, revealed, type StepCounts } from '../render/motion/step-reveal'
 import { holdPictures } from '../render/motion/still-pictures'
 import { renderNotes } from '../render/notes'
 import { renderSlide } from '../render/slide'
@@ -41,6 +43,11 @@ export interface PrintDeckProps {
    * `'notes'` (A4 slide + speaker notes), `'handout-2'` (A4 2-up), or `'handout-4'` (A4 4-up).
    */
   layout?: PdfLayout | undefined
+  /**
+   * True: a slide with builds prints once per build stage, from none of its steps shown to all of
+   * them, as presenting shows it (EXP-001); false or absent, once with everything shown.
+   */
+  includeSteps?: boolean | undefined
   /**
    * False: the formulas get no hidden text, for pictures of the pages rather than a PDF, where it
    * has no use (EXP-001).
@@ -103,23 +110,28 @@ export function PrintDeck(props: PrintDeckProps) {
       host.remove()
     })
     const slides = props.deck.slides
+    const drawnPages = printedPages(slides, props.includeSteps)
     /** Every page drawn into the offscreen copy; without a listener, all at once. */
     const draw = async () => {
       const pages: string[] = []
-      for (const [index, slide] of slides.entries()) {
-        const held = props.progress?.({ phase: 'write', page: index + 1, total: slides.length })
+      /** Each slide drawn once; its build stages are copies of it. */
+      const drawn: string[] = []
+      for (const page of drawnPages) {
+        const total = drawnPages.length
+        const held = props.progress?.({ phase: 'write', page: pages.length + 1, total })
         if (held) await held
         if (!active) return false
-        pages.push(
-          renderSlide(slide, {
-            base: props.base,
-            images: props.images,
-            tables: props.tables,
-            mathRenderer,
-            kind: documentType(props.deck.page),
-            animationContext: props.animationContext?.sheets.get(slide.content),
-          }),
-        )
+        const { of: slide } = page
+        drawn[page.slide] ??= renderSlide(slide, {
+          base: props.base,
+          images: props.images,
+          tables: props.tables,
+          mathRenderer,
+          kind: documentType(props.deck.page),
+          animationContext: props.animationContext?.sheets.get(slide.content),
+        })
+        const html = drawn[page.slide] ?? ''
+        pages.push(page.plan ? atStage(html, page.plan, page.stage) : html)
       }
       if (!isHandout) {
         host.innerHTML = pages.join('')
@@ -137,20 +149,21 @@ export function PrintDeck(props: PrintDeckProps) {
         const wrapSlide = (slideHtml: string, idx: number) =>
           `<div class="print-handout-cell"><div class="print-slot-frame" style="width:${frameW}px;height:${frameH}px"><div class="print-slot-scale" style="width:${width}px;height:${height}px;transform:scale(${scale})">${slideHtml}</div></div><div class="print-handout-num">${idx + 1} / ${slides.length}</div></div>`
         if (layout === 'notes') {
-          const sheets = slides.map((slide, idx) => {
-            const notesHtml = renderNotes(slide, {
-              base: props.base,
-              images: props.images,
-              mathRenderer,
-            })
-            return `<section class="print-sheet print-sheet-notes">${wrapSlide(pages[idx] ?? '', idx)}<div class="print-notes">${notesHtml}</div></section>`
+          const notes = slides.map((slide) =>
+            renderNotes(slide, { base: props.base, images: props.images, mathRenderer }),
+          )
+          const sheets = pages.map((html, at) => {
+            const idx = drawnPages[at]?.slide ?? at
+            return `<section class="print-sheet print-sheet-notes">${wrapSlide(html, idx)}<div class="print-notes">${notes[idx] ?? ''}</div></section>`
           })
           host.innerHTML = sheets.join('')
         } else {
           const perPage = layout === 'handout-2' ? 2 : 4
           const sheets: string[] = []
-          for (let i = 0; i < slides.length; i += perPage) {
-            const chunk = pages.slice(i, i + perPage).map((html, off) => wrapSlide(html, i + off))
+          for (let i = 0; i < pages.length; i += perPage) {
+            const chunk = pages
+              .slice(i, i + perPage)
+              .map((html, off) => wrapSlide(html, drawnPages[i + off]?.slide ?? i + off))
             sheets.push(
               `<section class="print-sheet print-sheet-handout" data-per-page="${perPage}">${chunk.join('')}</section>`,
             )
@@ -205,22 +218,21 @@ export function PrintDeck(props: PrintDeckProps) {
         if (props.onTextFit) {
           let fits: readonly PrintedTextFit[] | undefined
           try {
-            fits = [...host.querySelectorAll<HTMLElement>('.slide')].flatMap((slide, index) =>
-              fittedTextIn(slide).map(
+            // A slide's text is measured once, where all of it shows, and named by the slide.
+            const drawnSlides = [...host.querySelectorAll<HTMLElement>('.slide')]
+            fits = drawnSlides.flatMap((slide, at) => {
+              const page = drawnPages[at]
+              if (page && !page.whole) return []
+              return fittedTextIn(slide).map(
                 ({ element, share }): PrintedTextFit => ({
-                  page: index + 1,
-                  kind:
-                    element.dataset.slot === 'references'
-                      ? 'references'
-                      : element.dataset.tag === 'title' || element.dataset.slot === 'title'
-                        ? 'title'
-                        : 'text',
+                  page: (page?.slide ?? at) + 1,
+                  kind: fitKind(element),
                   ...(element.id ? { id: element.id } : {}),
                   percent: Number((share * 100).toFixed(1)),
                   room: fullSizeRoom(element),
                 }),
-              ),
-            )
+              )
+            })
           } catch {
             fits = undefined
           }
@@ -264,4 +276,54 @@ export function PrintDeck(props: PrintDeckProps) {
       })
   })
   return null
+}
+
+/** One page the deck prints: its slide, the build stage it shows, and whether that is all of it. */
+interface PrintedPage {
+  of: Slide
+  /** Where the slide is in the deck, from 0. */
+  slide: number
+  stage: number
+  whole: boolean
+  /** The slide's builds, when it prints a page per stage. */
+  plan: StepCounts | undefined
+}
+
+/**
+ * The pages the deck prints, in order: each slide once with everything shown, or with
+ * `includeSteps` once per build stage, counted as presenting counts them (EXP-001, FMT-016).
+ */
+function printedPages(slides: readonly Slide[], includeSteps: boolean | undefined): PrintedPage[] {
+  return slides.flatMap((slide, index) => {
+    const plan = includeSteps ? stepPlan(slide) : undefined
+    const count = plan ? stepCount(plan) + 1 : 1
+    return Array.from({ length: count }, (_, stage) => ({
+      of: slide,
+      slide: index,
+      stage,
+      whole: stage === count - 1,
+      plan: count > 1 ? plan : undefined,
+    }))
+  })
+}
+
+/** What kind of text a fitted box holds, for the notice (EXP-001). */
+function fitKind(element: HTMLElement): PrintedTextFit['kind'] {
+  if (element.dataset.slot === 'references') return 'references'
+  if (element.dataset.tag === 'title' || element.dataset.slot === 'title') return 'title'
+  return 'text'
+}
+
+/**
+ * A drawn slide as it shows at build `stage`: the steps not reached yet keep their place, unseen,
+ * and each stepped code block emphasises its stage's lines, as presenting shows it (FMT-016,
+ * CODE-004).
+ */
+function atStage(html: string, plan: StepCounts, stage: number): string {
+  const holder = document.createElement('div')
+  holder.innerHTML = html
+  const shown = revealed(plan, stage)
+  revealBoxes(holder, shown.upTo)
+  revealCode(holder, shown.code)
+  return holder.innerHTML
 }

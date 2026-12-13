@@ -20,6 +20,7 @@ import { browserLaunchOptions } from './browser-options'
 import { pagePictures } from './browser-pictures'
 import { localFiles, resourceType } from './local-files'
 import { packageFiles } from './package-files'
+import { toPrintMedia } from './print-media'
 
 /**
  * What a deck is drawn to: one file (CLI-007), a picture per page (CLI-006), or only what the
@@ -52,6 +53,8 @@ export interface ExportJob {
   pdfLayout?: PdfLayout | undefined
   /** For PDF: include `skip: true` slides when true (default false). */
   includeSkipped?: boolean | undefined
+  /** For PDF: one page per build stage of each stepped slide (default false). */
+  includeSteps?: boolean | undefined
 }
 
 /**
@@ -498,9 +501,10 @@ async function drawInPage(
       mathText: job.to !== 'png',
       ...(job.pdfLayout ? { layout: job.pdfLayout } : {}),
       ...(job.includeSkipped ? { includeSkipped: true } : {}),
+      ...(job.includeSteps ? { includeSteps: true } : {}),
     },
   ] as const)
-  await page.emulateMedia({ media: 'print' })
+  await toPrintMedia(page)
   if (job.to === 'png') return { ...(await pagePictures(page, job.pages, job.width)), findings }
   return { findings, bytes: await page.pdf({ preferCSSPageSize: true, printBackground: true }) }
 }

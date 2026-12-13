@@ -9,6 +9,7 @@ import {
   fenceOpen,
   footnoteDefinition,
   LIST,
+  RULE,
 } from './markdown-block-marks'
 import { parseInline } from './markdown-inline'
 import { buildList, type Entry } from './markdown-list'
@@ -82,8 +83,7 @@ export function parseBlocks(
     const fence = fenceOpen(line)
     const oneLineEq = /^\$\$(.+)\$\$$/.exec(t)
     const heading = /^(#{1,6})\s+(.*?)\s*#*$/.exec(t)
-    // The rule is `***` or `___`; a line of `-` is text, as `---` marks page settings (LANG-011).
-    const rule = /^ {0,3}(?:\*(?:[ \t]*\*){2,}|_(?:[ \t]*_){2,})[ \t]*\r?$/.test(line)
+    const rule = RULE.test(line)
     const dashes = /^[ \t]*-(?:[ \t]*-){2,}[ \t]*\r?$/.test(line)
     const image = /^!\[((?:\\.|[^\\\]])*)\]\(([^)\s]+)\)$/.exec(t)
     const footnote = footnoteDefinition(t)

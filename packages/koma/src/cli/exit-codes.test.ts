@@ -181,6 +181,29 @@ describe('CLI-001: 2 for a usage error', () => {
       'does not match a.html',
     ],
     ['--pages without --to png', ['export', 'a.koma', '--pages', '1', '-o', 'a.pdf'], '--to png'],
+    ...(['a.html', 'a.pptx'] as const).flatMap((out) =>
+      (
+        [
+          ['--steps', []],
+          ['--include-skipped', []],
+          ['--handout', ['2']],
+        ] as const
+      ).map(([flag, value]): [string, string[], string] => [
+        `${flag} with ${out}`,
+        ['export', 'a.koma', flag, ...value, '-o', out],
+        `${flag} is only supported for PDF output`,
+      ]),
+    ),
+    [
+      '--steps with --to png',
+      ['export', 'a.koma', '--to', 'png', '--steps', '-o', 'pngs'],
+      '--steps is only supported for PDF output',
+    ],
+    [
+      '--include-skipped with --to png',
+      ['export', 'a.koma', '--to', 'png', '--include-skipped', '-o', 'pngs'],
+      '--include-skipped is only supported for PDF output',
+    ],
     ['--browser without --layout', ['check', 'a.koma', '--browser', '/b'], '--layout'],
     ['a page size new does not know', ['new', 'b.koma', '--size', 'huge'], 'huge'],
     ['a pack output that is not .komadoc', ['pack', 'a.koma', '-o', 'a.zip'], '.komadoc'],

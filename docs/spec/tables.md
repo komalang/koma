@@ -20,7 +20,7 @@ Use GFM tables in body text. A standalone `[table src="assets/results.csv": Resu
   - Test: Unit and fixture coverage checks selection, save and reopen, export and preservation of data.
 - **TBL-005 (agreed)** Export an editable native PowerPoint table with cell text, alignment, bold headers and TBL-002 rules.
   - Test: Check PPTX rows and columns and verify manually in PowerPoint and Keynote.
-- **TBL-006 (agreed)** Edit Markdown cells directly on the canvas. Keep referenced CSV cells read-only and leave their data editable in the source file. Hide pipes and separator marks in the editing UI.
+- **TBL-006 (agreed)** Edit Markdown cells directly on the canvas. Keep referenced CSV cells read-only and leave their data editable in the source file; pressing to write one says so and points to Reload Data. Hide pipes and separator marks in the editing UI.
   - In an explicitly placed box, first click selects the box and double-click edits a cell. After extracting footnotes, an empty generated body wrapper with no source does not receive clicks or an empty hint. Preserve authored main slots, empty boxes, nonempty body and footnote interactions. Opening or closing alone writes no text or geometry. Cell changes remain undoable.
   - In body text, one click opens the clicked cell and retains other rendered cells (LYT-005). Cells accept inline Markdown, including emphasis and math.
   - Tab and Shift+Tab move forward and back. Enter moves down, adding a row at the end. Shift+Enter writes an in-cell `<br>`. Esc or a click outside closes the editor.

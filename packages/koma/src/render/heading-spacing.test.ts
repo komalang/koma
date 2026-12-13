@@ -31,7 +31,7 @@ describe('LANG-017: asymmetric vertical margins on local headings', () => {
 
   it('widens top margin to 1.35em immediately after a paragraph, list or display block', () => {
     const afterFlow = rule(
-      '.slide\n  :is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure, .grid)\n  + :is(h3, h4, h5, h6).heading',
+      '.slide\n  :is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure)\n  + :is(h3, h4, h5, h6).heading',
     )
     expect(afterFlow).toMatch(/margin-top: 1\.35em;/)
   })
@@ -77,8 +77,8 @@ describe('LANG-017: asymmetric vertical margins on local headings', () => {
   )
 
   const scope =
-    '.slide:not([data-document-type="article"], [data-document-type="poster"])\n  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)\n  > '
-  const DISPLAY = ':is(.math-display, pre, table, blockquote, .diagram, .figure, .grid)'
+    '.slide:not([data-document-type="article"], [data-document-type="poster"])\n  :not(li, figcaption, .koma-table-notes, .footnote, .figure, .koma-figure)\n  > '
+  const DISPLAY = ':is(.math-display, pre, table, blockquote, .diagram, .figure)'
   /** The declarations of the one rule whose selector list contains `selector`. */
   const ruleWith = (selector: string) => {
     const at = css.indexOf(`${selector}`)
@@ -94,7 +94,7 @@ describe('LANG-017: asymmetric vertical margins on local headings', () => {
     expect(rule('.slide :not(li) > :is(p, ul, ol, dl):has(+ :is(p, ul, ol, dl))')).toContain(
       'var(--list-item-gap',
     )
-    const gap = ruleWith(`${scope.replace(', .grid, .figure, .koma-figure', '')}:is(ul, ol, dl, `)
+    const gap = ruleWith(`${scope.replace(', .figure, .koma-figure', '')}:is(ul, ol, dl, `)
     expect(gap).toContain('var(--list-gap-share, 1)')
   })
 
@@ -116,7 +116,7 @@ describe('LANG-017: asymmetric vertical margins on local headings', () => {
     // A heading after a display block stands 1.35em off it, as after a paragraph.
     expect(
       rule(
-        '.slide\n  :is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure, .grid)\n  + :is(h3, h4, h5, h6).heading',
+        '.slide\n  :is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure)\n  + :is(h3, h4, h5, h6).heading',
       ),
     ).toMatch(/margin-top: 1\.35em;/)
     // The block gap closes up with the item gap from its wide value towards 0.35em.
@@ -153,12 +153,9 @@ describe('LANG-017: asymmetric vertical margins on local headings', () => {
     // Both ends are registered lengths, so their em is the box's, not a code block's or a table's.
     for (const name of ['--block-gap-wide', '--block-gap-tight'])
       expect(rule(`@property ${name}`)).toMatch(/syntax: "<length>";\s*inherits: true;/)
-    // A document or a poster keeps its kind's fixed value; a grid keeps the theme's gap.
+    // A document or a poster keeps its kind's fixed value.
     expect(rule('.slide,\n.slide :is(.koma, .slot, .box)')).toContain(
       '--block-gap-wide: var(--koma-block-gap);',
-    )
-    expect(rule('.slide .grid:not(:where(.koma[data-tag="table"]))')).toContain(
-      'gap: var(--koma-block-gap) var(--koma-column-gap, var(--koma-block-gap));',
     )
   })
 
@@ -169,18 +166,17 @@ describe('LANG-017: asymmetric vertical margins on local headings', () => {
     expect(css).not.toContain('var(--list-item-gap) * 1.5')
   })
 
-  it('LYT-017: (5) first children, grid and figure parts, and list items add no gap above', () => {
+  it('LYT-017: (5) first children, figure parts, and list items add no gap above', () => {
     // Every new top margin needs a block before it, inside a scope that leaves out items,
-    // captions, table notes, footnotes, and what a grid or figure holds.
+    // captions, table notes, footnotes, and what a figure holds.
     const tops = css.match(/[^{}]*\{[^}]*margin-top: (?:var\(--block-gap\)|max\()[^}]*/g) ?? []
     expect(tops.length).toBeGreaterThanOrEqual(3)
     for (const top of tops) {
       expect(top).toMatch(
-        /:not\(li, figcaption, \.koma-table-notes, \.footnote, \.grid, \.figure, \.koma-figure\)/,
+        /:not\(li, figcaption, \.koma-table-notes, \.footnote, \.figure, \.koma-figure\)/,
       )
       expect(top).toMatch(/\+ /)
     }
-    expect(rule('.slide .grid:not(:where(.koma[data-tag="table"])) > *')).toMatch(/margin: 0;/)
     expect(rule('.slide li > :is(p, ul, ol)')).toMatch(/margin: 0;/)
   })
 })
@@ -208,7 +204,7 @@ describe('PAGE-004 LANG-017: documents and posters keep fixed spacing, tightest 
     const above = Number(
       /margin-top: ([\d.]+)em;/.exec(
         rule(
-          '.slide\n  :is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure, .grid)\n  + :is(h3, h4, h5, h6).heading',
+          '.slide\n  :is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure)\n  + :is(h3, h4, h5, h6).heading',
         ),
       )?.[1],
     )
@@ -229,16 +225,14 @@ describe('PAGE-004 LANG-017: documents and posters keep fixed spacing, tightest 
 
   it('lets the block before a heading give up its margin, and a heading before a display block take the block gap', () => {
     const scope =
-      '.slide:is([data-document-type="article"], [data-document-type="poster"])\n  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)\n  > '
+      '.slide:is([data-document-type="article"], [data-document-type="poster"])\n  :not(li, figcaption, .koma-table-notes, .footnote, .figure, .koma-figure)\n  > '
     expect(
       rule(
-        `${scope}:is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure, .grid):has(\n    + .heading\n  )`,
+        `${scope}:is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure):has(+ .heading)`,
       ),
     ).toMatch(/margin-bottom: 0;/)
     expect(
-      rule(
-        `${scope}.heading:has(+ :is(.math-display, pre, table, blockquote, .diagram, .figure, .grid))`,
-      ),
+      rule(`${scope}.heading:has(+ :is(.math-display, pre, table, blockquote, .diagram, .figure))`),
     ).toMatch(/margin-bottom: var\(--block-gap\);/)
   })
 })

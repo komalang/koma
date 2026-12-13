@@ -64,8 +64,14 @@ describe('TBL-008: table styles', () => {
     )
   })
 
-  it('TBL-008: a [table.grid] is not laid out as the old grid of blocks', () => {
-    expect(css).toContain('.slide .grid:not(:where(.koma[data-tag="table"])) {')
+  it('TBL-008: `grid` is a table style alone, which no other rule of the page reads', () => {
+    // Every `.grid` in the page's CSS is a table's, so a [table.grid] is neither laid out as a
+    // grid of blocks nor spaced as a display block of its own, as a plain [table] is not.
+    const uses = [...css.matchAll(/\.grid(?![\w-])/g)].map((match) =>
+      css.slice(Math.max(0, (match.index ?? 0) - 24), (match.index ?? 0) + 5),
+    )
+    expect(uses.length).toBeGreaterThan(0)
+    for (const use of uses) expect(use).toMatch(/\.koma\[data-tag="table"\]\.grid$/)
   })
 
   it('TBL-008: each style is drawn from the theme’s tokens, which a theme may set', () => {

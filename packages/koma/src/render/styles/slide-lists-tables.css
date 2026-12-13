@@ -229,7 +229,7 @@
 }
 
 .slide
-  :is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure, .grid)
+  :is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure)
   + :is(h3, h4, h5, h6).heading {
   margin-top: 1.35em;
 }
@@ -237,56 +237,52 @@
 /*
  * Slide text is set apart three ways, closed up together by fitting's `--list-gap-share`
  * (LANG-017, LYT-017): a heading by its own gap, paragraphs and lists by the items' gap, display
- * blocks (math, code, tables, quotes, diagrams, figures, grids) by the block gap above and below,
+ * blocks (math, code, tables, quotes, diagrams, figures) by the block gap above and below,
  * the larger where a list meets one. The block before a gap gives up its own margin, so nothing
  * adds up where margins do not collapse, as in a column's flex. Captions, table notes,
- * footnotes, documents, posters and the parts of a grid or figure keep their own spacing.
+ * footnotes, documents, posters and the parts of a figure keep their own spacing.
  */
 .slide:not([data-document-type="article"], [data-document-type="poster"])
-  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
+  :not(li, figcaption, .koma-table-notes, .footnote, .figure, .koma-figure)
   > *
-  + :is(.math-display, pre, table, blockquote, .diagram, .figure, .grid) {
+  + :is(.math-display, pre, table, blockquote, .diagram, .figure) {
   margin-top: var(--block-gap);
 }
 
 .slide:not([data-document-type="article"], [data-document-type="poster"])
-  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
+  :not(li, figcaption, .koma-table-notes, .footnote, .figure, .koma-figure)
   > .heading
   + .math-display {
   margin-top: var(--heading-math-gap);
 }
 
 .slide:not([data-document-type="article"], [data-document-type="poster"])
-  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
+  :not(li, figcaption, .koma-table-notes, .footnote, .figure, .koma-figure)
   > :is(ul, ol, dl)
-  + :is(.math-display, pre, table, blockquote, .diagram, .figure, .grid),
+  + :is(.math-display, pre, table, blockquote, .diagram, .figure),
 .slide:not([data-document-type="article"], [data-document-type="poster"])
-  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
-  > :is(.math-display, pre, table, blockquote, .diagram, .figure, .grid)
+  :not(li, figcaption, .koma-table-notes, .footnote, .figure, .koma-figure)
+  > :is(.math-display, pre, table, blockquote, .diagram, .figure)
   + :is(ul, ol, dl) {
   margin-top: max(var(--list-item-gap), var(--block-gap));
 }
 
 .slide:not([data-document-type="article"], [data-document-type="poster"])
-  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
+  :not(li, figcaption, .koma-table-notes, .footnote, .figure, .koma-figure)
   > .heading
   + :is(ul, ol, dl) {
   margin-top: max(var(--koma-local-heading-gap, 0.4em), var(--list-item-gap));
 }
 
 .slide:not([data-document-type="article"], [data-document-type="poster"])
-  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
-  > :has(+ :is(.math-display, pre, table, blockquote, .diagram, .figure, .grid)),
+  :not(li, figcaption, .koma-table-notes, .footnote, .figure, .koma-figure)
+  > :has(+ :is(.math-display, pre, table, blockquote, .diagram, .figure)),
 .slide:not([data-document-type="article"], [data-document-type="poster"])
-  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
-  > :is(.math-display, pre, table, blockquote, .diagram, .figure, .grid, .heading):has(
-    + :is(ul, ol, dl)
-  ),
+  :not(li, figcaption, .koma-table-notes, .footnote, .figure, .koma-figure)
+  > :is(.math-display, pre, table, blockquote, .diagram, .figure, .heading):has(+ :is(ul, ol, dl)),
 .slide:not([data-document-type="article"], [data-document-type="poster"])
-  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
-  > :is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure, .grid):has(
-    + .heading
-  ) {
+  :not(li, figcaption, .koma-table-notes, .footnote, .figure, .koma-figure)
+  > :is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure):has(+ .heading) {
   margin-bottom: 0;
 }
 
@@ -298,16 +294,14 @@
  * collapse, as in a column's flex.
  */
 .slide:is([data-document-type="article"], [data-document-type="poster"])
-  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
-  > :is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure, .grid):has(
-    + .heading
-  ) {
+  :not(li, figcaption, .koma-table-notes, .footnote, .figure, .koma-figure)
+  > :is(p, ul, ol, dl, .math-display, pre, table, blockquote, .diagram, .figure):has(+ .heading) {
   margin-bottom: 0;
 }
 
 .slide:is([data-document-type="article"], [data-document-type="poster"])
-  :not(li, figcaption, .koma-table-notes, .footnote, .grid, .figure, .koma-figure)
-  > .heading:has(+ :is(.math-display, pre, table, blockquote, .diagram, .figure, .grid)) {
+  :not(li, figcaption, .koma-table-notes, .footnote, .figure, .koma-figure)
+  > .heading:has(+ :is(.math-display, pre, table, blockquote, .diagram, .figure)) {
   margin-bottom: var(--block-gap);
 }
 

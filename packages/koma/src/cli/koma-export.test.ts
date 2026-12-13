@@ -24,6 +24,28 @@ describe('koma, the command line (ADR-0019)', () => {
     expect(await run(['export', 'a.koma', '-o', 'x.pdf', '--pages', '1'], e)).toBe(2)
   })
 
+  it('CLI-007, EXP-001: export --steps asks the PDF for a page per build stage, alone or with a handout', async () => {
+    const t = env({ 'a.koma': TIDY })
+    const x = exporting({ bytes: new TextEncoder().encode('%PDF-1.7') })
+    const e = { ...t.e, exportDeck: x.exportDeck }
+    expect(await run(['export', 'a.koma', '-o', 'plain.pdf'], e)).toBe(0)
+    expect(await run(['export', 'a.koma', '-o', 'built.pdf', '--steps'], e)).toBe(0)
+    expect(
+      await run(['export', 'a.koma', '--to', 'pdf', '-o', 'h.pdf', '--steps', '--handout', '4'], e),
+    ).toBe(0)
+    expect(x.jobs[0]).not.toHaveProperty('includeSteps')
+    expect(x.jobs[1]).toMatchObject({ to: 'pdf', includeSteps: true })
+    expect(x.jobs[2]).toMatchObject({ to: 'pdf', includeSteps: true, pdfLayout: 'handout-4' })
+    for (const argv of [
+      ['-o', 'a.html'],
+      ['-o', 'a.pptx'],
+      ['--to', 'png', '-o', 'pngs'],
+    ])
+      expect(await run(['export', 'a.koma', '--steps', ...argv], e)).toBe(2)
+    expect(x.jobs).toHaveLength(3)
+    expect(t.err()).toContain('--steps is only supported for PDF output')
+  })
+
   it('reports the static animation advisory while still writing the export', async () => {
     const t = env({ 'a.koma': CLEAN })
     const x = exporting({

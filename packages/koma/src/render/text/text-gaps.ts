@@ -52,8 +52,8 @@ function hasHeadingListGaps(slot: HTMLElement) {
 }
 
 /** Display blocks, set apart from their neighbours by the block gap. */
-const DISPLAY_BLOCKS = '.math-display, pre, table, blockquote, .diagram, .figure, .grid'
-const FIXED_BLOCK_PARENTS = `${FIXED_GAP_PARENTS}, .grid, .figure, .koma-figure`
+const DISPLAY_BLOCKS = '.math-display, pre, table, blockquote, .diagram, .figure'
+const FIXED_BLOCK_PARENTS = `${FIXED_GAP_PARENTS}, .figure, .koma-figure`
 
 /** Whether a display block on a slide has a neighbour it is set apart from (LANG-017). */
 function hasBlockGaps(slot: HTMLElement, style: CSSStyleDeclaration) {

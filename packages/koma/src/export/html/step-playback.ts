@@ -2,15 +2,21 @@
  * Step plan, box/code reveal, and Web Animations API entrance playback helpers inlined into
  * the standalone HTML player (EXP-004, FMT-016, CODE-004, LANG-045).
  */
-import { drawnSteps, revealBoxes, revealCode, revealed } from '../../render/motion/step-reveal'
+import {
+  drawnSteps,
+  revealBoxes,
+  revealCode,
+  revealed,
+  stepCount,
+} from '../../render/motion/step-reveal'
 
 export const STEP_PLAYBACK_JS = `
   const drawnSteps = (${drawnSteps.toString()})
+  const stepCount = (${stepCount.toString()})
   const buildPlan = (slide) => {
     if (!interactiveSteps || !slide) return { boxes: [], code: [], total: 0 }
     const { boxes, code } = drawnSteps(slide)
-    const total = boxes.length + code.reduce((sum, steps) => sum + steps - 1, 0)
-    return { boxes, code, total }
+    return { boxes, code, total: stepCount({ boxes, code }) }
   }
   const plans = slides.map(buildPlan)
   const planOf = (index) => plans[index] || { boxes: [], code: [], total: 0 }

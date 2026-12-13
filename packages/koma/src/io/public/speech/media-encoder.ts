@@ -7,7 +7,7 @@ import { promisify } from 'node:util'
 import { SPEECH_SPEEDS, type SpeechPart } from '../../../core/notes/speech-plan'
 import type { TalkTiming } from '../../../core/notes/talk-plan'
 import { ffMetadata, MEDIA_SAMPLE_RATE, type MediaChapter, mediaTiming } from './media-timeline'
-import { type MediaEncodeRequest, mediaPngName } from './media-types'
+import { type MediaEncodeRequest, type MediaProgress, mediaPngName } from './media-types'
 import { SpeechRefusal } from './providers'
 import { runSpeech } from './service'
 import { atomicSpeechFile, readSpeechSettings, type SpeechDirectories } from './storage'
@@ -27,17 +27,51 @@ export function mediaError(error: unknown) {
   return error instanceof MediaError ? { code: error.code } : undefined
 }
 
-async function ffmpeg(request: MediaEncodeRequest, args: readonly string[], signal: AbortSignal) {
+/** The seconds of output an `ffmpeg -progress` block reports, from its `out_time_us` line. */
+export function progressSeconds(block: string): number | undefined {
+  const found = [...block.matchAll(/^out_time_us=(\d+)\s*$/gm)].at(-1)
+  return found ? Number(found[1]) / 1_000_000 : undefined
+}
+
+/**
+ * Runs the encoder. With `written`, it reports the seconds of output written so far, read from
+ * its own `-progress` lines on stdout.
+ */
+async function ffmpeg(
+  request: MediaEncodeRequest,
+  args: readonly string[],
+  signal: AbortSignal,
+  written?: (seconds: number) => void,
+) {
   try {
-    return await runFile(
+    const run = runFile(
       request.encoder,
-      ['-nostdin', '-hide_banner', '-loglevel', 'error', ...args],
+      [
+        '-nostdin',
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        ...(written ? ['-progress', 'pipe:1', '-nostats'] : []),
+        ...args,
+      ],
       {
         cwd: request.folder,
         signal,
-        maxBuffer: 128 * 1024,
+        // About 300 bytes of progress every half second: room for hours of encoding.
+        maxBuffer: written ? 16 * 1024 * 1024 : 128 * 1024,
       },
     )
+    if (written) {
+      let rest = ''
+      run.child.stdout?.on('data', (chunk: Buffer | string) => {
+        const text = rest + chunk.toString()
+        const end = text.lastIndexOf('\n')
+        rest = text.slice(end + 1)
+        const seconds = progressSeconds(text.slice(0, end + 1))
+        if (seconds !== undefined) written(seconds)
+      })
+    }
+    return await run
   } catch (error) {
     signal.throwIfAborted()
     throw new MediaError((error as NodeJS.ErrnoException).code === 'ENOENT' ? 'encoder' : 'encode')
@@ -61,6 +95,7 @@ async function sourceAudio(
   sections: readonly (readonly SpeechPart[])[],
   dirs: SpeechDirectories,
   signal: AbortSignal,
+  progress: (update: MediaProgress) => void,
 ) {
   const config = join(request.folder, 'voice')
   const settings = await readSpeechSettings(dirs.config)
@@ -71,6 +106,7 @@ async function sourceAudio(
       const frame = await stat(join(request.folder, mediaPngName(index))).catch(() => undefined)
       if (!frame?.isFile() || frame.size === 0) throw new MediaError('frames')
     }
+  progress({ stage: 'audio', current: 0, total: sections.length })
   for (const [index, parts] of sections.entries()) {
     signal.throwIfAborted()
     const result = await runSpeech(
@@ -87,6 +123,7 @@ async function sourceAudio(
         Buffer.from(result.wav, 'base64'),
         { mode: 0o600 },
       )
+    progress({ stage: 'audio', current: index + 1, total: sections.length })
   }
   return seconds
 }
@@ -144,11 +181,15 @@ async function joinAudio(request: MediaEncodeRequest, timing: TalkTiming, signal
   await silence(written, timing.length)
 }
 
-/** Called by the native worker after the document window has chosen the output file. */
+/**
+ * Called by the native worker after the document window has chosen the output file. `progress`
+ * hears each section of audio generated, then the encoding and the share of it written.
+ */
 export async function encodeMedia(
   request: MediaEncodeRequest,
   dirs: SpeechDirectories,
   signal: AbortSignal,
+  progress: (update: MediaProgress) => void = () => {},
 ) {
   if (
     !['m4a', 'mp4'].includes(request.format) ||
@@ -169,8 +210,9 @@ export async function encodeMedia(
   }
   const plan = checkedTalk(request.pages)
   const sections = talkSections(plan)
-  const seconds = await sourceAudio(request, sections, dirs, signal)
+  const seconds = await sourceAudio(request, sections, dirs, signal, progress)
   if (!seconds.some((time) => time > 0)) throw new MediaError('empty')
+  progress({ stage: 'encode' })
   const samples = await tempoAudio(request, seconds, signal)
   const timing = mediaTiming(plan, samples, request.speed)
   const chapters = timing.pages
@@ -183,6 +225,11 @@ export async function encodeMedia(
     ),
     { mode: 0o600 },
   )
+  const duration = (chapters.at(-1)?.end ?? 0) / MEDIA_SAMPLE_RATE
+  const written = (seconds: number) => {
+    if (duration > 0)
+      progress({ stage: 'encode', fraction: Math.max(0, Math.min(1, seconds / duration)) })
+  }
   const input = ['-f', 's16le', '-ar', String(MEDIA_SAMPLE_RATE), '-ac', '1', '-i', 'speech.pcm']
   const audioOptions = ['-c:a', 'aac', '-b:a', AUDIO_BIT_RATE, '-movflags', '+faststart']
   if (request.format === 'm4a') {
@@ -202,10 +249,10 @@ export async function encodeMedia(
         'output.m4a',
       ],
       signal,
+      written,
     )
   } else {
     await writeFile(join(request.folder, 'slides.txt'), videoScript(chapters), { mode: 0o600 })
-    const duration = (chapters.at(-1)?.end ?? 0) / MEDIA_SAMPLE_RATE
     await ffmpeg(
       request,
       [
@@ -242,8 +289,9 @@ export async function encodeMedia(
         'output.mp4',
       ],
       signal,
+      written,
     )
   }
   signal.throwIfAborted()
-  return { seconds: (chapters.at(-1)?.end ?? 0) / MEDIA_SAMPLE_RATE, chapters: chapters.length }
+  return { seconds: duration, chapters: chapters.length }
 }

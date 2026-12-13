@@ -20,6 +20,11 @@
   contain: size;
 }
 
+/* A build not reached on this page keeps its place, unseen, as when presenting (FMT-016, EXP-001). */
+.print-deck .step-hidden {
+  visibility: hidden;
+}
+
 @media print {
   html,
   body {

@@ -77,6 +77,16 @@
   padding-inline-start: var(--koma-list-indent);
 }
 
+/*
+ * A quote is set off by a quiet rule along its start edge, its lines and their written lines in
+ * an editor alike (BOX-011, ADR-0013).
+ */
+.slide blockquote,
+:is(.slide, .box-editor) .cm-line.md-quote {
+  border-inline-start: 0.2em solid var(--koma-muted);
+  padding-inline-start: 0.8em;
+}
+
 /* A gap after the marker, as wide as the item has while it is written (LYT-005). */
 .slide li {
   padding-inline-start: 0.3em;
@@ -128,6 +138,11 @@
 
 .slide dt {
   grid-column: 1;
+}
+
+/* A term is bold, drawn or written in an editor (ADR-0013). */
+.slide dt,
+:is(.slide, .box-editor) .cm-line.md-dt {
   font-weight: 700;
 }
 
@@ -140,7 +155,12 @@
   margin-top: calc(var(--list-item-gap) / 2);
 }
 
-.slide .stack-terms dd {
+/*
+ * Stacked under its term, a description is indented. Written in an editor, line by line, it is
+ * always stacked so, its `: ` and the indent of its next lines hidden (BOX-011, ADR-0013).
+ */
+.slide .stack-terms dd,
+:is(.slide, .box-editor) .cm-line.md-dd {
   margin-inline-start: var(--koma-list-indent);
 }
 
@@ -392,14 +412,14 @@
     .slide .koma-content,
     .slide .koma-page-flow
   )
-  > :is(.koma, .koma-split, table, .figure, .grid):not([data-slot], [data-free])
+  > :is(.koma, .koma-split, table, .figure):not([data-slot], [data-free])
   + *:not([data-slot], [data-free]),
 :is(
     .slide .koma:not([data-tag="figure"], [data-tag="table"], .line),
     .slide .koma-content,
     .slide .koma-page-flow
   )
-  > :is(.koma, .koma-split, table, .figure, .grid):not([data-slot], [data-free])
+  > :is(.koma, .koma-split, table, .figure):not([data-slot], [data-free])
   + [data-free]
   + *:not([data-slot], [data-free]),
 :is(
@@ -408,7 +428,7 @@
     .slide .koma-page-flow
   )
   > *:not([data-slot], [data-free])
-  ~ :is(.koma, .koma-split, table, .figure, .grid):not([data-slot], [data-free]) {
+  ~ :is(.koma, .koma-split, table, .figure):not([data-slot], [data-free]) {
   margin-top: calc(
     var(--koma-flow-between, max(var(--koma-flow-gap), var(--koma-style-pad-block, 0px))) +
     var(--koma-margin-prev, 0px) +
@@ -447,14 +467,14 @@
     .slide .koma-page-flow
   )
   > *:not([data-slot], [data-free]):has(
-    + :is(.koma, .koma-split, table, .figure, .grid):not([data-slot], [data-free])
+    + :is(.koma, .koma-split, table, .figure):not([data-slot], [data-free])
   ),
 :is(
     .slide .koma:not([data-tag="figure"], [data-tag="table"], .line),
     .slide .koma-content,
     .slide .koma-page-flow
   )
-  > :is(.koma, .koma-split, table, .figure, .grid):not([data-slot], [data-free]):has(
+  > :is(.koma, .koma-split, table, .figure):not([data-slot], [data-free]):has(
     + *:not([data-slot], [data-free])
   ) {
   margin-bottom: 0;
