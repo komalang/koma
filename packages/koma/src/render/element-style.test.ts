@@ -5,7 +5,7 @@ import { renderSlide } from './slide'
 
 it('draws safe element appearance and diagnoses unsupported declarations without losing the source', () => {
   const source =
-    '[box#sample x=10% y=20% style="color: red; border-width: 2px; position: fixed": Example]\n'
+    '[box #sample x=10% y=20% style="color: red; border-width: 2px; position: fixed": Example]\n'
   const deck = buildDeck(source, undefined)
   expect(
     deck.findings.some(

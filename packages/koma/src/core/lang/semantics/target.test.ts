@@ -4,7 +4,7 @@ import { text } from '../tree'
 import { sourceTargetsAt } from './target'
 
 const TALK =
-  '===\ntitle: Talk\n===\n\n+++\n\n[title: Why echoes]\n[box#memo x=60% y=70% w=30%: Check]\n[box.tint x=10% y=70% w=30%: First]\n[box.tint x=35% y=70% w=20%: Second]\n\n+++\n\n[title: Thanks]\n[box#memo x=5% y=5% w=10%: Again]\n'
+  '===\ntitle: Talk\n===\n\n+++\n\n[title: Why echoes]\n[box #memo x=60% y=70% w=30%: Check]\n[box .tint x=10% y=70% w=30%: First]\n[box .tint x=35% y=70% w=20%: Second]\n\n+++\n\n[title: Thanks]\n[box #memo x=5% y=5% w=10%: Again]\n'
 
 const tree = readText(TALK).tree
 const said = (target: Parameters<typeof sourceTargetsAt>[1]) =>
@@ -43,7 +43,7 @@ describe('the komas a target names (ADR-0020, LANG-016)', () => {
     )
     expect(words(mixed, { page: 1, name: 'box', nth: 2 })[0]).toContain('two')
     // A koma written inside another stays inside it: only the page's own are counted.
-    const nested = page('[box#outer x=5% y=5% w=50% h=50%:\n[box: inner]\n]')
+    const nested = page('[box #outer x=5% y=5% w=50% h=50%:\n[box: inner]\n]')
     expect(sourceTargetsAt(nested, { page: 1, name: 'box' }).map((k) => text(k, 'id'))).toEqual([
       'outer',
     ])

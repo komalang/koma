@@ -5,7 +5,7 @@ import { renderSlide } from './slide'
 
 // A page of Koma text with headings in the body and in a free box (LANG-011, LANG-017).
 const KOMA =
-  '===\ntitle: Moths\nsize: 16:9\n===\n\n+++\n[label: Moths at night]\n[title: Results]\n[subtitle: A summer of counts]\n[main:\n# Counts\nWarm lamps drew fewer moths.\n\n## By week\nEvery week agreed.\n]\n\n[box.tint x=60% y=60% w=30%:\n# Note\nThe numbers are made up.\n]\n'
+  '===\ntitle: Moths\nsize: 16:9\n===\n\n+++\n[label: Moths at night]\n[title: Results]\n[subtitle: A summer of counts]\n[main:\n# Counts\nWarm lamps drew fewer moths.\n\n## By week\nEvery week agreed.\n]\n\n[box .tint x=60% y=60% w=30%:\n# Note\nThe numbers are made up.\n]\n'
 
 function drawPage() {
   const slide = buildKomaDeck(KOMA).slides[0]

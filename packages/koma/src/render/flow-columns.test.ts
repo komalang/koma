@@ -14,7 +14,7 @@ function page(source: string): HTMLElement {
 
 it('LANG-023: columns in a flow are as tall as what they hold; rows alone share their parent', () => {
   // Columns, with or without what follows, never fill their frame: what follows comes right below.
-  const columns = page('[title: T]\n[main:\n  [col.tint: A]\n  [col.tint: B]\n  After.\n]\n')
+  const columns = page('[title: T]\n[main:\n  [col .tint: A]\n  [col .tint: B]\n  After.\n]\n')
   expect(columns.querySelector('.koma-split[data-axis="x"]')?.hasAttribute('data-fill')).toBe(false)
   const alone = page('[title: T]\n[main:\n  [col: A]\n  [col: B]\n]\n')
   expect(alone.querySelector('.koma-split[data-axis="x"]')?.hasAttribute('data-fill')).toBe(false)
@@ -22,13 +22,13 @@ it('LANG-023: columns in a flow are as tall as what they hold; rows alone share 
   const rows = page('[title: T]\n[main:\n  [row: Upper]\n  [row: Lower]\n]\n')
   expect(rows.querySelector('.koma-split[data-axis="y"]')?.hasAttribute('data-fill')).toBe(true)
   const shared = page(
-    '[title: T]\n[main:\n  [box.bar: Lead]\n  [row:\n    [col: A]\n    [col: B]\n  ]\n  [box.tint: After]\n]\n',
+    '[title: T]\n[main:\n  [box .bar: Lead]\n  [row:\n    [col: A]\n    [col: B]\n  ]\n  [box .tint: After]\n]\n',
   )
   expect(shared.querySelector('.koma-split[data-axis="y"]')?.hasAttribute('data-fill')).toBe(false)
 })
 
 it('LANG-023: columns in an element whose height the file writes fill that height', () => {
-  const host = page('[box#fixed h=400px:\n  [col: A]\n  [col: B]\n]\n')
+  const host = page('[box #fixed h=400px:\n  [col: A]\n  [col: B]\n]\n')
   expect(host.querySelector('#fixed .koma-split[data-axis="x"]')?.getAttribute('data-fill')).toBe(
     'room',
   )
@@ -39,14 +39,14 @@ it('LANG-023: columns in an element whose height the file writes fill that heigh
 
 it('LANG-023, LANG-008: an element placed with x or y is out of the flow and marked so', () => {
   // The gap is kept between flow neighbours only; a placed element neither takes nor sets one.
-  const host = page('[main:\n  [box#placed x=10% y=20%: Placed]\n  [box#flow: Flow]\n]\n')
+  const host = page('[main:\n  [box #placed x=10% y=20%: Placed]\n  [box #flow: Flow]\n]\n')
   expect(host.querySelector('#placed')?.hasAttribute('data-free')).toBe(true)
   expect(host.querySelector('#flow')?.hasAttribute('data-free')).toBe(false)
 })
 
 it('LANG-039: a box alone in a column is not stretched by what the column holds', () => {
   const host = page(
-    '[title: T]\n[main:\n  [col:\n    [box#lone.outline: One line]\n  ]\n  [col:\n    [callout#note: C]\n  ]\n  [col:\n    [box#tinted style="background-color: #eef": Tinted]\n  ]\n  [col:\n    [box#written.tint style="height: 100%": Tall]\n  ]\n]\n',
+    '[title: T]\n[main:\n  [col:\n    [box #lone .outline: One line]\n  ]\n  [col:\n    [callout #note: C]\n  ]\n  [col:\n    [box #tinted style="background-color: #eef": Tinted]\n  ]\n  [col:\n    [box #written .tint style="height: 100%": Tall]\n  ]\n]\n',
   )
   for (const id of ['lone', 'note', 'tinted', 'written'])
     expect(host.querySelector(`#${id}`)?.hasAttribute('data-stretch'), id).toBe(false)

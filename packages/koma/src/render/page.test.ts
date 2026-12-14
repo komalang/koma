@@ -8,7 +8,7 @@ import { readBundledCss } from './read-css.test-util'
 import { renderSlide } from './slide'
 
 const research =
-  '===\ntitle: Spin echoes\nlang: en\n===\n\n+++\n\n[label: Background]\n[title: Why *echoes*]\n[main:\n  Explicit body text:\n\n  - one\n  - two\n]\n\n[box#n1.tint x=60% y=70% w=30%: A free note with $x^2$]\n"""\nNot drawn.\n"""\n\n+++\n\n[title: Two columns]\n[main:\n  [col weight=2:\n    ## Left\n    ![a figure](fig.png)\n  ]\n  [col: Right]\n]\n\n+++\n---\nlayout: cover\n---\n[title x=10% y=40% w=80% h=20%: Thanks]\n[subtitle: Questions]\n'
+  '===\ntitle: Spin echoes\nlang: en\n===\n\n+++\n\n[label: Background]\n[title: Why *echoes*]\n[main:\n  Explicit body text:\n\n  - one\n  - two\n]\n\n[box #n1 .tint x=60% y=70% w=30%: A free note with $x^2$]\n"""\nNot drawn.\n"""\n\n+++\n\n[title: Two columns]\n[main:\n  [col weight=2:\n    ## Left\n    ![a figure](fig.png)\n  ]\n  [col: Right]\n]\n\n+++\n---\nlayout: cover\n---\n[title x=10% y=40% w=80% h=20%: Thanks]\n[subtitle: Questions]\n'
 
 const slides = buildDeck(research, undefined).slides
 
@@ -137,7 +137,7 @@ layout: ${layout}
       [
         ['[label: Background]', '[label   :Background]  '],
         ['[title: Why *echoes*]', '[title   : Why *echoes*]'],
-        ['[box#n1.tint x=60% y=70% w=30%: A', '[box#n1.tint   x=60%\ty=70% w=30% : A'],
+        ['[box #n1 .tint x=60% y=70% w=30%: A', '[box #n1 .tint   x=60%\ty=70% w=30% : A'],
         ['+++\n---\nlayout: cover\n---', '+++\n---\nlayout: cover\n---'],
         ['[col weight=2', '[col   weight=2  '],
         ['[title x=10% y=40% w=80% h=20%: Thanks]', '[title x=10%  y=40% w=80% h=20% : Thanks]  '],
@@ -158,7 +158,7 @@ layout: ${layout}
 
   it('LANG-008: a koma inside another, written with x or y, is drawn there, in percent of it', () => {
     const page = buildDeck(
-      '+++\n\n[box#card x=10% y=10% w=40% h=40%:\n## Step\n[box#memo x=25% y=50% w=50% h=20%: Check]\n[box#flow: In the flow]\n]\n',
+      '+++\n\n[box #card x=10% y=10% w=40% h=40%:\n## Step\n[box #memo x=25% y=50% w=50% h=20%: Check]\n[box #flow: In the flow]\n]\n',
       undefined,
       {},
     ).slides[0]
@@ -186,7 +186,7 @@ layout: ${layout}
 
   it('LANG-004: a koma with nothing placed freely in it has no content box', () => {
     const page = buildDeck(
-      '+++\n\n[box#card x=10% y=10% w=40%:\n## Step\n[box#flow: In the flow]\n]\n',
+      '+++\n\n[box #card x=10% y=10% w=40%:\n## Step\n[box #flow: In the flow]\n]\n',
       undefined,
       {},
     ).slides[0]
@@ -276,7 +276,7 @@ describe('page numbers on Koma pages', () => {
 
 describe('Koma pages in HTML (LANG-017)', () => {
   const headings =
-    '===\ntitle: Moths\n===\n+++\n\n[label: Results]\n[title: Fewer under *warm* light]\n[subtitle: A summer of counts]\n[main:\n# Counts\nWarm lamps drew fewer moths.\n> # Quoted\n]\n[box x=50% y=50% w=40%:\n## By week\n[box.tint:\n# Note\n]\n]\n'
+    '===\ntitle: Moths\n===\n+++\n\n[label: Results]\n[title: Fewer under *warm* light]\n[subtitle: A summer of counts]\n[main:\n# Counts\nWarm lamps drew fewer moths.\n> # Quoted\n]\n[box x=50% y=50% w=40%:\n## By week\n[box .tint:\n# Note\n]\n]\n'
   const page = renderSlide(buildDeck(headings, undefined).slides[0] ?? (undefined as never))
 
   /** The page's own elements, in the order they are drawn: tag, role and range. */
@@ -362,9 +362,9 @@ describe('Koma pages in HTML (LANG-017)', () => {
   it.each([
     'First\n\nSecond',
     '| A | B |\n| --- | --- |\n| 1 | 2 |',
-    'First\n[box#child: Nested]\nLast',
+    'First\n[box #child: Nested]\nLast',
   ])('LANG-017: complex title has no invalid semantic nesting or duplicated owner: %s', (body) => {
-    drawn(drawPage(`[title#outer:\n${body}\n]\n`))
+    drawn(drawPage(`[title #outer:\n${body}\n]\n`))
     expect(document.querySelectorAll('#outer')).toHaveLength(1)
     expect(document.querySelector('#outer')?.tagName).toBe('DIV')
     expect(document.querySelectorAll('h2, hgroup, p > div, p > ul')).toHaveLength(0)
@@ -426,7 +426,7 @@ describe('Koma pages in HTML (LANG-017)', () => {
 
   it('LANG-008: a koma with neither x nor y gives no place to what it holds', () => {
     const html = drawPage(
-      '+++\n---\nlayout: content\n---\n[box x=0 y=0:\n[box#outer:\n[box#inner: in]\n]\n]\n',
+      '+++\n---\nlayout: content\n---\n[box x=0 y=0:\n[box #outer:\n[box #inner: in]\n]\n]\n',
     )
     expect(styleOf(html, 'outer')).toEqual({})
     expect(styleOf(html, 'inner')).toEqual({})
@@ -471,7 +471,7 @@ it('BOX-001: canonical explicit-body images remain nontext without relying on re
 
 it('LANG-008, LAY-006: only image-only free boxes receive image geometry styling', () => {
   const source =
-    '[box#picture x=10% y=30% w=40%: ![a](a.svg)]\n[box#mixed x=5% y=5% w=40%: Caption ![a](a.svg)]\n[main: ![a](a.svg)]\n[box#parent x=5% y=5% w=80% h=80%:\n[box#child x=5% y=5% w=40%: ![a](a.svg)]\n]\n'
+    '[box #picture x=10% y=30% w=40%: ![a](a.svg)]\n[box #mixed x=5% y=5% w=40%: Caption ![a](a.svg)]\n[main: ![a](a.svg)]\n[box #parent x=5% y=5% w=80% h=80%:\n[box #child x=5% y=5% w=40%: ![a](a.svg)]\n]\n'
   const host = document.createElement('div')
   const slide = buildDeck(source, undefined).slides[0]
   if (!slide) throw new Error('Missing image fixture page')
@@ -533,7 +533,7 @@ it('LANG-004, FP-017: a box draws the padding written on one side over its paddi
 
 it('LYT-014: the cover draws an explicit figure without placing a legacy image', () => {
   const source =
-    '---\nlayout: cover\nimage: legacy-cover.png\n---\n[title: A fictional cover]\n[figure#photo src="cover-photo.png" alt="Fictional photograph": ]\n'
+    '---\nlayout: cover\nimage: legacy-cover.png\n---\n[title: A fictional cover]\n[figure #photo src="cover-photo.png" alt="Fictional photograph": ]\n'
   const slide = buildDeck(source, undefined).slides[0]
   if (!slide) throw new Error('Expected a cover page')
   const host = document.createElement('div')

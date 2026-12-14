@@ -86,7 +86,7 @@ describe('written forms reserved for later versions', () => {
     const fixed = fix ? source.slice(0, fix.from) + fix.insert + source.slice(fix.to) : source
     expect(fixed).toBe('+++\n\n[title: Koma]\n')
     expect(readText(fixed).findings).toEqual([])
-    const spaced = '+++\n\n  [box.tint x=1%   Kept  text]\n'
+    const spaced = '+++\n\n  [box .tint x=1%   Kept  text]\n'
     const again = readText(`[main:\n${spaced.slice(5)}]\n`).findings.find(
       (f) => f.code === 'missing-colon',
     )?.fix

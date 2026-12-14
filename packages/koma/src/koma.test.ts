@@ -20,7 +20,7 @@ function decks(dir: string): string[] {
 }
 
 describe('the language as a library (docs/distribution.md)', () => {
-  const messy = '===\ntitle: Talk\n===\n+++\n[title  : Why echoes]\n[box#memo x=60%: Check]\n'
+  const messy = '===\ntitle: Talk\n===\n+++\n[title  : Why echoes]\n[box #memo x=60%: Check]\n'
 
   it('CLI-011: parse gives the Koma AST with source positions', () => {
     const tree = parse(messy)
@@ -61,7 +61,7 @@ describe('REL-004: the 0.2 contracts for editors and external themes (AGE-1171)'
 
   it('LANG-019: formatEdits gives the changes format makes, whole or for a selection', () => {
     const sources = [
-      '===\ntitle: Talk\n===\n+++\n[title  : Why echoes]\n[box#memo x=60%: Check]\n',
+      '===\ntitle: Talk\n===\n+++\n[title  : Why echoes]\n[box #memo x=60%: Check]\n',
       '\ufeff+++\r\n[title  : 潮の名前 😀]\r\n[box  : Kelp]\r\n',
       '+++\r[title  : Lone CR]\r',
       worksheet('worksheet.koma'),
@@ -116,7 +116,7 @@ describe('REL-004: the declared library surface, packages/koma/index.d.ts', () =
     expectTypeOf(format).toMatchTypeOf<typeof Api.format>()
     expectTypeOf(formatEdits).toMatchTypeOf<typeof Api.formatEdits>()
     expectTypeOf<typeof AST_VERSION>().toEqualTypeOf<typeof Api.AST_VERSION>()
-    const tree: Api.Root = parse('+++\n[box#a x=(1, 2): Kelp]\n')
+    const tree: Api.Root = parse('+++\n[box #a x=(1, 2): Kelp]\n')
     expect(tree.children.map((child) => child.type)).toEqual(['page'])
   })
 })

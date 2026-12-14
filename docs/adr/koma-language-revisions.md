@@ -7,6 +7,7 @@ Current rules live in [Language](../spec/language.md), [Semantics](../spec/langu
 The language uses its current syntax. Once a compatibility bridge is retired, old forms receive ordinary diagnostics such as unknown setting or unknown at-rule. Formatting and automatic fixes preserve unsupported source instead of migrating it.
 
 - Automatic numbering changed from `@page-number { … }` to the reserved selector `page-number { … }`, including inside `@layout name { … }`. Use `page { … }` for pages. Both `@page-number` and `@slide` are unknown at-rules (LANG-026).
+- Koma 0.2 reads only the spaced tag form `[box #id .card:`. The joined 0.1 form is held and reported as `joined-tag`, with a fix and `scripts/migrate-0.2.mjs` ([Koma 0.2 language cleanup](koma-0-2-language-cleanup.md)).
 - Page timing uses `duration:`. The former `time:` emits `unknown-setting`. The alias, renamed-setting fix and automatic UI rewrite were removed (LANG-029, PRS-008).
 
 ## Attribute values

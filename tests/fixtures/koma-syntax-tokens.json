@@ -1,7 +1,7 @@
 [
   {
     "name": "selector-and-values",
-    "source": "[box#memo.card x=17% y=-2.5px weight=3 label=\"17%\" mode=fit: Payload]\n",
+    "source": "[box #memo .card x=17% y=-2.5px weight=3 label=\"17%\" mode=fit: Payload]\n",
     "tokens": [
       ["bracket", "["],
       ["name", "box"],
@@ -29,7 +29,7 @@
   },
   {
     "name": "unicode-multiline-and-unknown",
-    "source": "[box#測定.card x=0:\r\n  本文 😀\r\n]\r\n[box future=12zz title=\"日本語 😀\" decimal=.5: Next]\r\n",
+    "source": "[box #測定 .card x=0:\r\n  本文 😀\r\n]\r\n[box future=12zz title=\"日本語 😀\" decimal=.5: Next]\r\n",
     "tokens": [
       ["bracket", "["],
       ["name", "box"],
@@ -59,7 +59,7 @@
   },
   {
     "name": "settings-and-opaque-notes",
-    "source": "===\nname: \"17%\"\n===\n\"\"\"\n[box#ignored.card x=17%]\n\"\"\"\n[title: Payload]\n",
+    "source": "===\nname: \"17%\"\n===\n\"\"\"\n[box #ignored .card x=17%]\n\"\"\"\n[title: Payload]\n",
     "tokens": [
       ["front-rule", "==="],
       ["setting-key", "name"],
@@ -67,7 +67,7 @@
       ["setting-string", "\"17%\""],
       ["front-rule", "==="],
       ["notes-rule", "\"\"\""],
-      ["notes", "[box#ignored.card x=17%]"],
+      ["notes", "[box #ignored .card x=17%]"],
       ["notes-rule", "\"\"\""],
       ["bracket", "["],
       ["name", "title"],

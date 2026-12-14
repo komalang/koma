@@ -19,7 +19,7 @@ function renderHost(
 describe('LANG-034: shown elements inside [figure] render into .koma-figure-media', () => {
   it('LANG-034: renders [diagram] inside [figure] into .koma-figure-media and keeps caption in figcaption', () => {
     const source = [
-      '[figure#flow x=10% y=10% w=60% h=50%:',
+      '[figure #flow x=10% y=10% w=60% h=50%:',
       '  [diagram:',
       '    graph LR',
       '      A --> B',
@@ -88,13 +88,26 @@ describe('LANG-034: shown elements inside [figure] render into .koma-figure-medi
     expect(caption?.querySelector('.koma[data-tag="code"]')).toBeNull()
   })
 
-  it('LANG-034: preserves captions written before and after a shown element in written order', () => {
-    const source = [
+  it('LANG-034: holds a figure whose caption is split, and draws a caption written in one run', () => {
+    const split = [
       '[figure x=10% y=10% w=60%:',
       '  Lead caption',
       '  [math:',
       '    a^2 + b^2 = c^2',
       '  ]',
+      '  Trailing caption',
+      ']',
+      '',
+    ].join('\n')
+    expect(renderHost(split).querySelector('figure, .koma-figure-media')).toBeNull()
+    // The fix of figure-caption-split: the caption after what is shown, its parts as paragraphs.
+    const source = [
+      '[figure x=10% y=10% w=60%:',
+      '  [math:',
+      '    a^2 + b^2 = c^2',
+      '  ]',
+      '  Lead caption',
+      '',
       '  Trailing caption',
       ']',
       '',
@@ -147,7 +160,7 @@ describe('LANG-034: shown elements inside [figure] render into .koma-figure-medi
 
   it('LANG-034: preserves existing [image] figure rendering, crop, and caption', () => {
     const source = [
-      '[figure#pic x=10% y=10% w=40% h=40%:',
+      '[figure #pic x=10% y=10% w=40% h=40%:',
       '  [image src="assets/sample.svg" alt="Sample plot" crop=(0, 0, 10%, 0):]',
       '  Image caption',
       ']',
@@ -184,7 +197,7 @@ describe('LANG-034: shown elements inside [figure] render into .koma-figure-medi
     expect(host.querySelector('figcaption .koma-chart')).toBeNull()
   })
 
-  it('LANG-034: keeps [table] outside shown figure media and preserves standalone [table]', () => {
+  it('LANG-034: draws no [table] in a figure, which is not shown there, and keeps its caption', () => {
     const figureWithTable = [
       '[figure x=10% y=10% w=60%:',
       '  [table:',
@@ -199,7 +212,8 @@ describe('LANG-034: shown elements inside [figure] render into .koma-figure-medi
     const host = renderHost(figureWithTable)
     const media = host.querySelector('.koma-figure-media')
     expect(media?.innerHTML).toBe('')
-    expect(host.querySelector('figcaption .koma[data-tag="table"] table')).not.toBeNull()
+    expect(host.querySelector('.koma[data-tag="table"], table')).toBeNull()
+    expect(host.querySelector('figcaption')?.textContent?.trim()).toBe('Caption')
   })
 
   it('LANG-034: keeps both [image] and a shown element in .koma-figure-media when both are present', () => {

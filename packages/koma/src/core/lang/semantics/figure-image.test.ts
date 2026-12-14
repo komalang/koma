@@ -45,7 +45,7 @@ function fixed(src: string, code: string): string {
 describe('LANG-034: a figure holds what it shows and its caption; the picture is an [image]', () => {
   it('LANG-034: a figure reads its [image] as its picture and the rest as its caption', () => {
     const src =
-      '[figure#decay x=10% w=40%:\n  [image src="assets/decay.svg" alt="Three rooms" crop=(0, 0, 10%, 0):]\n  Level after the *pop*\n]\n'
+      '[figure #decay x=10% w=40%:\n  [image src="assets/decay.svg" alt="Three rooms" crop=(0, 0, 10%, 0):]\n  Level after the *pop*\n]\n'
     const n = figure(src)
     expect(parts(n)).toEqual({
       src: 'assets/decay.svg',
@@ -61,13 +61,34 @@ describe('LANG-034: a figure holds what it shows and its caption; the picture is
     expect(codes(src)).toEqual([])
   })
 
-  it('LANG-034: caption lines before and after the picture are one caption in the order written', () => {
+  it('LANG-034: a caption is one run of text, before or after what is shown', () => {
+    for (const src of [
+      '[figure:\n  Before\n\n  - one\n  - two\n  [image src="a.svg":]\n]\n',
+      '[figure:\n  [image src="a.svg":]\n  After\n\n  $$\n  x\n  $$\n]\n',
+      // A run between two pictures is one run too.
+      '[figure:\n  [image src="a.svg":]\n  Between\n  [image src="b.svg":]\n]\n',
+    ]) {
+      expect(codes(src), src).toEqual([])
+      expect(parts(figure(src)).caption.length, src).toBeGreaterThan(0)
+    }
+  })
+
+  it('LANG-034: a caption written on both sides of what is shown is held with its figure and said', () => {
     const src = '[figure:\n  Before\n  [image src="a.svg":]\n  after\n]\n'
-    const n = figure(src)
-    expect(parts(n).src).toBe('a.svg')
-    expect(parts(n).caption).toHaveLength(2)
-    expect(codes(src)).toEqual([])
+    expect(codes(src)).toEqual([['figure-caption-split', 'error', undefined]])
+    expect(() => figure(src)).toThrow()
     expect(formatted(src)).toBe(src)
+    expect(fixIsSafe('figure-caption-split')).toBe(false)
+    // The fix writes the caption after what is shown, the parts as paragraphs.
+    const fix = fixed(src, 'figure-caption-split')
+    expect(fix).toBe('[figure:\n  [image src="a.svg":]\n  Before\n\n  after\n]\n')
+    expect(codes(fix)).toEqual([])
+    expect(parts(figure(fix)).caption).toHaveLength(2)
+    // Line endings and what the figure shows stay as written.
+    const crlf = '[figure:\r\n  One\r\n  [math:\r\n    x\r\n  ]\r\n  Two\r\n]\r\n'
+    expect(fixed(crlf, 'figure-caption-split')).toBe(
+      '[figure:\r\n  [math:\r\n    x\r\n  ]\r\n  One\r\n\r\n  Two\r\n]\r\n',
+    )
   })
 
   it('LANG-034: an [image] alone draws as a figure with no caption', () => {
@@ -91,9 +112,13 @@ describe('LANG-034: a figure holds what it shows and its caption; the picture is
     ])
   })
 
-  it('LANG-034: another element in a figure is kept, drawn and said', () => {
+  it('LANG-034: another element in a figure is kept, not drawn, and said', () => {
     const src = '[figure:\n  [image src="a.svg":]\n  [box: Note]\n  Caption\n]\n'
-    expect(codes(src)).toEqual([['figure-child-unsupported', 'warning', 'box']])
+    expect(codes(src)).toEqual([['figure-child-unsupported', 'error', 'box']])
+    expect(
+      nodes(figure(src)).some((child) => isElement(child) && text(child, 'name') === 'box'),
+    ).toBe(false)
+    expect(parts(figure(src)).caption).toHaveLength(1)
     expect(codes('[figure:\n  [diagram:\n    graph LR\n  ]\n  Caption\n]\n')).toEqual([])
   })
 
@@ -166,7 +191,7 @@ describe('LANG-034: what a figure does not use is said, and what it uses is the 
   })
 
   it('LANG-034: an inner [image]’s id, step and place are said, not silently dropped', () => {
-    const src = '[figure:\n  [image#pic x=10% step=2 src="a.svg":]\n  Caption\n]\n'
+    const src = '[figure:\n  [image #pic x=10% step=2 src="a.svg":]\n  Caption\n]\n'
     expect(codes(src)).toEqual([
       ['figure-attribute-ignored', 'warning', 'id'],
       ['figure-attribute-ignored', 'warning', 'x'],

@@ -38,13 +38,13 @@ afterEach(() => {
 describe('LANG-041: a shape draws its outline and puts its text in the rectangle inside it', () => {
   it('marks the shape with its kind, and its corners come from radius alone', () => {
     const rect = html(
-      '[shape#a type=rect x=0 y=0 w=320px h=180px radius=16px style="border-radius: 4px": A]',
+      '[shape #a type=rect x=0 y=0 w=320px h=180px radius=16px style="border-radius: 4px": A]',
     )
     expect(rect).toMatch(/class="[^"]*\bshape shape-rect\b/)
     expect(rect).toContain('data-tag="shape"')
     expect(rect).toContain('border-radius:16px!important')
     expect(rect).not.toContain('border-radius: 4px')
-    const ellipse = html('[shape#b type=ellipse x=0 y=0 w=240px h=240px: B]')
+    const ellipse = html('[shape #b type=ellipse x=0 y=0 w=240px h=240px: B]')
     expect(ellipse).toMatch(/class="[^"]*\bshape shape-ellipse\b/)
     expect(ellipse).toContain('border-radius:50%!important')
     // A box is no shape, whatever its classes.
@@ -54,7 +54,7 @@ describe('LANG-041: a shape draws its outline and puts its text in the rectangle
   it('insets a rounded rectangle’s text by r × (1 − 1/√2), a radius in % of its shorter side', () => {
     const root = laidOut(
       html(
-        '[shape#a type=rect x=0 y=0 w=320px h=180px radius=20px: A]\n[shape#b type=rect x=0 y=200px w=320px h=180px radius=50%: B]',
+        '[shape #a type=rect x=0 y=0 w=320px h=180px radius=20px: A]\n[shape #b type=rect x=0 y=200px w=320px h=180px radius=50%: B]',
       ),
       { a: [320, 180], b: [320, 180] },
     )
@@ -75,7 +75,7 @@ describe('LANG-041: a shape draws its outline and puts its text in the rectangle
   it('puts an ellipse’s text in the rectangle inscribed in it, √2 times as tall when it grows', () => {
     const root = laidOut(
       html(
-        '[shape#a type=ellipse x=0 y=0 w=240px h=120px: A]\n[shape#b type=ellipse x=0 y=200px w=240px: B]',
+        '[shape #a type=ellipse x=0 y=0 w=240px h=120px: A]\n[shape #b type=ellipse x=0 y=200px w=240px: B]',
       ),
       { a: [240, 120], b: [240, 60] },
     )
@@ -91,7 +91,7 @@ describe('LANG-041: a shape draws its outline and puts its text in the rectangle
   })
 
   it('measures again from what is written, never from its last placing', () => {
-    const root = laidOut(html('[shape#a type=rect x=0 y=0 w=320px h=180px radius=20px: A]'), {
+    const root = laidOut(html('[shape #a type=rect x=0 y=0 w=320px h=180px radius=20px: A]'), {
       a: [320, 180],
     })
     placeShapeText([root])
@@ -103,7 +103,7 @@ describe('LANG-041: a shape draws its outline and puts its text in the rectangle
 
 describe('LANG-041: a rectangle grown to its text takes its radius from the height it ends with', () => {
   it('makes 50% a pill whose ends are half circles of the final height', () => {
-    const root = laidOut(html('[shape#p type=rect x=0 y=0 w=400px radius=50%: A]'), {
+    const root = laidOut(html('[shape #p type=rect x=0 y=0 w=400px radius=50%: A]'), {
       p: [400, 60],
     })
     placeShapeText([root])
@@ -121,14 +121,14 @@ describe('LANG-041: a shape centres its label by the glyphs it draws', () => {
   const flat = shapeCss.replace(/\s+/g, ' ')
 
   it('marks a paragraph that is one inline formula alone, and not one with words beside it', () => {
-    const alone = html('[shape#a type=ellipse x=0 y=0 w=120px h=120px: $\\mathrm{Q_A}$]')
+    const alone = html('[shape #a type=ellipse x=0 y=0 w=120px h=120px: $\\mathrm{Q_A}$]')
     expect(alone).toMatch(/<p[^>]*\bdata-math-only\b/)
-    const spaced = html('[shape#b type=ellipse x=0 y=0 w=120px h=120px:  $Q_A$  ]')
+    const spaced = html('[shape #b type=ellipse x=0 y=0 w=120px h=120px:  $Q_A$  ]')
     expect(spaced).toMatch(/<p[^>]*\bdata-math-only\b/)
-    const mixed = html('[shape#c type=rect x=0 y=0 w=240px h=120px: qubit $Q_A$]')
+    const mixed = html('[shape #c type=rect x=0 y=0 w=240px h=120px: qubit $Q_A$]')
     expect(mixed).toContain('math-render')
     expect(mixed).not.toContain('data-math-only')
-    expect(html('[shape#d type=rect x=0 y=0 w=240px h=120px: qubit]')).not.toContain(
+    expect(html('[shape #d type=rect x=0 y=0 w=240px h=120px: qubit]')).not.toContain(
       'data-math-only',
     )
   })

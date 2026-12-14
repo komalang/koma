@@ -352,6 +352,25 @@ function tagFromTokens(
   return tag
 }
 
+/**
+ * The standard words of a tag's first word that joins its name, `#id` and classes, as `box#id.card`
+ * (retired in 0.2, LANG-004): `['box', '#id', '.card']`. Undefined for a first word of one part.
+ */
+export function joinedSelector(first: string): string[] | undefined {
+  const sel = SELECTOR.exec(first)
+  if (!sel) return undefined
+  const [, name, id, classes = ''] = sel
+  const parts = [
+    name,
+    id,
+    ...classes
+      .split('.')
+      .filter(Boolean)
+      .map((part) => `.${part}`),
+  ].filter((part): part is string => !!part)
+  return parts.length > 1 ? parts : undefined
+}
+
 /** Whether a tag makes a koma (LANG-006): every element ends its tag with `:`. */
 export const makesKoma = (h: Tag): boolean => h.colon
 

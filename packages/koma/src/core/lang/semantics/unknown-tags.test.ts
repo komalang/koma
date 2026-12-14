@@ -5,7 +5,7 @@ import { type Node, nodes, text, textOf, walk } from '../tree'
 import { readKomaTheme } from './pages/koma-theme'
 
 const source =
-  '[title: Safe]\r\n[lab-theorem#odd x=5%: Hidden]\r\n[main:\r\n  [mystery:\r\n    [box: Hidden child]\r\n    [^secret]: Hidden note\r\n  ]\r\n  Visible\r\n]\r\n'
+  '[title: Safe]\r\n[lab-theorem #odd x=5%: Hidden]\r\n[main:\r\n  [mystery:\r\n    [box: Hidden child]\r\n    [^secret]: Hidden note\r\n  ]\r\n  Visible\r\n]\r\n'
 const names = (read: ReturnType<typeof readText>) => {
   const found: string[] = []
   walk(read.tree, (node) => {
@@ -41,7 +41,7 @@ describe('LANG-006: an unknown element is said and drawn as a plain box', () => 
     expect(source).toContain('Hidden note')
   })
   it('sets aside the name and every attribute: the box takes no slot, place, class or style', () => {
-    const read = resolve(readWritten('[titel#odd .card x=5% style="color: red": Typo]\n'))
+    const read = resolve(readWritten('[titel #odd .card x=5% style="color: red": Typo]\n'))
     const drawn: Node[] = []
     walk(read.tree, (node) => {
       if (node.src?.kind === 'element') drawn.push(node)

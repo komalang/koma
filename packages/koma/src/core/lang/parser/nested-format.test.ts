@@ -72,7 +72,7 @@ describe('nested structure formatting', () => {
 
   it('LANG-019, LANG-004: indents structure and body margins, preserves payload meaning, and is idempotent', () => {
     const src =
-      '[box w=96px:\r\n[col:\r\n    - item\r\n      - nested item\r\n    ```text\r\n        [box: code]\r\n    ```\r\n    $$\r\n      x_{[i]}\r\n    $$\r\n[box#deep:\r\n[box#leaf: 😀 **text**]\r\n]\r\n]\r\n[col: B]\r\n]\r\n"""\r\n[box: private]\r\n"""\r\n'
+      '[box w=96px:\r\n[col:\r\n    - item\r\n      - nested item\r\n    ```text\r\n        [box: code]\r\n    ```\r\n    $$\r\n      x_{[i]}\r\n    $$\r\n[box #deep:\r\n[box #leaf: 😀 **text**]\r\n]\r\n]\r\n[col: B]\r\n]\r\n"""\r\n[box: private]\r\n"""\r\n'
     const out = format(src)
     expect(out).toContain('  [col:\r\n    - item\r\n      - nested item\r\n')
     expect(out).toContain(
@@ -104,7 +104,7 @@ describe('nested structure formatting', () => {
 
   it('LANG-019, LANG-014: selection uses whole enclosing structure and writers target indented tags exactly', () => {
     const src =
-      '[title   Outside]\n[box#outer:\n[col:\n[box#leaf x=10px: 😀 text]\n]\n]\n[subtitle   Outside]\n'
+      '[title   Outside]\n[box #outer:\n[col:\n[box #leaf x=10px: 😀 text]\n]\n]\n[subtitle   Outside]\n'
     const at = src.indexOf('😀')
     const out = format(src, { from: at, to: at })
     expect(out).toBe(

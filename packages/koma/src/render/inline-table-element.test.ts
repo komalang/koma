@@ -18,7 +18,7 @@ const render = (source: string) => {
 
 it('TBL-007: a paragraph before a wrapped table is its caption, drawn over the table', () => {
   const source =
-    '[table#data x=10% y=20% w=60%:\n  Measurements\n\n  | Name | Value |\n  | --- | --- |\n  | A | 3 |\n]\n'
+    '[table #data x=10% y=20% w=60%:\n  Measurements\n\n  | Name | Value |\n  | --- | --- |\n  | A | 3 |\n]\n'
   expect(readWritten(source).findings).toEqual([])
   const { slide, host } = render(source)
   const table = host.querySelector('[data-tag="table"] table')

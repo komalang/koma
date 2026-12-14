@@ -5,14 +5,14 @@ import { followKomas } from './follow'
 const boxesOf = (text: string) => buildDeck(text, undefined).slides[0]?.content.boxes ?? []
 
 const PAGE =
-  '+++\n\n[title: Plan]\n[box#memo x=60% y=70% w=30%: Check]\n[box x=10% y=10% w=20%: A]\n[box x=20% y=20% w=20%: B]\n'
+  '+++\n\n[title: Plan]\n[box #memo x=60% y=70% w=30%: Check]\n[box x=10% y=10% w=20%: A]\n[box x=20% y=20% w=20%: B]\n'
 
 describe('following komas as the text changes (LANG-016)', () => {
   it('LANG-016: a koma inserted before keeps the selection on the same koma, by its id', () => {
     const before = boxesOf(PAGE)
     const memo = before.findIndex((b) => b.id === 'memo')
     const after = boxesOf(
-      PAGE.replace('[title: Plan]\n', '[title: Plan]\n[box#first x=5% y=5% w=10%: First]\n'),
+      PAGE.replace('[title: Plan]\n', '[title: Plan]\n[box #first x=5% y=5% w=10%: First]\n'),
     )
     const [index] = followKomas(before, [memo], after)
     expect(after[index ?? -1]?.id).toBe('memo')

@@ -21,7 +21,7 @@ describe('the meaning of a page of Koma text (LANG-017)', () => {
   it('LANG-017: roles come from slots; the label, title and subtitle written together are one heading on any page', () => {
     const meaning = resolvePage(
       page(
-        '+++\n\n[label: Background]\n[title: Why echoes]\n[subtitle: A short answer]\n[main: Explicit text.]\n[box#memo x=60% y=70%: A note]\n"""\nNot read.\n"""\n',
+        '+++\n\n[label: Background]\n[title: Why echoes]\n[subtitle: A short answer]\n[main: Explicit text.]\n[box #memo x=60% y=70%: A note]\n"""\nNot read.\n"""\n',
       ),
     )
     expect(named(meaning)).toEqual({
@@ -43,7 +43,7 @@ describe('the meaning of a page of Koma text (LANG-017)', () => {
   it('LANG-017: an id or a free place makes no title; a title alone is the whole heading', () => {
     const meaning = resolvePage(
       page(
-        '+++\n\n[box#title x=10% y=5%: Looks like a title]\n[title: The title]\n[main: Text between.]\n[subtitle: Apart from it]\n',
+        '+++\n\n[box #title x=10% y=5%: Looks like a title]\n[title: The title]\n[main: Text between.]\n[subtitle: Apart from it]\n',
       ),
     )
     expect(named(meaning)).toEqual({

@@ -57,7 +57,7 @@ describe('LANG-004: a look is written in class or style, not as an attribute', (
 
   it('LANG-004: what an element is and where it goes stays an attribute', () => {
     const { findings } = read(
-      '[callout#a.warn x=10% y=10% w=40% h=20% rotate=5 step=2 marker="⚠" dir=rtl data-custom="keep": A]',
+      '[callout #a .warn x=10% y=10% w=40% h=20% rotate=5 step=2 marker="⚠" dir=rtl data-custom="keep": A]',
     )
     expect(findings).toEqual([])
     expect(read('[line x1=0 y1=0 x2=100px y2=0 arrow=end:]').findings).toEqual([])

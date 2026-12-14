@@ -140,3 +140,36 @@ it('THM-001: breaks a page once, however often it is fitted or copied', async ()
   module.drawPhraseBreaks([copy], vi.fn())
   expect(copy.innerHTML).toBe(once)
 })
+
+/** The pieces `text` is drawn in, with BudouX's own Japanese model. */
+async function piecesOf(text: string): Promise<string[]> {
+  const { breaksIn } = await fallback(false)
+  const { Parser, jaModel } = await import('budoux')
+  const parser = new Parser(jaModel)
+  const offsets = breaksIn(text, (value) => parser.parse(value))
+  return [0, ...offsets].map((from, index) => text.slice(from, offsets[index] ?? text.length))
+}
+
+it('THM-001: breaks a compound joined by a middle dot after the dot, not inside the word after it', async () => {
+  // BudouX alone gives 大離調・強|駆動で, cutting 強 off from 駆動.
+  expect(await piecesOf('大離調・強駆動で')).toEqual(['大離調・', '強駆動で'])
+  const long = await piecesOf('固定周波数・大離調超伝導量子ビット系における')
+  expect(long[0]).toBe('固定周波数・')
+  expect(long.join('')).toBe('固定周波数・大離調超伝導量子ビット系における')
+  const list = await piecesOf('読み出し・制御・測定を行う')
+  expect(list.slice(0, 2)).toEqual(['読み出し・', '制御・'])
+})
+
+it('THM-001: never starts a line with a middle dot, and leaves letters and digits around one unbroken', async () => {
+  const { breaksIn } = await fallback(false)
+  const everywhere = (value: string) => [...value]
+  for (const text of ['大離調・強駆動で', '読み出し・・制御', 'A・Bを比較', '図1・2を参照']) {
+    const offsets = breaksIn(text, everywhere)
+    for (const at of offsets) expect(text[at], text).not.toBe('・')
+  }
+  const none = (value: string) => [value]
+  expect(breaksIn('A・Bを比較', none)).toEqual([])
+  expect(breaksIn('図1・2を参照', none)).toEqual([])
+  expect(breaksIn('読み出し・・制御', none)).toEqual([6])
+  expect(breaksIn('https://example.com/量子・制御', none)).toEqual([])
+})

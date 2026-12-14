@@ -19,9 +19,9 @@ paginate: true
 +++
 
 [title: Two builds]
-[box#always x=5% y=20% w=40%: Always there]
-[box#first x=5% y=40% w=40% step=1: First build]
-[box#second x=5% y=60% w=40% step=2: Second build]
+[box #always x=5% y=20% w=40%: Always there]
+[box #first x=5% y=40% w=40% step=1: First build]
+[box #second x=5% y=60% w=40% step=2: Second build]
 
 +++
 
@@ -48,7 +48,7 @@ skip: true
 ---
 
 [title: Backup]
-[box#backup x=5% y=40% w=40% step=1: Backup build]
+[box #backup x=5% y=40% w=40% step=1: Backup build]
 `
 
 const deck = buildDeck(SOURCE)

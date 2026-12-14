@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { highlightKoma } from './koma-syntax'
 
 const sample =
-  'title: Talk & more\n+++\n\n[title: A <b> & "c"]\n[box#memo.tint x=60 y=70: Check $x$]\n; a note\n'
+  'title: Talk & more\n+++\n\n[title: A <b> & "c"]\n[box #memo .tint x=60 y=70: Check $x$]\n; a note\n'
 
 /** The text an HTML string shows. */
 const shown = (html: string) => {

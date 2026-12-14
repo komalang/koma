@@ -5,7 +5,7 @@ import { buildDeck } from '../core/model/deck'
 import { renderSlide } from './slide'
 
 it('draws a single selectable table with semantic headers, caption and literal cells', () => {
-  const source = '[table#result src="./assets/data.csv": **Results**]\n'
+  const source = '[table #result src="./assets/data.csv": **Results**]\n'
   const slide = buildDeck(source, undefined).slides[0]
   if (!slide) throw Error('missing page')
   const bytes = new TextEncoder().encode('name,value\n"<script>alert(1)</script>","a\nb"\n')

@@ -31,6 +31,14 @@ const NO_BREAK_BEFORE =
 /** Characters a line must not end with (行末禁則) or that join with what follows them. */
 const NO_BREAK_AFTER = /[(（「『【〔〈《｛［[{ ⁠]$/u
 
+/**
+ * A middle dot (中点) joining two Japanese words, as in 大離調・強駆動: a line may end after it
+ * (never start with it, as `NO_BREAK_BEFORE` keeps), which BudouX often misses, splitting the
+ * word after it instead. Letters and digits on either side (A・B, 1・2) are left as they are.
+ */
+const MIDDLE_DOT =
+  /(?<=[\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Han}])・(?=[\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Han}])/gu
+
 /** A URL written in the text, which is never broken inside. */
 const URL = /(?:[a-z][a-z\d+.-]*:\/\/|www\.)[^\s　-〿＀-￯]*/giu
 
@@ -124,11 +132,17 @@ function breakPage(page: Element, segmentOf: Segment): void {
 /** The offsets in `text` where a phrase break is drawn. */
 export function breaksIn(text: string, segmentOf: Segment): number[] {
   const urls = [...text.matchAll(URL)].map((match) => [match.index, match.index + match[0].length])
+  const dots = new Set([...text.matchAll(MIDDLE_DOT)].map((match) => match.index + 1))
+  const candidates = new Set(dots)
+  let end = 0
+  for (const phrase of segmentOf(text).slice(0, -1)) {
+    end += phrase.length
+    // A single character cut off after a middle dot (大離調・強|駆動) stays with its word.
+    if (!dots.has(end - 1)) candidates.add(end)
+  }
   const offsets: number[] = []
-  let at = 0
-  const phrases = segmentOf(text)
-  for (const phrase of phrases.slice(0, -1)) {
-    at += phrase.length
+  for (const at of [...candidates].sort((a, b) => a - b)) {
+    if (at <= 0 || at >= text.length) continue
     const before = text.slice(0, at)
     const after = text.slice(at)
     if (!JAPANESE.test(before.slice(-1)) && !JAPANESE.test(after.slice(0, 1))) continue

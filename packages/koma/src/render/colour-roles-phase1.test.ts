@@ -9,8 +9,8 @@ import { readBundledCss } from './read-css.test-util'
 const slideCss = readBundledCss(new URL('./slide.css', import.meta.url))
 const chartCss = readFileSync(new URL('./chart/chart.css', import.meta.url), 'utf8')
 
-describe('THM-026, THM-027, THM-028, THM-029, THM-030, TBL-009: Colour Roles', () => {
-  it('THM-022, THM-026, THM-030: exposes role and chart variables while keeping legacy and table variables non-public', () => {
+describe('THM-026, THM-027, THM-028, THM-029, TBL-009: Colour Roles', () => {
+  it('THM-022, THM-026: exposes role and chart variables while keeping legacy and table variables non-public', () => {
     expect(PUBLIC_VARIABLES).toContain('--koma-primary')
     expect(PUBLIC_VARIABLES).toContain('--koma-on-primary')
     expect(PUBLIC_VARIABLES).toContain('--koma-secondary')

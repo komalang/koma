@@ -20,7 +20,7 @@ const look = (arrow: LineLook['arrow']): LineLook => ({
 
 describe('LANG-031: drawing a curve', () => {
   it('draws its points as an SVG path in its box, carrying its formula', () => {
-    const drawn = html('[curve#c f="2*t-1" x=100px y=50px w=200px h=100px:]\n')
+    const drawn = html('[curve #c f="2*t-1" x=100px y=50px w=200px h=100px:]\n')
     expect(drawn).toMatch(/class="box koma curve"/)
     expect(drawn).toMatch(/data-tag="curve"/)
     expect(drawn).toContain('left:100px')
@@ -121,7 +121,7 @@ describe('LANG-031: drawing a curve', () => {
     const none = html('[curve f="t" x=0px y=0px w=200px h=100px:]\n')
     expect(none).not.toContain('line-head')
     const stealth = html(
-      '[curve.stealth-head f="t" arrow=end style="--head-size: sm" x=0px y=0px w=200px h=100px:]\n',
+      '[curve .stealth-head f="t" arrow=end style="--head-size: sm" x=0px y=0px w=200px h=100px:]\n',
     )
     expect(stealth).toContain('data-head="stealth"')
   })

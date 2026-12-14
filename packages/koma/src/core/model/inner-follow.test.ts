@@ -8,14 +8,14 @@ const slideOf = (source: string) => {
   return slide
 }
 const wrap = (children: string) =>
-  `[title: Fictional]\n[box#outer x=10% y=25% w=70% h=60%:\n${children}]\n`
+  `[title: Fictional]\n[box #outer x=10% y=25% w=70% h=60%:\n${children}]\n`
 
 describe('following inner selections', () => {
   for (const named of [true, false])
     it(`LANG-016: identical anonymous children stay with their ${named ? 'named' : 'anonymous'} parent through parent reorder`, () => {
       const child = '[box x=10% y=10% w=40% h=30%: Same]\n'
-      const left = `[box${named ? '#left' : '.left'} x=10% y=20% w=35% h=50%:\n${child}]\n`
-      const right = `[box${named ? '#right' : '.right'} x=55% y=20% w=35% h=50%:\n${child}]\n`
+      const left = `[box ${named ? '#left' : '.left'} x=10% y=20% w=35% h=50%:\n${child}]\n`
+      const right = `[box ${named ? '#right' : '.right'} x=55% y=20% w=35% h=50%:\n${child}]\n`
       const before = slideOf(`[title: Fictional]\n${left}${right}`)
       const after = slideOf(`[title: Fictional]\n${right}${left}`)
       const selected = before.content.text.indexOf(child)
@@ -44,13 +44,13 @@ describe('following inner selections', () => {
   })
 
   it('LANG-016: named descendants follow preceding comments, deeper nesting and attribute edits', () => {
-    const child = '[box#child x=10%: Child]\n'
-    const source = wrap(`[box#holder:\n${child}]\n`)
+    const child = '[box #child x=10%: Child]\n'
+    const source = wrap(`[box #holder:\n${child}]\n`)
     const before = slideOf(source)
-    const next = slideOf(source.replace('[box#holder', '; keep\n[box#holder w=80%'))
-    const at = before.content.text.indexOf('[box#child')
-    expect(followInnerKoma(before, at, next)).toBe(next.content.text.indexOf('[box#child'))
-    expect(followInnerKoma(next, next.content.text.indexOf('[box#child'), before)).toBe(at)
+    const next = slideOf(source.replace('[box #holder', '; keep\n[box #holder w=80%'))
+    const at = before.content.text.indexOf('[box #child')
+    expect(followInnerKoma(before, at, next)).toBe(next.content.text.indexOf('[box #child'))
+    expect(followInnerKoma(next, next.content.text.indexOf('[box #child'), before)).toBe(at)
   })
 
   it('LANG-016: anonymous children follow unique content through insertion and reorder; deletion releases them', () => {
@@ -67,7 +67,7 @@ describe('following inner selections', () => {
   })
 
   it('LANG-016: duplicate ids and a child moved to an outer box do not choose an unrelated inner target', () => {
-    const a = '[box#child x=10%: A]\n'
+    const a = '[box #child x=10%: A]\n'
     const before = slideOf(wrap(a))
     const at = before.content.text.indexOf(a)
     expect(followInnerKoma(before, at, slideOf(wrap(a + a)))).toBeUndefined()

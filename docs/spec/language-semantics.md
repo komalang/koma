@@ -150,6 +150,7 @@ Every diagnostic says how to fix it as well as what happened: what to write or c
 | Code | Severity | Export | Meaning | Fix |
 | --- | --- | --- | --- | --- |
 | `missing-colon` | Error | ✓ | An element-shaped line (LANG-006 (a)–(c)) has no `:`. It is not an element, goes in no bare-text box, and is not drawn. A multi-line form is held back with its content and children (LANG-005, LANG-008) | Write `:` at the end of the tag (after the name, when a known tag name is followed by a word); one fix, may change the meaning. To keep it as text, start the line with `\` |
+| `joined-tag` | Error | ✓ | A tag's first word joins its name, `#id` and classes (`[box#id.card:`), a form retired in 0.2. The element is not drawn and is held back with its content and children, like a multi-line `missing-colon` (LANG-004) | Write a space before each `#id` and class (`[box #id .card:`); one fix, may change the meaning. `scripts/migrate-0.2.mjs` rewrites a 0.1 file |
 | `bare-word` | Warning | ✓ | A word without `=` in a tag. Its source is kept, but it does nothing (LANG-004) | Write it as `key=value` or remove it (`rtl` too; no fix offered) |
 | `group-attribute` | Warning | ✓ | An attribute other than `#id`, classes, `step` and `step-effect` in a group's tag. Kept, but has no effect (LANG-027) | Remove it, or write it on an element inside |
 | `empty-group` | Warning | ✓ | A group with nothing inside. Kept, and draws nothing (LANG-027) | Remove it, or put elements in it |
@@ -204,7 +205,8 @@ Every diagnostic says how to fix it as well as what happened: what to write or c
 | `invalid-unquoted-scalar` | Warning | ✓ | An unquoted value that is none of a word, a number, a percentage, a dimension or a value starting with `#` (`src=assets/a.svg`, `alt=日本語`, `f=drive(t)`). The source is kept and it reads as a string (LANG-036) | Put the value in double quotes (one fix; `koma format --write` writes it too) |
 | `image-body` | Error | ✓ | Text written in the body of an image (`[image:]`). An image has no body, so the source is kept and not drawn (LANG-034) | For a caption, wrap it in a figure and write the text after the image (`[figure:` … `]`; one fix, which may change the meaning) |
 | `figure-attribute-ignored` | Warning | ✓ | `src`, `alt` or `crop` on the tag of a figure that holds an `[image:]`, or an `#id`, class, place, size, `style`, `step` and the like on the `[image:]` inside a figure. A figure takes its picture from the `[image:]` and its place and look from the figure, so these have no effect; the source is kept (LANG-034) | Remove it, or move it where it counts (the picture to the `[image:]`, placing to the figure) |
-| `figure-child-unsupported` | Warning | ✓ | An element in a figure that is not one a figure shows (an image, chart, diagram, math or code). The source is kept and it is drawn in the same row as what is shown (LANG-034) | Move it out of the figure. A table has its own caption, so it is not wrapped in a figure |
+| `figure-child-unsupported` | Error | ✓ | An element in a figure that is not one a figure shows (an image, chart, diagram, math or code). The source is kept and it is not drawn (LANG-034) | Move it out of the figure. A table has its own caption, so it is not wrapped in a figure |
+| `figure-caption-split` | Error | ✓ | A figure's caption text is written on both sides of what it shows, so the caption is not one run of source. The figure is held with its content and not drawn (LANG-034) | Write the caption in one place, before or after what is shown; one fix moves it after, a blank line between its parts, and may change the meaning |
 | `legacy-page-grid` | Warning | ✓ | The theme's or the document's CSS writes a grid on `page` (`display`, `grid-template-rows` and the like). The layout's grid is the page body's now, so those declarations are left out and the rest of the rule applies (THM-023) | Write the grid on `page-body`; `koma format --write` rewrites it so the frames stay where they were |
 | `part-selector-unmatched` | Warning | ✓ | The theme's or the document's CSS names an HTML name Markdown draws (`ul`, `li`, `strong` and the like) in a form that selects nothing (`ul { … }`, `box > li { … }`). That rule alone is not applied (LANG-038) | Write a part inside an element (`box li { … }`), a part alone (`li { … }`), or parts joined by `+` (`p + ul { … }`). Style text with text classes (LANG-011) |
 | `role-contrast` | Note | ✓ | The automatic text colour chosen on a role colour does not reach a 4.5:1 contrast ratio. | Adjust the role colour or specify a text colour that reaches at least 4.5:1. |
@@ -249,7 +251,7 @@ Browser-free CLI checks (CLI-003) read `theme.koma` from the document folder to 
 
   **How to write**
 
-  Use the existing CSS syntax. For example, apply `box.reveal { animation: slide-in 300ms; }` to `[box.reveal step=1: …]`.
+  Use the existing CSS syntax. For example, apply `box.reveal { animation: slide-in 300ms; }` to `[box .reveal step=1: …]`.
 
   **Details**
 

@@ -30,7 +30,7 @@ describe('KAST-001: each kind of node carries the values the spec lists', () => 
     'title: Fictional',
     '===',
     '',
-    '[title#top.lead size=2 stray: Hello]',
+    '[title #top .lead size=2 stray: Hello]',
     '[col:',
     '  Body text',
     ']',
@@ -113,7 +113,9 @@ describe('KAST-001: each kind of node carries the values the spec lists', () => 
     const tag = element(tree, 'title')?.children.find((child) => child.type === 'elementTag')
     const tokens = (tag?.type === 'elementTag' ? tag.children : []) as AstToken[]
     expect(tokens.map((token) => [token.kind, token.value])).toEqual([
-      ['selector', 'title#top.lead'],
+      ['selector', 'title'],
+      ['selector', '#top'],
+      ['selector', '.lead'],
       ['attributeAssignment', 'size=2'],
       ['bareWord', 'stray'],
     ])

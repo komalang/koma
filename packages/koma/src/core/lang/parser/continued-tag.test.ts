@@ -7,7 +7,7 @@ import { pct, walk } from '../tree'
 import { scanLines } from './lines'
 
 const source =
-  '\ufeff[box#outer:\r\n  [box#sample\r\n    x=4% w=22%\r\n    future="a: ]"\r\n    : caption\r\n  ]\r\n]\r\n'
+  '\ufeff[box #outer:\r\n  [box #sample\r\n    x=4% w=22%\r\n    future="a: ]"\r\n    : caption\r\n  ]\r\n]\r\n'
 
 it('LANG-004 LANG-005: continued attributes keep their physical positions, body and spelling', () => {
   const scan = scanLines(source).lines
@@ -24,13 +24,13 @@ it('LANG-004 LANG-005: continued attributes keep their physical positions, body 
   const inner = outer.children.find((node) => node.type === 'element')
   const tag = inner?.children[0]
   if (tag?.type !== 'elementTag') throw new Error('Expected the continued tag')
-  expect(tag.children[1]?.position.start).toMatchObject({ line: 3, column: 5 })
+  expect(tag.children[2]?.position.start).toMatchObject({ line: 3, column: 5 })
   expect(
-    source.slice(tag.children[3]?.position.start.offset, tag.children[3]?.position.end.offset),
+    source.slice(tag.children[4]?.position.start.offset, tag.children[4]?.position.end.offset),
   ).toBe('future="a: ]"')
   let element: Parameters<typeof setAttrs>[1] | undefined
   walk(readWritten(source).tree, (node) => {
-    if (node.src?.head.from === source.indexOf('box#sample')) element = node
+    if (node.src?.head.from === source.indexOf('box #sample')) element = node
   })
   if (!element?.src) throw new Error('Expected the continued element in the written tree')
   expect(source.slice(element.src.body.from, element.src.body.to)).toBe('caption\r')
@@ -57,9 +57,9 @@ it('LANG-006: a missing colon does not expose a half-written tag as slide text',
 })
 
 it('LANG-004 LANG-005: moving into a container carries the continuation indent', () => {
-  const input = '[box#sample\n  x=4%:\n  Caption\n]\n'
+  const input = '[box #sample\n  x=4%:\n  Caption\n]\n'
   const moved = relocateWritten(input, 0, input.length - 1, 1)
-  expect(moved).toBe('  [box#sample\n    x=4%:\n    Caption\n  ]')
+  expect(moved).toBe('  [box #sample\n    x=4%:\n    Caption\n  ]')
 })
 
 it('LANG-005: a quoted value is one physical line', () => {
@@ -68,13 +68,13 @@ it('LANG-005: a quoted value is one physical line', () => {
 })
 
 it('LANG-004 LANG-005: the final attribute and inline closer can share a nested line', () => {
-  const written = '[box#outer:\n  [box#sample\n    x=4%: **caption**]\n]\n'
+  const written = '[box #outer:\n  [box #sample\n    x=4%: **caption**]\n]\n'
   const scan = scanLines(written).lines
   expect(scan.slice(0, 4).map(({ kind }) => kind)).toEqual(['open', 'open', 'close', 'close'])
   const { findings, tree } = readWritten(written)
   expect(findings).toEqual([])
   walk(tree, (node) => {
-    if (node.src?.from !== written.indexOf('[box#sample')) return
+    if (node.src?.from !== written.indexOf('[box #sample')) return
     expect(written.slice(node.src.body.from, node.src.body.to)).toBe('**caption**')
     const change = setAttrs(written, node, { x: pct(9) })
     expect(change && applyChanges(written, [change])).toBe(written.replace('x=4%', 'x=9%'))
@@ -90,7 +90,7 @@ it('LANG-004 LANG-005: the final attribute and inline closer can share a nested 
 })
 
 it('LANG-005: a bad continued attribute points to its token, not the opener', () => {
-  const written = '\ufeff[box#outer:\r\n  [box#sample\r\n    x=4: caption]\r\n]\r\n'
+  const written = '\ufeff[box #outer:\r\n  [box #sample\r\n    x=4: caption]\r\n]\r\n'
   const from = written.indexOf('x=4')
   expect(readWritten(written).findings).toContainEqual({
     level: 'warning',
@@ -102,10 +102,10 @@ it('LANG-005: a bad continued attribute points to its token, not the opener', ()
 })
 
 it('LANG-005 LANG-014: changing nested continued attributes preserves lone CR line endings', () => {
-  const written = '\ufeff[box#outer:\r  [box#sample\r    x=4% w=22%:\r    Caption\r  ]\r]\r'
+  const written = '\ufeff[box #outer:\r  [box #sample\r    x=4% w=22%:\r    Caption\r  ]\r]\r'
   let node: Parameters<typeof setAttrs>[1] | undefined
   walk(readWritten(written).tree, (element) => {
-    if (element.src?.from === written.indexOf('[box#sample')) node = element
+    if (element.src?.from === written.indexOf('[box #sample')) node = element
   })
   if (!node) throw new Error('Expected the nested element')
   const change = setAttrs(written, node, { x: pct(9) })
@@ -113,7 +113,7 @@ it('LANG-005 LANG-014: changing nested continued attributes preserves lone CR li
 })
 
 it('LANG-005 LANG-014: changing a continued attribute on the first line preserves the BOM', () => {
-  const written = '\ufeff[box#sample\n  x=4%:\n  Caption\n]\n'
+  const written = '\ufeff[box #sample\n  x=4%:\n  Caption\n]\n'
   let node: Parameters<typeof setAttrs>[1] | undefined
   walk(readWritten(written).tree, (element) => {
     if (element.src?.from === 1) node = element
@@ -124,7 +124,7 @@ it('LANG-005 LANG-014: changing a continued attribute on the first line preserve
 })
 
 it('LANG-005: an empty body can close directly after the last continued attribute', () => {
-  const written = '[box#sample\n  x=4%:]\n'
+  const written = '[box #sample\n  x=4%:]\n'
   const { findings, tree } = readWritten(written)
   expect(findings).toEqual([])
   let node: Parameters<typeof setAttrs>[1] | undefined

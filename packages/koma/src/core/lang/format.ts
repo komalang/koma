@@ -28,6 +28,7 @@ import { type Line, SAID_AS_TEXT, scanLines } from './parser/lines'
 import {
   ATTRIBUTE_ASSIGNMENT,
   formatTagToken,
+  joinedSelector,
   SELECTOR,
   SELECTOR_PART,
   type Tag,
@@ -47,21 +48,12 @@ export interface Formatted {
   held: boolean
 }
 
-/** Separate the selector without moving any key whose order affects the tag's meaning. */
+/** Order a tag's words without moving any key whose order affects the tag's meaning. */
 function formattedTagWords(tag: Tag): readonly string[] {
   const words = tag.tokens.map((token) => formatTagToken(token.t))
   const [first, ...rest] = words
   const match = first && SELECTOR.exec(first)
   if (!first || !match) return words
-  const [, name, id, classes = ''] = match
-  const compact = [
-    name,
-    id,
-    ...classes
-      .split('.')
-      .filter(Boolean)
-      .map((part) => `.${part}`),
-  ].filter((part): part is string => !!part)
   const keys = [
     ...(tag.id ? ['id'] : []),
     ...(tag.classes.length ? ['class'] : []),
@@ -73,10 +65,10 @@ function formattedTagWords(tag: Tag): readonly string[] {
     keys.includes('role') ||
     new Set(keys).size !== keys.length
   )
-    return [...compact, ...rest]
+    return words
   const attributes = rest.filter((part) => !SELECTOR_PART.test(part))
   return [
-    ...(name ? [name] : []),
+    ...(match[1] ? [match[1]] : []),
     ...(tag.id ? [`#${tag.id}`] : []),
     ...tag.classes.map((part) => `.${part}`),
     ...orderTagWords([first, ...attributes]).slice(1),
@@ -84,6 +76,9 @@ function formattedTagWords(tag: Tag): readonly string[] {
 }
 
 const tagWords = (tag: Tag): string => formattedTagWords(tag).join(' ')
+
+/** A tag held for its joined first word (retired in 0.2, LANG-004), left as written. */
+const joinedLine = (tag: Tag): boolean => !!tag.tokens[0] && !!joinedSelector(tag.tokens[0].t)
 
 /** The standard form of a structure line, or null for a line the formatter leaves alone. */
 function standard(src: string, line: Line): string | null {
@@ -95,12 +90,14 @@ function standard(src: string, line: Line): string | null {
       return line.text.replace(/^(\ufeff?)([=+-])\2{2,}/, (_all, bom, mark) => bom + mark.repeat(3))
     case 'open':
       // An opener held for its missing `:` (LANG-006) is left as written, like a text line.
-      return line.content || line.missing
+      return line.content || line.missing || joinedLine(line.tag)
         ? null
         : `[${tagWords(line.tag)}${line.tag.colon ? ':' : ''}`
     case 'close':
       return line.inline ? null : ']'
     case 'one': {
+      // A joined tag is held (LANG-004): its fix, not tidying, writes the standard form.
+      if (joinedLine(line.tag)) return null
       // Content of spaces only is no content: the element is empty and ends `:]`.
       const written = src.slice(line.content.from, line.content.to)
       const content = written.trim() === '' ? '' : written

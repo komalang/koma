@@ -18,6 +18,8 @@ export const FIX_SAFETY = {
   'invalid-unquoted-scalar': 'safe',
   // The image's text, kept and not drawn, becomes the caption of a figure (LANG-034).
   'image-body': 'unsafe',
+  // The held figure is drawn again, its caption's runs as paragraphs in one place (LANG-034).
+  'figure-caption-split': 'unsafe',
   // An ellipse's `radius` has no effect: it has no corner (LANG-041).
   'radius-on-ellipse': 'safe',
   // A rectangle's `border-radius`, which had no effect, starts to round it as `radius` (LANG-041).
@@ -27,6 +29,8 @@ export const FIX_SAFETY = {
   'deep-heading': 'unsafe',
   // The held line becomes an element, and what it holds is drawn (LANG-006).
   'missing-colon': 'unsafe',
+  // The held element, read again in the standard form, is drawn (LANG-004).
+  'joined-tag': 'unsafe',
   // A typed `√` becomes maths, with the line over what it takes (LANG-011).
   'root-outside-math': 'unsafe',
   // A `---` drawn as text becomes a rule (LANG-011).

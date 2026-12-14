@@ -6,8 +6,21 @@ import { pipeline } from 'node:stream/promises'
 import { promisify } from 'node:util'
 import { SPEECH_SPEEDS, type SpeechPart } from '../../../core/notes/speech-plan'
 import type { TalkTiming } from '../../../core/notes/talk-plan'
-import { ffMetadata, MEDIA_SAMPLE_RATE, type MediaChapter, mediaTiming } from './media-timeline'
-import { type MediaEncodeRequest, type MediaProgress, mediaPngName } from './media-types'
+import {
+  ffMetadata,
+  MEDIA_SAMPLE_RATE,
+  type MediaClip,
+  mediaClips,
+  mediaFrames,
+  mediaTiming,
+} from './media-timeline'
+import {
+  MAX_MEDIA_FRAMES,
+  MAX_MEDIA_PAGES,
+  type MediaEncodeRequest,
+  type MediaProgress,
+  mediaPngName,
+} from './media-types'
 import { SpeechRefusal } from './providers'
 import { runSpeech } from './service'
 import { atomicSpeechFile, readSpeechSettings, type SpeechDirectories } from './storage'
@@ -78,10 +91,12 @@ async function ffmpeg(
   }
 }
 
-function videoScript(chapters: readonly MediaChapter[]) {
-  const images = chapters.flatMap(({ start, end }, index) =>
-    start < end ? [{ name: mediaPngName(index), duration: (end - start) / MEDIA_SAMPLE_RATE }] : [],
-  )
+/** The concat script that shows each frame for its clip: as long as its stage stays on screen. */
+function videoScript(clips: readonly MediaClip[]) {
+  const images = clips.map(({ frame, start, end }) => ({
+    name: mediaPngName(frame),
+    duration: (end - start) / MEDIA_SAMPLE_RATE,
+  }))
   const last = images.at(-1)?.name
   if (!last) throw new MediaError('frames')
   return `ffconcat version 1.0\n${images
@@ -102,7 +117,7 @@ async function sourceAudio(
   await atomicSpeechFile(config, 'speech.json', JSON.stringify(settings))
   const seconds: number[] = []
   if (request.format === 'mp4')
-    for (const index of request.pages.keys()) {
+    for (const index of mediaFrames(request.pages).keys()) {
       const frame = await stat(join(request.folder, mediaPngName(index))).catch(() => undefined)
       if (!frame?.isFile() || frame.size === 0) throw new MediaError('frames')
     }
@@ -196,7 +211,7 @@ export async function encodeMedia(
     !SPEECH_SPEEDS.includes(request.speed) ||
     !Array.isArray(request.pages) ||
     request.pages.length < 1 ||
-    request.pages.length > 512
+    request.pages.length > MAX_MEDIA_PAGES
   )
     throw new SpeechRefusal({ code: 'limit' })
   for (const row of request.pages) {
@@ -204,11 +219,14 @@ export async function encodeMedia(
       !Number.isSafeInteger(row?.page) ||
       row.page < 1 ||
       typeof row.title !== 'string' ||
-      row.title.length > 300
+      row.title.length > 300 ||
+      (row.builds !== undefined && (!Number.isSafeInteger(row.builds) || row.builds < 0))
     )
       throw new SpeechRefusal({ code: 'settings' })
   }
   const plan = checkedTalk(request.pages)
+  if (request.format === 'mp4' && mediaFrames(request.pages).length > MAX_MEDIA_FRAMES)
+    throw new SpeechRefusal({ code: 'limit' })
   const sections = talkSections(plan)
   const seconds = await sourceAudio(request, sections, dirs, signal, progress)
   if (!seconds.some((time) => time > 0)) throw new MediaError('empty')
@@ -252,7 +270,11 @@ export async function encodeMedia(
       written,
     )
   } else {
-    await writeFile(join(request.folder, 'slides.txt'), videoScript(chapters), { mode: 0o600 })
+    await writeFile(
+      join(request.folder, 'slides.txt'),
+      videoScript(mediaClips(request.pages, timing)),
+      { mode: 0o600 },
+    )
     await ffmpeg(
       request,
       [

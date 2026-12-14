@@ -33,7 +33,7 @@ describe('LANG-027: a group holds elements without being one', () => {
         '[col: Right]',
       )
       const grouped = lines(
-        '[group#legend.tint:',
+        '[group #legend .tint:',
         '  [title: Title]',
         '  [group:',
         '    [box x=10% y=60% w=20%: One]',
@@ -67,7 +67,7 @@ describe('LANG-027: a group holds elements without being one', () => {
           ([code]) => code === 'group-attribute',
         ),
       ).toEqual([['group-attribute', 'warning', 'x']])
-      expect(codes(lines('[group#a.b:', '  [box x=1% y=1%: A]', ']'))).toEqual([])
+      expect(codes(lines('[group #a .b:', '  [box x=1% y=1%: A]', ']'))).toEqual([])
       expect(codes(lines('[group:]'))).toEqual([['empty-group', 'warning', undefined]])
       expect(codes(lines('[group:', '', '; only a comment', ']'))).toEqual([
         ['empty-group', 'warning', undefined],

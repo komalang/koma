@@ -6,7 +6,7 @@ import { relocateKomaDoc } from './komadoc-relocate'
 
 it('changes only a package copy of a figure, a CSV table and a Markdown image', async () => {
   const source =
-    '[figure#plot src="figs/a.svg": Figure]\n[table src="data/results.csv": Caption]\n\n+++\n\n[main:\n  ![Alt](figs/a.svg)\n]\n'
+    '[figure #plot src="figs/a.svg": Figure]\n[table src="data/results.csv": Caption]\n\n+++\n\n[main:\n  ![Alt](figs/a.svg)\n]\n'
   const snapshot: DocumentSnapshot = {
     text: source,
     syntax: 'koma',
@@ -169,7 +169,7 @@ it('CLI-014: a missing or unsupported resource is always named, never left empty
 
 it('LANG-034 CLI-014: a figure’s picture is relocated on its [image], and an [image] alone too', () => {
   const source =
-    '[figure#plot:\n  [image src="figs/a.svg":]\n  Figure\n]\n[image x=10% src="figs/b.svg":]\n'
+    '[figure #plot:\n  [image src="figs/a.svg":]\n  Figure\n]\n[image x=10% src="figs/b.svg":]\n'
   const asset = (path: string) => ({
     path,
     bytes: new Uint8Array([1]),

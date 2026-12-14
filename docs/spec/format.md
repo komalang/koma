@@ -25,7 +25,7 @@ A deck is one Markdown file. Its Markdown layer extends CommonMark and GFM with 
 
   **How to write**
 
-  Write attributes in any order. When an attribute is written twice, the first takes effect (LANG-004). Tidying orders them as name, `#id`, classes, `x` `y` `w` `h` `rotate` `z`, other known attributes, and unknown attributes. For example, tidying turns `[box.note style="color: red" w=40% x=10.5% data-n=1:` into `[box .note x=10.5% w=40% style="color: red" data-n=1:`.
+  Write attributes in any order. When an attribute is written twice, the first takes effect (LANG-004). Tidying orders them as name, `#id`, classes, `x` `y` `w` `h` `rotate` `z`, other known attributes, and unknown attributes. For example, tidying turns `[box .note style="color: red" w=40% x=10.5% data-n=1:` into `[box .note x=10.5% w=40% style="color: red" data-n=1:`.
 
   **Details**
 
@@ -35,7 +35,7 @@ A deck is one Markdown file. Its Markdown layer extends CommonMark and GFM with 
     5. Other known attributes in this order: what to draw (`slot` `src` `alt` `crop` `lang` `widths` `f` `range` `baseline` `fill` `fill-opacity` `stroke` `points`), a line's ends and connections (`x1` `y1` `x2` `y2` `from` `from-side` `from-at` `to` `to-side` `to-at` `route` `arrow` `label-at` `label-side`), and the rest (`weight` `marker` `dir` `step` `step-effect` `style`)
     6. Unknown attributes (including looks written as attributes, like `opacity=`) last, in the order written
   - Values move as written: no rounding, no change of unit, no change of quoting (quotes are removed only where tidying could always remove them, LANG-004).
-  - A tag with a duplicated attribute (`#id` and `id=`, `.class` and `class=` count as the same attribute), with a bare word (`bare-word`), or with `name=` or `role=`, has its joined name, ID and classes separated, and keeps the order of each word.
+  - A tag with a duplicated attribute (`#id` and `id=`, `.class` and `class=` count as the same attribute), with a bare word (`bare-word`), or with `name=` or `role=`, keeps the order of each word. A tag held as `joined-tag` (LANG-004) is left as written.
   - Rewrites other than explicit tidying (moving or resizing on the canvas, the format panel, MCP `setAttributes`) keep the written order. Attributes whose value changes are rewritten in place; attributes whose value does not change are not rewritten. A new attribute goes into its place in the order above without moving written ones: before the first written attribute that comes later in that order, or else at the end of the tag (even when the written order differs from the order above). Several attributes added at once follow the order above. So a tidied tag stays tidy after the GUI rewrites it.
   - The command line and the app use the same tidying function.
 

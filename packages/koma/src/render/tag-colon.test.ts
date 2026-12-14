@@ -42,8 +42,8 @@ describe('every element ends its tag with `:`', () => {
 
   it('LANG-006: a one-line tag with an id, a class or an attribute and no colon is missing-colon, held and fixed', () => {
     for (const [line, fix] of [
-      ['[box#memo]', '[box#memo:]'],
-      ['[box.card x=5%]', '[box.card x=5%:]'],
+      ['[box #memo]', '[box #memo:]'],
+      ['[box .card x=5%]', '[box .card x=5%:]'],
       ['[title x=5%]', '[title x=5%:]'],
     ] as const) {
       const source = `Before.\n${line}\nAfter.\n`
@@ -89,8 +89,8 @@ describe('a tag holds a name, an id, classes and key=value only', () => {
   it('LANG-004: a bare word keeps its text, is said, and does nothing, with no fix, `rtl` too', () => {
     // Public release keeps no compatibility for retired forms (2026-11-17): `rtl` is a bare word.
     for (const [source, word, range] of [
-      ['[box#a rtl x=10%: Text]\n', 'rtl', { from: 7, to: 10 }],
-      ['[box#a wide: Text]\n', 'wide', { from: 7, to: 11 }],
+      ['[box #a rtl x=10%: Text]\n', 'rtl', { from: 8, to: 11 }],
+      ['[box #a wide: Text]\n', 'wide', { from: 8, to: 12 }],
     ] as const) {
       const finding = readText(source).findings.find((f) => f.code === 'bare-word')
       expect(finding).toMatchObject({ level: 'warning', detail: word })
@@ -98,7 +98,7 @@ describe('a tag holds a name, an id, classes and key=value only', () => {
       expect(finding?.fix).toBeUndefined()
       expect(elements(source)).toEqual(['box'])
     }
-    expect(found('[box#a rtl x=10%: Text]\n')[0]?.attrs.map(([key]) => key)).toEqual(['id', 'x'])
+    expect(found('[box #a rtl x=10%: Text]\n')[0]?.attrs.map(([key]) => key)).toEqual(['id', 'x'])
   })
 
   it('LANG-004: dir=rtl and dir=ltr are accepted', () => {

@@ -63,7 +63,7 @@ describe('LANG-045: step-items shows what an element holds one item at a time', 
 
   it('a list gives each item its step, 0 shown with the element', () => {
     const src = `[title: Tides]
-[figure#chart x=5% y=25% w=44% step=1: Tide chart]
+[figure #chart x=5% y=25% w=44% step=1: Tide chart]
 [main x=52% y=25% w=43% step-items=(0, 1, 2):
   - Read from the chart at once
   - Read with the chart

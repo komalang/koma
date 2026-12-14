@@ -8,7 +8,7 @@ Inferring slide structure from Markdown headings and frontmatter created surpris
 
 ## Decision
 
-Use `.koma` as the canonical source for a document's tree of placed elements. Brackets and a colon delimit an authored element, as in `[name#id.class attributes: content]`. Write Markdown and LaTeX in the body. Document settings use `===`, page settings use `---`, and page breaks use `+++` (LANG-003). Parse from syntax and keep reserved delimiter suffixes, with diagnostics when applicable. Only explicit formatting normalises delimiter length. Use document CSS and page classes for style.
+Use `.koma` as the canonical source for a document's tree of placed elements. Brackets and a colon delimit an authored element, as in `[name #id .class attributes: content]`. Write Markdown and LaTeX in the body. Document settings use `===`, page settings use `---`, and page breaks use `+++` (LANG-003). Parse from syntax and keep reserved delimiter suffixes, with diagnostics when applicable. Only explicit formatting normalises delimiter length. Use document CSS and page classes for style.
 
 The core tree represents elements, page and notes roles, and text. Its internal vocabulary and relationship to Pandoc were migration tools, not an external contract (LANG-013, ADR-0020). A bracketed debug representation is available for tests. Rendering, export, and editing consume the derived model. Authored source and its ranges remain canonical. GUI writes use selected source ranges rather than serialising the entire tree (LANG-014). Layout defaults and user-authored positions apply as specified in LANG-009.
 

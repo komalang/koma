@@ -20,7 +20,7 @@ it('CHT-004: a .koma-chart that is not a chart element’s drawing is no chart t
 })
 
 it('CHT-004: a chart element’s drawing is a chart to PowerPoint', () => {
-  const slide = buildDeck('[chart#c type=bar x=0px y=0px w=900px:\n  k,v\n  a,1\n]\n').slides[0]
+  const slide = buildDeck('[chart #c type=bar x=0px y=0px w=900px:\n  k,v\n  a,1\n]\n').slides[0]
   if (!slide) throw new Error('no page')
   const holder = document.createElement('div')
   holder.innerHTML = renderSlide(slide)

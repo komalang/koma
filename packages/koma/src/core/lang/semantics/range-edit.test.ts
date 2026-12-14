@@ -6,7 +6,7 @@ import { sourceTargetsAt } from './target'
 
 const element = '[box custom="a #tag .class": 😀é 日本語]'
 const fixture = (ending: string) =>
-  ['\ufeff; preserve  ', '[box#parent:', `  ${element}`, `  ${element}`, ']', '; after', ''].join(
+  ['\ufeff; preserve  ', '[box #parent:', `  ${element}`, `  ${element}`, ']', '; after', ''].join(
     ending,
   )
 

@@ -128,7 +128,7 @@ describe('custom Koma layout model context', () => {
 
   it('LANG-017: a custom field stays generic and source order does not change title meaning', () => {
     const deck = buildKomaDeck(
-      source('[lab-metric#title.title: Metric]\n[title: Title]'),
+      source('[lab-metric #title .title: Metric]\n[title: Title]'),
       undefined,
       layouts,
     )

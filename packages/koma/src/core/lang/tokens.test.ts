@@ -25,7 +25,7 @@ const LINES = [
   '[box x=1 y=2: a `c`]',
   '[col weight=3:]',
   '[TODO]',
-  '[box.tint x=62',
+  '[box .tint x=62',
   ']',
   '```',
   '$$',
@@ -253,7 +253,7 @@ describe('tokenize', () => {
 
   it('LANG-004: tags every piece of a tag, page line, setting and comment', () => {
     const src =
-      '===\ntitle: Talk\n===\n+++\n---\nlayout: section\nid: cmp\nclass: wide\n---\n[box#memo.tint x=62 w="a b" dir=rtl: Edit **either** side]\n[col weight=3:\n- fast\n]\n; a note\n'
+      '===\ntitle: Talk\n===\n+++\n---\nlayout: section\nid: cmp\nclass: wide\n---\n[box #memo .tint x=62 w="a b" dir=rtl: Edit **either** side]\n[col weight=3:\n- fast\n]\n; a note\n'
     expect(tagged(src)).toEqual([
       'front-rule ===',
       'setting-key title',

@@ -76,7 +76,7 @@ describe('CLI-021: the published JSON Schemas', () => {
     for (const source of [
       '',
       '﻿===\r\ntitle: Fictional talk\r\n===\r\n\r\n+++\r\n[title: Tide pools]\r\n',
-      '+++\n---\nlayout: two\n---\n[box#a.note x=10% w=(1, 2, (3 4)) "free": Body]\n',
+      '+++\n---\nlayout: two\n---\n[box #a .note x=10% w=(1, 2, (3 4)) "free": Body]\n',
       '+++\n::: owner=river\nA memo\n:::\n"""\nNotes about otters\n',
       '+++\n[main:\n```\n[not an element]\n```\n$$\nx^2\n',
       '[[ unspoken\n+++\n[box: open',
@@ -238,7 +238,7 @@ describe('KAST-004: the Koma AST version and its contract', () => {
   })
 
   it('koma parse --json names the version and prints the tree the parser gives, without data', async () => {
-    const source = '===\ntitle: Fictional walk\n===\n+++\n[box#a x=(1, 2): Kelp]\n:::\nA memo\n'
+    const source = '===\ntitle: Fictional walk\n===\n+++\n[box #a x=(1, 2): Kelp]\n:::\nA memo\n'
     const output = await parsed('a.koma', source)
     expect(output.astVersion).toBe(AST_VERSION)
     expect(JSON.stringify(output)).not.toContain('"data"')

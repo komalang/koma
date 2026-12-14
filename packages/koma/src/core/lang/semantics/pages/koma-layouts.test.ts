@@ -45,7 +45,7 @@ describe('explicit custom Koma layout context', () => {
       plain: { title: [5, 5, 90, 10] as const, main: [5, 25, 90, 60] as const },
     }
     const src = source(
-      '[box: Before]\n[lab-metric#first.a: ![Chart](chart.svg)]\n[unregistered: Ordinary custom content]\n[lab-metric#second.b x=10%: Positioned]\n[box: After]',
+      '[box: Before]\n[lab-metric #first .a: ![Chart](chart.svg)]\n[unregistered: Ordinary custom content]\n[lab-metric #second .b x=10%: Positioned]\n[box: After]',
       'plain',
     )
     const read = readText(src, definitions)
@@ -100,7 +100,7 @@ describe('explicit custom Koma layout context', () => {
   it('LANG-010, LANG-014: injected theme frames redefine built-in roles without copying sample content', () => {
     for (const name of ['cover', 'section', 'content']) {
       const src = source(
-        '[title#actual.a x=12px: Actual title]\n[title#second.b: Another title]\n[main: ![Actual chart](actual.svg)]',
+        '[title #actual .a x=12px: Actual title]\n[title #second .b: Another title]\n[main: ![Actual chart](actual.svg)]',
         name,
       )
       const definitions = {
@@ -131,7 +131,7 @@ describe('explicit custom Koma layout context', () => {
 
   it('LANG-010, LANG-014: places canonical and custom fields without changing written syntax or ranges', () => {
     const src = source(
-      '[lab-metric#count.card: ![A fictional chart](chart.svg)]\n[title: Results]\n[main: Context]',
+      '[lab-metric #count .card: ![A fictional chart](chart.svg)]\n[title: Results]\n[main: Context]',
     )
     const raw = readWritten(src)
     const snapshot = structuredClone(raw)
@@ -178,7 +178,7 @@ describe('explicit custom Koma layout context', () => {
 
   it('LANG-007: repeated custom fields retain every source owner, id and class and are diagnosed', () => {
     const read = readText(
-      source('[lab-metric#one.a: First]\n[title: T]\n[lab-metric#two.b: Second]'),
+      source('[lab-metric #one .a: First]\n[title: T]\n[lab-metric #two .b: Second]'),
       layouts,
     )
     const page = pageOf(read)
@@ -197,7 +197,7 @@ describe('explicit custom Koma layout context', () => {
   it('LANG-010: matches the full field name, never an id, class, case variant or prefix', () => {
     const read = readText(
       source(
-        '[lab-metric#first.a: Matched]\n[metric2 x=2%: Prefix]\n[Metric x=3%: Case]\n[box#lab-metric.lab-metric x=4%: Free]',
+        '[lab-metric #first .a: Matched]\n[metric2 x=2%: Prefix]\n[Metric x=3%: Case]\n[box #lab-metric .lab-metric x=4%: Free]',
       ),
       layouts,
     )

@@ -5,7 +5,7 @@ import { renderSlide } from './slide'
 
 it('LANG-024, LANG-004: the first authored footer owns the generated references without changing source ranges', () => {
   const source =
-    '[main: Evidence[^a]]\n[footer#first: Footer text]\n[footer#second x=10% y=75%: Other footer]\n[^a]: Reference text\n'
+    '[main: Evidence[^a]]\n[footer #first: Footer text]\n[footer #second x=10% y=75%: Other footer]\n[^a]: Reference text\n'
   const deck = buildKomaDeck(source)
   const slide = deck.slides[0]
   if (!slide) throw Error('Missing slide')
@@ -30,7 +30,7 @@ it('LANG-024, LANG-004: the first authored footer owns the generated references 
 
 it('LANG-024, LANG-010: optional footer and page number work on each layout, even without footnotes', () => {
   for (const layout of ['cover', 'section', 'content', 'blank']) {
-    const source = `===\nlayout: ${layout}\npaginate: true\n===\n[footer#credit: Credit]\n`
+    const source = `===\nlayout: ${layout}\npaginate: true\n===\n[footer #credit: Credit]\n`
     const deck = buildKomaDeck(source)
     const slide = deck.slides[0]
     if (!slide) throw Error('Missing slide')
@@ -47,7 +47,7 @@ it('LANG-024, LANG-010: optional footer and page number work on each layout, eve
 
 it('LANG-024: a different box with footer role does not gather the page references', () => {
   const source =
-    '[box#other role=footer x=5% y=50%: Other]\n[footer#credit: Credit]\n[^a]: Reference\n'
+    '[box #other role=footer x=5% y=50%: Other]\n[footer #credit: Credit]\n[^a]: Reference\n'
   const slide = buildKomaDeck(source).slides[0]
   if (!slide) throw Error('Missing slide')
   const host = document.createElement('div')
@@ -58,7 +58,7 @@ it('LANG-024: a different box with footer role does not gather the page referenc
 
 it('THM-023, THM-024: every page draws its header, body and footer bands; the footer band holds the footer, its notes and the number', () => {
   const source =
-    '===\npaginate: true\n===\n[title: T]\n[main: Evidence[^a]]\n[footer#credit: Credit]\n[^a]: Reference text\n'
+    '===\npaginate: true\n===\n[title: T]\n[main: Evidence[^a]]\n[footer #credit: Credit]\n[^a]: Reference text\n'
   const slide = buildKomaDeck(source).slides[0]
   if (!slide) throw Error('Missing slide')
   const host = document.createElement('div')
@@ -89,7 +89,7 @@ it('THM-023, THM-024: every page draws its header, body and footer bands; the fo
 })
 
 it('THM-024: a footer the document places stays where it is written; its notes stay in the band', () => {
-  const source = '[main: Evidence[^a]]\n[footer#credit y=50%: Credit]\n[^a]: Reference text\n'
+  const source = '[main: Evidence[^a]]\n[footer #credit y=50%: Credit]\n[^a]: Reference text\n'
   const slide = buildKomaDeck(source).slides[0]
   if (!slide) throw Error('Missing slide')
   const host = document.createElement('div')

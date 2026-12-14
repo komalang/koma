@@ -140,7 +140,7 @@ An element is written in square brackets: a tag, a colon, then content.
 - One line: `[title: content]`.
 - Several lines: the opening line ends with `:`, the content is indented two spaces deeper, and `]` alone closes it at the opening's depth. Nested elements are indented two more spaces each.
 - The tag always ends with `:`. An element without content ends `:]`, as in `[image src="figures/route.svg" alt="The ferry route":]`.
-- The standard tag is `name #id .class .class key=value`, separated by spaces.
+- The standard tag is `name #id .class .class key=value`, separated by spaces. The name, `#id` and each class are separate words: `[box#id.card:` is not read.
 - A value of a kind may go unquoted: a word, a number, a length such as `40%` or `240px`, or `#id`. Anything else is quoted: `alt="Ferry at the pier"`, `src="figures/pier.png"`. Several values are a list in parentheses: `widths=(2, 1, 1)`.
 - A bracketed line without the colon, such as `[TODO]` or `[1]`, is text. To write a line that looks like an element as text, start it with a backslash: `\[theorem: literal]`.
 - Positions and sizes carry a unit: `%` of the parent, or `px`. Only `0` may leave its unit out.
@@ -272,7 +272,7 @@ Math is LaTeX: `$…$` inside text, and `$$` on lines of their own around displa
 ]
 ```
 
-- A captioned picture is a `figure` holding an `image`, then its caption on the following lines.
+- A captioned picture is a `figure` holding an `image`, then its caption on the following lines. The caption is in one place (before or after what is shown) and may hold paragraphs, lists and math; a figure holds no `box`, `table` or `col`.
 - A picture with no caption is `[image src="…" alt="…":]` alone, or a Markdown picture alone on its line.
 - `src` is relative to the document's folder and stays inside it. Keep the picture files beside the document.
 - `alt` says what the picture shows; `alt=""` marks a decorative picture.
@@ -525,6 +525,26 @@ A tag without its colon is not an element (`missing-colon`):
 ```
 
 Write `[title: Night Light and Moths]`.
+
+The name, `#id` and classes of a tag are separate words (`joined-tag`):
+
+```koma expect=joined-tag
+[box#ferry.card: Last boat at 23:40]
+```
+
+Write `[box #ferry .card: Last boat at 23:40]`; `koma check --write --unsafe` writes the spaces.
+
+A figure's caption is written in one place (`figure-caption-split`):
+
+```koma expect=figure-caption-split
+[figure:
+  The north route
+  [image src="figures/north-route.svg" alt="Map of the north route":]
+  with four piers.
+]
+```
+
+Write the image first and the whole caption after it.
 
 `---` after content is not a page break or a rule (`misplaced-settings`):
 

@@ -7,12 +7,12 @@ import { slideSteps } from '../core/model/steps'
 import { renderSlide } from './slide'
 
 const source = `[title: Reveal]
-[box#late x=5% y=75% w=90% step=5: Later box]
-[col#early step=1:
+[box #late x=5% y=75% w=90% step=5: Later box]
+[col #early step=1:
   First region
 ]
-[col#same step=1:
-  [row#third step=3:
+[col #same step=1:
+  [row #third step=3:
     Third region
   ]
 ]
@@ -43,7 +43,7 @@ describe('canonical appearance groups', () => {
 
   it('FMT-016: invalid step values are diagnosed, preserved and do not hide content', () => {
     for (const value of ['0', '-1', '1.5', '"1.5"', 'later', '9007199254740992']) {
-      const text = `[box#bad x=5% y=40% w=90% step=${value}: Still visible]\n`
+      const text = `[box #bad x=5% y=40% w=90% step=${value}: Still visible]\n`
       const read = readText(text)
       expect(read.findings, value).toContainEqual(
         expect.objectContaining({ code: 'bad-value', detail: 'step' }),
@@ -64,7 +64,7 @@ describe('canonical appearance groups', () => {
   })
   it('FMT-016: nested elements wait for their parent without empty early actions', () => {
     const slide = slideOf(
-      '[box#parent x=5% y=35% w=90% h=50% step=3:\n  [box#early step=1: Together]\n  [box#plain: Inherited]\n  [box#late step=5: Later]\n]\n',
+      '[box #parent x=5% y=35% w=90% h=50% step=3:\n  [box #early step=1: Together]\n  [box #plain: Inherited]\n  [box #late step=5: Later]\n]\n',
     )
     const meaning = resolvePage(slide.content.root)
     const groups: Record<string, number> = {}
@@ -80,7 +80,7 @@ describe('canonical appearance groups', () => {
 })
 
 it('LANG-045: a reused page redraws its entrance values when the document default changes', () => {
-  const source = '===\nstep-effect: fade\n===\n\n[box#enter step=1: Text]\n'
+  const source = '===\nstep-effect: fade\n===\n\n[box #enter step=1: Text]\n'
   const before = buildDeck(source)
   const after = buildDeck(source.replace('step-effect: fade', 'step-effect: rise'), before)
   const oldPage = before.slides[0]

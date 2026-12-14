@@ -11,7 +11,7 @@ import type { Finding } from '../core'
 import { type Line, missingColon } from '../parser/lines'
 import type { Underscores } from '../parser/markdown/markdown'
 import { rootSignMaths, rootSigns } from '../parser/root-sign'
-import { SLOT_NAMES, type Tag } from '../parser/tag'
+import { joinedSelector, SLOT_NAMES, type Tag } from '../parser/tag'
 import type { YamlBlock, YamlSource } from '../parser/yaml-blocks'
 import { isNode, type Node, node, nodes, type Source, str, text, word } from '../tree'
 import { checkCharts } from './charts/chart'
@@ -262,6 +262,26 @@ export function projectPage(src: string, part: ProjectPart, context: PageContext
       })
     }
   }
+  /**
+   * A tag whose first word joins its name, `#id` and classes (`[box #id .card:`) is no longer read
+   * (retired in 0.2, LANG-004): the element is held whole, with what it holds, and not drawn; the
+   * fix writes the standard form, a space before each `#id` and class.
+   */
+  const heldJoined = (h: Tag, line: { bracket: number; from: number }, to: number, at: number) => {
+    const first = h.tokens[0]
+    const parts = first && joinedSelector(first.t)
+    if (!first || !parts) return false
+    const from = line.bracket + 1 + first.at
+    findings.push({
+      level: 'error',
+      code: 'joined-tag',
+      line: at,
+      detail: first.t,
+      range: { from: line.from, to },
+      fix: { from, to: from + first.t.length, insert: parts.join(' ') },
+    })
+    return true
+  }
   /** Puts a box in the open box, or on the page: free when it has x or y, else in the page's flow (LANG-008). */
   const place = (p: Page, box: Box, h: Tag, at: number, where: Within) => {
     writtenInGroup(where)
@@ -360,6 +380,7 @@ export function projectPage(src: string, part: ProjectPart, context: PageContext
         const { tag: h, content } = line
         const box = boxFor(src, h, authoredSource(), at, findings)
         const where = within()
+        if (heldJoined(h, line, line.to, at)) break
         sayWords(h, line.bracket, at)
         if (box.group) {
           // A group on one line holds its text as its parent would (LANG-027).
@@ -384,7 +405,10 @@ export function projectPage(src: string, part: ProjectPart, context: PageContext
             lines: [src.slice(line.content.from, line.content.to)],
             starts: [line.content.from],
           })
-        if (line.missing) {
+        const joined = !line.missing && heldJoined(h, line, line.tagEnd?.to ?? line.to, at)
+        if (joined) {
+          // Held like a tag without its `:`: what it holds is kept and not drawn.
+        } else if (line.missing) {
           // Written as an element without its `:` (LANG-006): the block is held whole, with what
           // it holds, and not drawn; the fix writes the colon after the tag.
           const after = line.bracket + 1 + h.end
@@ -401,7 +425,7 @@ export function projectPage(src: string, part: ProjectPart, context: PageContext
           place(p, box, h, at, where)
         }
         // Held whole without its `:`, a group holds what it holds as any held element does.
-        if (line.missing) delete box.group
+        if (line.missing || joined) delete box.group
         opened.set(i, inside(where, box))
         break
       }

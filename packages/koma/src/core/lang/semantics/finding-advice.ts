@@ -98,6 +98,8 @@ const ADVICE: Record<
     `remove ${d || 'it'}: a figure takes src, alt and crop from its [image:], and its place, size and look from the figure`,
   'figure-child-unsupported': (d) =>
     `a figure shows an image, chart, diagram, math or code; move ${d ? `the ${d}` : 'it'} out of the figure`,
+  'figure-caption-split': (_, fix) =>
+    `write the caption in one place, before or after what the figure shows${fix ? `; ${fix} moves it after` : ''}`,
   'role-contrast': () =>
     'choose a role or foreground colour with a contrast ratio of at least 4.5:1',
   'legacy-page-grid': () =>
@@ -145,6 +147,8 @@ const ADVICE: Record<
     'add “:” to make it an element, as [title:], or write \\[ to keep it as text',
   'missing-colon': (_, fix) =>
     `add “:” at the end of the tag, or start the line with \\ to keep it as text${fix ? `; ${fix} adds the “:”` : ''}`,
+  'joined-tag': (d, fix) =>
+    `write a space before each #id and class of ${d || 'the tag'}, as [box #id .card:]${fix ? `; ${fix} writes them` : ''}`,
   'bare-word': (d) => `write it as key=value, or remove ${d || 'it'}`,
   'unknown-attribute': (d) =>
     `check the spelling of ${d || 'the attribute'}; to keep it as your own, write it as data-${d || 'name'}`,

@@ -30,7 +30,7 @@ const bare = (n: Node): Node[] => all(n, 'container').filter((k) => k.generated 
 const named = (n: Node, name: string) => all(n, 'container').filter((k) => text(k, 'name') === name)
 
 const slides =
-  '===\ntitle: Two ways\nsize: 16:9\ntheme: default\n===\n\n+++\n\n[label: Intro]\n[title: Koma]\n\n+++\n---\nid: cmp\nclass: wide\n---\n[title: Two ways]\n[main:\n[col weight=3:\n# Write\n- fast\n]\n[col weight=2:\n# Place\n- precise\n]\n]\n[box.tint x=62% y=80% w=33% h=15%: Edit **either** side]\n; check the numbers\n"""\nStress the speed.\n"""\n'
+  '===\ntitle: Two ways\nsize: 16:9\ntheme: default\n===\n\n+++\n\n[label: Intro]\n[title: Koma]\n\n+++\n---\nid: cmp\nclass: wide\n---\n[title: Two ways]\n[main:\n[col weight=3:\n# Write\n- fast\n]\n[col weight=2:\n# Place\n- precise\n]\n]\n[box .tint x=62% y=80% w=33% h=15%: Edit **either** side]\n; check the numbers\n"""\nStress the speed.\n"""\n'
 
 describe('Koma text', () => {
   it('LANG-001: Koma text reads into a core tree of its pages that the shape check accepts', () => {
@@ -261,7 +261,7 @@ ${old}\n[title: B]\n`)
   it('LANG-004: one-line and many-line boxes, tags, and nesting', () => {
     const { tree } = readWritten(
       doc(
-        '[box#left.outline.wide x=4% y=23% style="gap: 24px":\n[box.card:\n## A\n]\n[fig h=45%: ![f](f.png)]\n]',
+        '[box #left .outline .wide x=4% y=23% style="gap: 24px":\n[box .card:\n## A\n]\n[fig h=45%: ![f](f.png)]\n]',
       ),
     )
     const [outer] = boxes(tree)
@@ -315,7 +315,7 @@ ${old}\n[title: B]\n`)
 
   it('LANG-006, LANG-008: a box with no closing ] holds the rest of its page, undrawn, and not the next', () => {
     const { tree } = read(
-      '[box.tint x=60% y=70% w=30% h=20%:\nmemo\n\nback to the body\n+++\n\n[title: Next]',
+      '[box .tint x=60% y=70% w=30% h=20%:\nmemo\n\nback to the body\n+++\n\n[title: Next]',
     )
     expect(boxes(tree)).toEqual([])
     // What the unclosed box would hold is its content still: it never leaks into a bare-text box.
@@ -330,10 +330,10 @@ ${old}\n[title: B]\n`)
       return (page ? nodes(page) : []).map((k) => text(k, 'name') ?? text(k, 'id'))
     }
     // Blank lines are not text; a body with none comes last.
-    expect(order('\n[label: K]\n\n[title: T]\n\n[main: Text.]\n[box#free x=1% y=1%: F]\n')).toEqual(
-      ['label', 'title', 'main', 'free'],
-    )
-    expect(order('[box#back x=0 y=0: B]\n[main: Text.]\n[title: T]\n')).toEqual([
+    expect(
+      order('\n[label: K]\n\n[title: T]\n\n[main: Text.]\n[box #free x=1% y=1%: F]\n'),
+    ).toEqual(['label', 'title', 'main', 'free'])
+    expect(order('[box #back x=0 y=0: B]\n[main: Text.]\n[title: T]\n')).toEqual([
       'back',
       'main',
       'title',
@@ -341,7 +341,7 @@ ${old}\n[title: B]\n`)
     // Blank lines alone make no body (LANG-008).
     expect(order('[title: T]\n\n')).toEqual(['title'])
     // A koma written under the page without x or y goes in the page's own flow, at its place.
-    expect(order('[title: T]\n[box.card: C]\n')).toEqual(['title', 'page'])
+    expect(order('[title: T]\n[box .card: C]\n')).toEqual(['title', 'page'])
     expect(order('[title: T]\n[col: A]\n[col: B]\n')).toEqual(['title', 'page'])
   })
 
@@ -369,7 +369,9 @@ ${old}\n[title: B]\n`)
   })
 
   it('LANG-008: bare text is a box in the flow; tagged boxes may flow and x or y makes a box free', () => {
-    const { tree } = read('[title: T]\nlead text\n[box.card: a card]\n[box.tint x=60% y=70%: free]')
+    const { tree } = read(
+      '[title: T]\nlead text\n[box .card: a card]\n[box .tint x=60% y=70%: free]',
+    )
     const page = pages(tree)[0]
     const top = page ? nodes(page) : []
     // A box with no x or y is held by the page itself, at its place (LANG-008, LANG-013).
@@ -425,16 +427,16 @@ ${old}\n[title: B]\n`)
 describe('tags of one-line boxes', () => {
   const box = (line: string) => all(read(line).tree, 'container').find((k) => k.src?.form === 'one')
   it('LANG-005: `:` ends the tag; without it, all-attribute tags have no content and other words make the line text', () => {
-    const colon = box('[box.tint x=62% y=80%: Edit x=5 here]')
+    const colon = box('[box .tint x=62% y=80%: Edit x=5 here]')
     expect(colon && [attr(colon, 'x'), textOf(colon)]).toEqual([pct(62), 'Edit x=5 here'])
     const named = box('[title: x=5 is the value]')
     expect(named && textOf(named)).toBe('x=5 is the value')
-    const spaced = box('[box.tint x=1% : spaced]')
+    const spaced = box('[box .tint x=1% : spaced]')
     expect(spaced && [attr(spaced, 'x'), textOf(spaced)]).toEqual([pct(1), 'spaced'])
     const bare = box('[col grow=3:]')
     expect(bare && [attr(bare, 'grow'), textOf(bare)]).toEqual([{ type: 'number', n: 3 }, ''])
     // Content needs its colon: without one, the line is text and the known name is reported.
-    for (const line of ['[title x=7 is the value]', '[title Koma]', '[box.tint x=1% Text]']) {
+    for (const line of ['[title x=7 is the value]', '[title Koma]', '[box .tint x=1% Text]']) {
       const { tree, findings } = read(line)
       expect(
         all(tree, 'container').some(
@@ -458,7 +460,7 @@ describe('tags of one-line boxes', () => {
   })
 
   it('LANG-007: one bracket is one box; a second use of a slot is kept apart and reported', () => {
-    const { tree, findings } = read('[title#first: A]\n[title#second: B]')
+    const { tree, findings } = read('[title #first: A]\n[title #second: B]')
     const titles = all(tree, 'container').filter((k) => text(k, 'name') === 'title')
     expect(titles.map((k) => [text(k, 'id'), textOf(k)])).toEqual([
       ['first', 'A'],
@@ -562,9 +564,9 @@ describe('edits rewrite only what they touch', () => {
     const change = setAttrs(slides, note, { x: pct(40.5), y: pct(60) })
     if (!change) throw new Error('no change')
     const after = applyChange(slides, change)
-    const line = lines(slides).findIndex((value) => value.startsWith('[box.tint x='))
+    const line = lines(slides).findIndex((value) => value.startsWith('[box .tint x='))
     expect(changed(slides, after)).toEqual([line + 1])
-    expect(lines(after)[line]).toBe('[box.tint x=40.5% y=60% w=33% h=15%: Edit **either** side]')
+    expect(lines(after)[line]).toBe('[box .tint x=40.5% y=60% w=33% h=15%: Edit **either** side]')
     const col = named(tree, 'col')[0]
     const weighed =
       col &&
@@ -577,7 +579,7 @@ describe('edits rewrite only what they touch', () => {
     const memo = (src: string) =>
       all(readText(src).tree, 'container').find((k) => text(k, 'id') === 'memo')
     let src = doc(
-      '[title: Results]\n[box#memo.tint x=60% y=70% w=30% h=20%:\nkeep this *as written*\n]\n[box#fig x=5% y=30% w=50% h=60%:\n![chart](chart.png)\n]\n\n+++\n\n[title: Next]\n; a note\n[main: body text]',
+      '[title: Results]\n[box #memo .tint x=60% y=70% w=30% h=20%:\nkeep this *as written*\n]\n[box #fig x=5% y=30% w=50% h=60%:\n![chart](chart.png)\n]\n\n+++\n\n[title: Next]\n; a note\n[main: body text]',
     )
     const original = src
     const first = memo(src)
@@ -596,7 +598,7 @@ describe('edits rewrite only what they touch', () => {
     const reread = readText(src)
     expect(reread.findings).toEqual([])
     const expected = original
-      .replace('[box#memo.tint x=60% y=70%', '[box#memo.tint x=55% y=65%')
+      .replace('[box #memo .tint x=60% y=70%', '[box #memo .tint x=55% y=65%')
       .replace('![chart](chart.png)', '![chart](chart-v2.png)')
       .replace('[title: Results]', '[title: Results]\n[main: added lead]')
     expect(src).toBe(expected)
@@ -784,7 +786,7 @@ describe('an attribute written twice (LANG-004)', () => {
   }
 
   it('LANG-004: an id or class is read back as it was set, written as `#id` or `.class` only when it reads back so', () => {
-    const tags = ['box#x', 'box', 'box id=x', 'box.red', 'box#x id=y class=blue']
+    const tags = ['box #x', 'box', 'box id=x', 'box .red', 'box #x id=y class=blue']
     for (const tag of tags) {
       for (const id of ['plain', 'a.b', 'hello world', '', '日本-1', 'a"b']) {
         const out = set(page(tag), { id: str(id) })
@@ -803,13 +805,13 @@ describe('an attribute written twice (LANG-004)', () => {
       }
     }
     // Shorthand where it reads back: the common case stays short.
-    expect(set(page('box#x'), { id: str('y') })).toBe(page('box#y'))
+    expect(set(page('box #x'), { id: str('y') })).toBe(page('box #y'))
     expect(set(page('box'), { class: str('a b') })).toBe(page('box .a .b'))
-    expect(set(page('box#x'), { id: str('a.b') })).toBe(page('box id="a.b"'))
+    expect(set(page('box #x'), { id: str('a.b') })).toBe(page('box id="a.b"'))
   })
 
   it('LANG-004: `#id` and `.class` count before `id=` and `class=`; both stay, and the clash is reported', () => {
-    const src = page('box#a.red id=b class=blue')
+    const src = page('box #a .red id=b class=blue')
     const koma = komaOf(src)
     expect([text(koma, 'id'), text(koma, 'class')]).toEqual(['a', 'red'])
     expect(koma.attrs.filter(([key]) => key === 'id').length).toBe(2)
@@ -824,21 +826,21 @@ describe('an attribute written twice (LANG-004)', () => {
   })
 
   it('LANG-014: a new value is written where the value that counts is, as it is spelled', () => {
-    expect(set(page('box#a.red id=b class=blue'), { id: word('c') })).toBe(
-      page('box#c.red id=b class=blue'),
+    expect(set(page('box #a .red id=b class=blue'), { id: word('c') })).toBe(
+      page('box #c .red id=b class=blue'),
     )
-    expect(set(page('box#a.red id=b class=blue'), { class: str('green big') })).toBe(
-      page('box#a.green.big id=b class=blue'),
+    expect(set(page('box #a .red id=b class=blue'), { class: str('green big') })).toBe(
+      page('box #a .green .big id=b class=blue'),
     )
     expect(set(page('box id=b id=c'), { id: word('d') })).toBe(page('box id=d id=c'))
   })
 
   it('LANG-014: taking an attribute out takes every place it is written, so none counts after', () => {
-    const noId = set(page('box#a.red id=b class=blue'), { id: null })
-    expect(noId).toBe(page('box.red class=blue'))
+    const noId = set(page('box #a .red id=b class=blue'), { id: null })
+    expect(noId).toBe(page('box .red class=blue'))
     expect(text(komaOf(noId), 'id')).toBeUndefined()
-    const noClass = set(page('box#a.red id=b class=blue'), { class: null })
-    expect(noClass).toBe(page('box#a id=b'))
+    const noClass = set(page('box #a .red id=b class=blue'), { class: null })
+    expect(noClass).toBe(page('box #a id=b'))
     expect(text(komaOf(noClass), 'class')).toBeUndefined()
   })
 })

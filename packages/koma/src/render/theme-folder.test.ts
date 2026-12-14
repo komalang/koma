@@ -290,7 +290,7 @@ describe('theme.koma as the theme source', () => {
       'css: |\n  page { color: #123456; background: url(figs/paper.svg) }\n  @font-face {font-family: Mine; src: url(fonts/mine.woff2)}\n===\n' +
       page(
         'pair',
-        '[title x=5% y=5% w=90% h=10%: Sample words]\n[lab-one#sample.tint x=-5% y=25% w=110% h=60%: Private sample]',
+        '[title x=5% y=5% w=90% h=10%: Sample words]\n[lab-one #sample .tint x=-5% y=25% w=110% h=60%: Private sample]',
       ) +
       page('facts', '[lab-項目 x=96px y=216px w=768px h=540px: 見本]')
     const theme = read(
@@ -332,7 +332,7 @@ describe('theme.koma as the theme source', () => {
       header +
         page(
           'pair',
-          '[title x=5% y=5% w=90% h=10%: Sample words]\n[lab-one#sample.tint x=5% y=25% w=40% h=60%: Private sample]',
+          '[title x=5% y=5% w=90% h=10%: Sample words]\n[lab-one #sample .tint x=5% y=25% w=40% h=60%: Private sample]',
         ),
     )
     const source = '+++\n---\nlayout: pair\n---\n[title: User title]\n[lab-one: User evidence]\n'

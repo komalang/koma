@@ -13,6 +13,8 @@ const SAMPLES: Record<keyof typeof FIX_SAFETY, string> = {
   'label-at-unused': '+++\n\n[line x1=0 y1=0 x2=100px y2=0 label-at=25%:]\n',
   'deep-heading': '+++\n\n[main:\n  ## 見出し\n]\n',
   'missing-colon': '+++\n\n[title Why]\n',
+  'joined-tag': '+++\n\n[box#a.card: A]\n',
+  'figure-caption-split': '+++\n\n[figure:\n  A\n  [image src="plot.svg":]\n  B\n]\n',
   'root-outside-math': '+++\n\n[main:\n  √2 is not a fraction.\n]\n',
   'dashes-not-rule': '+++\n\n[main:\n  A\n  ---\n  B\n]\n',
   'tab-indent': '+++\n\n[main:\n\t[box: A]\n]\n',
