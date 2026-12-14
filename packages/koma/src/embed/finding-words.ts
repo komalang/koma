@@ -49,8 +49,10 @@ export const FINDING_WORDS: Readonly<Record<Locale, Readonly<Record<FindingWordK
       'Brackets with no text inside are not a span and are shown as written. For an answer blank, write text inside, such as [answer]{.blank} or [\\_\\_\\_\\_]{.blank}.',
     figureAttributeIgnoredTitle:
       'A figure takes src, alt and crop from its [image:], and its place, size, id and look from the figure, so {name} here has no effect. Remove it, or move it where it counts.',
+    figureCaptionSplitTitle:
+      'A figure’s caption is written in one place, before or after what it shows, so this figure is not shown. Move the caption text together.',
     figureChildUnsupportedTitle:
-      'A figure shows an image, chart, diagram, math or code. The {name} is drawn where the picture goes; move it out of the figure.',
+      'A figure shows an image, chart, diagram, math or code, so the {name} is not shown. Move it out of the figure.',
     flowOverFramesTitle:
       'This flows inside the page’s padding, which overlaps a frame written on this page. Put it inside [main:] to go into the body frame.',
     fontUnavailableTitle:
@@ -109,6 +111,8 @@ export const FINDING_WORDS: Readonly<Record<Locale, Readonly<Record<FindingWordK
       'How an element looks goes in its class or its style, not in an attribute, so {name} has no effect. Move it into style.',
     misplacedSettingsTitle:
       'Page settings (---) go only before the page’s content, so this line is not shown. Write *** for a rule, or +++ for a page break.',
+    joinedTagTitle:
+      'Since Koma 0.2 a tag’s name, #id and classes are separate words, so this element is not shown. Write a space before each #id and class: [box #id .card:].',
     missingColonTitle:
       'Written as an element without its “:”, so this is not shown. Add “:” at the end of the tag to make it an element, or start the line with \\ to keep it as text.',
     missingUnitTitle: 'This length has no unit, so it is not used. Write % or px.',
@@ -228,8 +232,10 @@ export const FINDING_WORDS: Readonly<Record<Locale, Readonly<Record<FindingWordK
       '中に文字のない角括弧は文中の属性にならず、書いたまま表示されます。解答欄は、[答え]{.blank} や [\\_\\_\\_\\_]{.blank} のように中に文字を書いてください。',
     figureAttributeIgnoredTitle:
       '図は src・alt・crop を中の [image:] から、位置・大きさ・id・見た目を図から取ります。ここの {name} は効きません。消すか、効く所へ移してください。',
+    figureCaptionSplitTitle:
+      '図のキャプションは、写すものの前か後ろの 1 か所に書きます。この図は表示しません。キャプションの文をまとめてください。',
     figureChildUnsupportedTitle:
-      '図に入れられるのは画像・グラフ・図式・数式・コードです。{name} は絵の位置に描きます。図の外へ出してください。',
+      '図に入れられるのは画像・グラフ・図式・数式・コードです。{name} は表示しません。図の外へ出してください。',
     flowOverFramesTitle:
       'ページの余白の内側に流れ、このページに書いた枠と重なります。本文の枠に入れるには [main:] の中に書いてください。',
     fontUnavailableTitle:
@@ -285,6 +291,8 @@ export const FINDING_WORDS: Readonly<Record<Locale, Readonly<Record<FindingWordK
       '見た目はクラスか style に書きます。属性の {name} は効きません。style に移してください。',
     misplacedSettingsTitle:
       'ページの設定（---）はページの内容より前にだけ書けるため、この行は表示しません。罫線には ***、改ページには +++ を書いてください。',
+    joinedTagTitle:
+      'Koma 0.2 からタグの名前・#id・クラスは別の語に分けて書くため、この要素は表示しません。#id とクラスの前に空白を入れてください：[box #id .card:]。',
     missingColonTitle:
       '要素の形なのに「:」がないため、表示しません。要素にするにはタグの終わりに「:」を、文字として残すには行頭に \\ を書いてください。',
     missingUnitTitle: '長さに単位がないので、使いません。% か px を書いてください。',

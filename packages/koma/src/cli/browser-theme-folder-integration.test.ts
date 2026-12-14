@@ -1,4 +1,4 @@
-// Folder themes checked, refused and exported in a real browser (THM-009, CLI-007, CLI-008).
+// Folder themes checked, refused and exported in a real browser (CLI-007, CLI-008).
 import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import JSZip from 'jszip'
@@ -30,7 +30,7 @@ describe.runIf(process.env.KOMA_BROWSER_TEST === '1')('headless folder themes', 
 
   const cli = (args: string[]) => cliAt(origin, args)
 
-  it('THM-009, LANG-011: a theme that still declares text styles is reported and nothing is exported', {
+  it('LANG-011: a theme that still declares text styles is reported and nothing is exported', {
     timeout: loaded(60_000),
   }, async () => {
     // Text styles were retired: `textStyles` is an unknown setting and `@text-style` an

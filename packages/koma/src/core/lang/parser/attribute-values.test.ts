@@ -75,7 +75,7 @@ describe('LANG-036: the kind of a value is read from how it is written', () => {
   })
 
   it('LANG-036: one kind covers a colour and an id, and the attribute decides which', () => {
-    const line = element('[box#abc x=0: A]\n[line from=#abc to=#def arrow=end:]\n')
+    const line = element('[box #abc x=0: A]\n[line from=#abc to=#def arrow=end:]\n')
     expect(valueKind('#abc')).toBe('hash')
     const read = readTag('line from=#abc to=#def:', true)
     expect(read?.attrs).toEqual([

@@ -5,7 +5,7 @@ import { direct, directText, readThrough, resolveCopy } from './read.test-util'
 
 it('LANG-005 LANG-013 projects complete multiline bodies and nested elements with one document scan', () => {
   const source =
-    '\ufeff===\r\ntitle: Sample\r\n===\r\n[main:\r\n  😀é **Text**\r\n  [box#note: Nested]\r\n  Last\r\n]\r\n'
+    '\ufeff===\r\ntitle: Sample\r\n===\r\n[main:\r\n  😀é **Text**\r\n  [box #note: Nested]\r\n  Last\r\n]\r\n'
   const expected = direct(source)
   const scans = vi.spyOn(scanner, 'scanLines')
   const reads = vi.spyOn(written, 'readWritten')
@@ -68,7 +68,7 @@ it('LANG-005 LANG-012 preserves closed block projection across generated Markdow
   const chunks = [
     '  Text 😀é שלום\n',
     '  - one\n  - two\n',
-    '  [box#note: Nested]\n',
+    '  [box #note: Nested]\n',
     '  ```text\n  [main: protected]\n  ```\n',
     '  $$\n  x^2\n  $$\n',
     '  [col:\n    Column\n  ]\n',
@@ -115,8 +115,8 @@ it('LANG-006 LANG-013 LANG-020 reads unfinished CSS and settings through the Kom
 it('LANG-014 LANG-015 keeps multiline local writer and inverse ranges exact', async () => {
   const { walk, isElement, text, pct } = await import('../tree')
   for (const fixture of [
-    '[main#target x=5% custom="😀": First\n  Last] \t\n',
-    '[main:\n  [box#target x=5% custom="😀":\n    Inner\n  ] \t\n]\n',
+    '[main #target x=5% custom="😀": First\n  Last] \t\n',
+    '[main:\n  [box #target x=5% custom="😀":\n    Inner\n  ] \t\n]\n',
   ]) {
     const source = `\ufeff; kept\n${fixture}`.replaceAll('\n', '\r\n')
     const snapshot = readThrough(source)

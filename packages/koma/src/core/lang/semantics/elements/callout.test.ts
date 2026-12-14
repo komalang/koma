@@ -22,7 +22,7 @@ describe('LANG-028: a callout is a box with a marker column', () => {
 
     it(`reads one-line, many-line and nested callouts, with a box's attributes (${name})`, () => {
       const src = lines(
-        '[callout#tip.fill marker="✔" x=10% y=20% w=30% style="background-color: #fde68a": Short]',
+        '[callout #tip .fill marker="✔" x=10% y=20% w=30% style="background-color: #fde68a": Short]',
         '[callout:',
         '  A paragraph.',
         '',
@@ -92,7 +92,7 @@ describe('LANG-028: a callout is a box with a marker column', () => {
     })
 
     it(`LANG-028: a badge class is an ordinary class: it is kept and says nothing (${name})`, () => {
-      expect(codes(lines('[callout.badge marker="⚠": Text]'))).toEqual([])
+      expect(codes(lines('[callout .badge marker="⚠": Text]'))).toEqual([])
     })
 
     it(`keeps marker= on a box silently, whatever its value (${name})`, () => {

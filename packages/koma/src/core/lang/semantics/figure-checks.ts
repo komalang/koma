@@ -1,7 +1,8 @@
 /**
  * What is said of figures and images once a page is built (LANG-034): text written in an image,
- * which has no body (`image-body`, with the fix that wraps it in a figure as its caption), and an
- * element a figure does not show (`figure-child-unsupported`).
+ * which has no body (`image-body`, with the fix that wraps it in a figure as its caption), an
+ * element a figure does not show (`figure-child-unsupported`), kept and not drawn, and a caption
+ * written on both sides of what the figure shows (`figure-caption-split`), held with its figure.
  */
 import type { Finding } from '../core'
 import { ATTRIBUTE_ASSIGNMENT, formatTagToken, readTag } from '../parser/tag'
@@ -142,6 +143,7 @@ export function figureWithImage(src: string, source: Source): TextChange | undef
 }
 
 export function checkFigures(root: Node, src: string, findings: Finding[]) {
+  const held = new Set<Node>()
   walk(root, (n) => {
     if (!isElement(n) || !n.src || n.line === undefined) return
     if (text(n, 'name') !== 'figure') return
@@ -168,19 +170,104 @@ export function checkFigures(root: Node, src: string, findings: Finding[]) {
         range: { from: n.picture.head.from, to: n.picture.head.to },
       })
     }
-    for (const child of n.children) {
-      if (!isElement(child) || !child.src || child.writtenAs === 'image') continue
-      const name = text(child, 'name') ?? 'box'
-      if (SHOWN.has(name)) continue
+    // A caption is one run of text, before or after what the figure shows, never on both sides
+    // (LANG-034): a figure whose caption is split is held whole, its source kept, and not drawn.
+    if (n.writtenAs !== 'image' && captionSplit(n)) {
+      const fix = joinedCaption(src, n)
       findings.push({
-        level: 'warning',
+        level: 'error',
+        code: 'figure-caption-split',
+        line: n.line,
+        range,
+        ...(fix ? { fix } : {}),
+      })
+      held.add(n)
+      return false
+    }
+    // An element a figure does not show is kept in the source and not drawn (LANG-034).
+    n.children = n.children.filter((child) => {
+      if (!isElement(child) || !child.src || child.writtenAs === 'image') return true
+      const name = text(child, 'name') ?? 'box'
+      if (SHOWN.has(name)) return true
+      findings.push({
+        level: 'error',
         code: 'figure-child-unsupported',
         ...(child.line === undefined ? {} : { line: child.line }),
         detail: name,
         range: { from: child.src.head.from, to: child.src.head.to },
       })
-    }
+      return false
+    })
+    return undefined
   })
+  if (held.size)
+    walk(root, (n) => {
+      n.children = n.children.filter((child) => typeof child === 'string' || !held.has(child))
+      return undefined
+    })
+}
+
+/** Where what a figure shows is written: its picture and its element children (LANG-034). */
+function shownRanges(n: Node): { from: number; to: number }[] {
+  return [
+    ...(n.picture ? [n.picture] : []),
+    ...n.children.flatMap((child) => (isElement(child) && child.src ? [child.src] : [])),
+  ]
+}
+
+/**
+ * Whether a figure's caption is split (LANG-034): written text, its blocks in source order, lies
+ * both before and after one of the elements it holds, so the caption is not one run of source.
+ */
+function captionSplit(n: Node): boolean {
+  const captions = n.children.flatMap((child) =>
+    typeof child !== 'string' && !isElement(child) && child.at ? [child.at] : [],
+  )
+  const first = captions[0]
+  const last = captions.at(-1)
+  if (!first || !last) return false
+  return shownRanges(n).some((at) => first.from < at.from && last.to > at.to)
+}
+
+/**
+ * The change that writes a split caption as one run after what the figure shows (LANG-034): the
+ * elements in the order written, then the caption's lines, a blank line between the runs an
+ * element parted. Undefined unless the figure's body stands on lines of its own.
+ */
+function joinedCaption(src: string, n: Node): TextChange | undefined {
+  const shell = n.src
+  if (!shell || shell.form !== 'open') return undefined
+  // The body starts on the line after the tag, and its last line ends before the closing `]`.
+  const opening = /^(?:\r\n|\r|\n)/.exec(src.slice(shell.body.from))?.[0] ?? ''
+  const from = shell.body.from + opening.length
+  const to = shell.body.to + (/^(?:\r\n|\r|\n)/.exec(src.slice(shell.body.to))?.[0].length ?? 0)
+  if (from >= to || !/[\r\n]/.test(src[from - 1] ?? '')) return undefined
+  const body = src.slice(from, to)
+  const lines = body.match(/[^\r\n]*(?:\r\n|\r|\n)/g) ?? []
+  if (lines.join('') !== body) return undefined
+  const shown = shownRanges(n)
+  const eol = /\r\n|\r|\n/.exec(body)?.[0] ?? '\n'
+  const elements: string[] = []
+  const runs: string[][] = [[]]
+  let at = from
+  for (const line of lines) {
+    const end = at + line.length
+    if (shown.some((range) => range.from < end && range.to > at)) {
+      elements.push(line)
+      if (runs.at(-1)?.length) runs.push([])
+    } else runs.at(-1)?.push(line)
+    at = end
+  }
+  const blank = (line: string) => line.trim() === ''
+  const trimmed = runs
+    .map((run) => {
+      const start = run.findIndex((line) => !blank(line))
+      const stop = run.findLastIndex((line) => !blank(line))
+      return start < 0 ? [] : run.slice(start, stop + 1)
+    })
+    .filter((run) => run.length)
+  const caption = trimmed.map((run) => run.join('')).join(eol)
+  return { from, to, insert: elements.join('') + caption }
 }
 
 /**

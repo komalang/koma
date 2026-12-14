@@ -20,7 +20,7 @@ const text = (html: string) =>
 
 describe('LANG-018: source shown as text is coloured as the source pane colours it', () => {
   const deck =
-    '===\ncss: |\n  page.note { color: red; }\n===\n\n[title: A <b>]\n[col.outline weight=2: x]\n+++\n'
+    '===\ncss: |\n  page.note { color: red; }\n===\n\n[title: A <b>]\n[col .outline weight=2: x]\n+++\n'
 
   it('keeps every character of the source, escaped', () => {
     expect(text(komaSourceHtml(deck))).toBe(deck)
@@ -28,7 +28,7 @@ describe('LANG-018: source shown as text is coloured as the source pane colours 
   })
 
   it('gives Koma text the tagger’s colours, as the static samples do', () => {
-    const plain = '[title: A]\n[col.outline weight=2: x]\n+++\n'
+    const plain = '[title: A]\n[col .outline weight=2: x]\n+++\n'
     expect(perCharacter(komaSourceHtml(plain))).toEqual(perCharacter(highlightKoma(plain)))
   })
 

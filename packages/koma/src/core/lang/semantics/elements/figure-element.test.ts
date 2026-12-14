@@ -4,7 +4,7 @@ import { readWritten } from '../../text'
 import { text, walk } from '../../tree'
 
 it('recognizes a figure resource without inventing a second authored element', () => {
-  const source = '[figure#result src="assets/my plot.svg" alt="A graph": **Result**]\n'
+  const source = '[figure #result src="assets/my plot.svg" alt="A graph": **Result**]\n'
   const read = readWritten(source)
   const images: string[] = []
   walk(read.tree, (node) => {

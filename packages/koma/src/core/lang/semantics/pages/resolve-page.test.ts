@@ -27,7 +27,7 @@ it('LANG-006 LANG-010 LANG-025 LANG-031 INS-010 resolves each page alone as the 
     '[title: One]',
     '[box slot=left: L1]',
     '[box slot=left: L2]',
-    '[box#a: A]',
+    '[box #a: A]',
     '[left]',
     '[mystery-tag: M]',
     '[curve f=g(x):]',
@@ -45,7 +45,7 @@ it('LANG-006 LANG-010 LANG-025 LANG-031 INS-010 resolves each page alone as the 
     '[line from=#a to=#b:]',
     '[lab-theorem: T]',
     '+++',
-    '[box#b rotate=10: [box rotate=5: B]]',
+    '[box #b rotate=10: [box rotate=5: B]]',
     '[curve f=h(x):]',
   ].join('\n')
   for (const written of [source, source.replaceAll('\n', '\r\n')]) {

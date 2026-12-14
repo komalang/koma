@@ -12,15 +12,15 @@ import { PptxLimitError } from './pptx/pptx-limit'
 const fonts = Object.getOwnPropertyDescriptor(document, 'fonts')
 const animations = Object.getOwnPropertyDescriptor(Element.prototype, 'getAnimations')
 const source = [
-  '[box#outer x=100px y=200px w=800px h=500px style="background-color:#eeeeee;border-width:2px;border-style:solid;border-color:#445566":',
+  '[box #outer x=100px y=200px w=800px h=500px style="background-color:#eeeeee;border-width:2px;border-style:solid;border-color:#445566":',
   '  Before',
   '',
-  '  [col#left:',
-  '    [box#lefttext style="color:#112233;font-size:24px": Left **bold**]',
-  '    [row#upper: Upper]',
-  '    [row#lower: Lower]',
+  '  [col #left:',
+  '    [box #lefttext style="color:#112233;font-size:24px": Left **bold**]',
+  '    [row #upper: Upper]',
+  '    [row #lower: Lower]',
   '  ]',
-  '  [col#right step=1: Right]',
+  '  [col #right step=1: Right]',
   '',
   '  After',
   ']',
@@ -225,7 +225,7 @@ it.each(Object.keys(CARRIED) as (keyof typeof CARRIED)[])(
 )
 
 it('EXP-002: ordinary single text frames keep their existing measurement and editable output', async () => {
-  const deck = buildDeck('[box#outer x=100px y=200px w=800px h=500px: Single]\n', undefined)
+  const deck = buildDeck('[box #outer x=100px y=200px w=800px h=500px: Single]\n', undefined)
   const measured = await measureSlides(deck, {})
   const frames = measured[0]?.frames.filter((frame) =>
     frame.paragraphs.some((p) => p.runs.some((r) => r.text === 'Single')),
@@ -250,7 +250,7 @@ it('EXP-002 AST-007: independent image and native CSV table output remains avail
   try {
     const text =
       source +
-      '[figure#photo x=1100px y=100px w=400px h=200px:\n  [image src="assets/pixel.png" alt="Pixel":]\n  Picture\n]\n[table#data src="assets/results.csv" x=1100px y=400px w=400px h=100px: Results]\n'
+      '[figure #photo x=1100px y=100px w=400px h=200px:\n  [image src="assets/pixel.png" alt="Pixel":]\n  Picture\n]\n[table #data src="assets/results.csv" x=1100px y=400px w=400px h=100px: Results]\n'
     const deck = buildDeck(text, undefined)
     expect(deck.findings).toEqual([])
     const images = new Map([

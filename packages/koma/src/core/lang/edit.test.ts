@@ -4,7 +4,7 @@ import { applyChange } from './text'
 import { listValue, pct } from './tree'
 
 const TALK =
-  '===\ntitle: Talk\n===\n\n+++\n\n[title: Why echoes]\n[box#memo x=60% y=70% w=30%: Check]\n\n+++\n\n[box#twice x=5% y=5% w=10%: One]\n[box#twice x=50% y=5% w=10%: Two]\n'
+  '===\ntitle: Talk\n===\n\n+++\n\n[title: Why echoes]\n[box #memo x=60% y=70% w=30%: Check]\n\n+++\n\n[box #twice x=5% y=5% w=10%: One]\n[box #twice x=50% y=5% w=10%: Two]\n'
 const doc = { text: TALK, version: 'v1' }
 
 describe('the edit entry (ADR-0020)', () => {
@@ -59,7 +59,7 @@ describe('the edit entry (ADR-0020)', () => {
 
 describe('LANG-034: a figure’s picture is edited on its [image]', () => {
   it('LANG-034 LANG-014: src, alt and crop go to the [image], the rest to the figure, in one change', () => {
-    const text = '+++\n\n[figure#plot x=10%:\n  [image src="a.svg":]\n  Caption\n]\n'
+    const text = '+++\n\n[figure #plot x=10%:\n  [image src="a.svg":]\n  Caption\n]\n'
     const done = editText(
       { text, version: 'v1' },
       'v1',
@@ -77,10 +77,10 @@ describe('LANG-034: a figure’s picture is edited on its [image]', () => {
 describe('LANG-034: the attribute writer gives a figure with no picture an [image]', () => {
   it('LANG-034 LANG-014: an empty figure becomes an [image], a captioned one holds one', () => {
     const cases: [string, string][] = [
-      ['+++\n\n[figure#plot x=10%:]\n', '+++\n\n[image#plot x=10% src="a.svg":]\n'],
+      ['+++\n\n[figure #plot x=10%:]\n', '+++\n\n[image #plot x=10% src="a.svg":]\n'],
       [
-        '+++\n\n[figure#plot x=10%: Rooms]\n',
-        '+++\n\n[figure#plot x=10%:\n  [image src="a.svg":]\n  Rooms\n]\n',
+        '+++\n\n[figure #plot x=10%: Rooms]\n',
+        '+++\n\n[figure #plot x=10%:\n  [image src="a.svg":]\n  Rooms\n]\n',
       ],
     ]
     for (const [text, expected] of cases) {

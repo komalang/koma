@@ -32,7 +32,7 @@ const PIECES = [
   '+++\n',
   '---\nclass: dark\n---\n',
   '[title: A]\n',
-  '[box#a: x]\n',
+  '[box #a: x]\n',
   '[g t="]":]\n',
   '[figure src="a.svg" alt="]A":]\n',
   '[row:\n  [col: a]\n  [col: b]\n]\n',

@@ -88,7 +88,7 @@ describe('LANG-008: bare text is a box written without brackets or a place', () 
   })
 
   it('an element between runs ends one and starts the next, in written order', () => {
-    const { flow } = read('blank', 'Before.\n[box.card: Card]\nAfter.')
+    const { flow } = read('blank', 'Before.\n[box .card: Card]\nAfter.')
     const held = flow ? nodes(flow) : []
     expect(held.map((k) => k.generated ?? text(k, 'class'))).toEqual([
       'unplaced-text',

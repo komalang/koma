@@ -3,7 +3,7 @@ import { buildDeck } from './deck'
 import { linkTarget } from './link-target'
 
 const deck = buildDeck(
-  '[title: One]\n\n+++\n---\nid: results\n---\n\n[title: Two]\n\n+++\n\n[box#chart x=10% y=10% w=30%: Three]\n',
+  '[title: One]\n\n+++\n---\nid: results\n---\n\n[title: Two]\n\n+++\n\n[box #chart x=10% y=10% w=30%: Three]\n',
   undefined,
 )
 

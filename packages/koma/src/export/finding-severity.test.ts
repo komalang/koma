@@ -36,6 +36,11 @@ const THEME =
 
 const CASES: Partial<Record<FindingCode, Case>> = {
   'missing-colon': { source: '[title Koma Marker]\n', written: 'Marker', outcome: 'dropped' },
+  'joined-tag': {
+    source: '[box#a.card:\n  Marker\n  [box: Inner]\n]\n',
+    written: 'Marker',
+    outcome: 'dropped',
+  },
   'bare-word': { source: '[box foo: Marker]\n', written: 'Marker', outcome: 'output' },
   'group-attribute': {
     source: '[group x=10%:\n  [box x=1% y=1%: Marker]\n]\n',
@@ -172,7 +177,7 @@ const CASES: Partial<Record<FindingCode, Case>> = {
     outcome: 'dropped',
   },
   'figure-attribute-ignored': {
-    source: '[figure:\n  [image#pic src="plot.svg":]\n  Marker\n]\n',
+    source: '[figure:\n  [image #pic src="plot.svg":]\n  Marker\n]\n',
     written: 'Marker',
     outcome: 'output',
   },
@@ -196,7 +201,12 @@ const CASES: Partial<Record<FindingCode, Case>> = {
   'figure-child-unsupported': {
     source: '[figure:\n  [image src="plot.svg":]\n  [box: Marker]\n  Caption\n]\n',
     written: 'Marker',
-    outcome: 'output',
+    outcome: 'dropped',
+  },
+  'figure-caption-split': {
+    source: '[figure:\n  Marker\n  [image src="plot.svg":]\n  After\n]\n',
+    written: 'Marker',
+    outcome: 'dropped',
   },
   'line-label-content': {
     source: '[line x1=0 y1=0 x2=100px y2=0:\n  Label\n  - Marker\n]\n',
@@ -216,13 +226,13 @@ const CASES: Partial<Record<FindingCode, Case>> = {
   // A missing target suppresses the line and leaves the rest of the page visible.
   'unknown-target': {
     source:
-      '[title: Fixture marker]\n[box#a x=0 y=0 w=100px h=50px: A]\n[line from=#a to=#gone:]\n',
+      '[title: Fixture marker]\n[box #a x=0 y=0 w=100px h=50px: A]\n[line from=#a to=#gone:]\n',
     written: 'Fixture marker',
     outcome: 'output',
   },
   'line-end-overridden': {
     source:
-      '[title: Fixture marker]\n[box#a x=0 y=0 w=100px h=50px: A]\n[line from=#a x1=0 y1=0 x2=300px y2=0:]\n',
+      '[title: Fixture marker]\n[box #a x=0 y=0 w=100px h=50px: A]\n[line from=#a x1=0 y1=0 x2=300px y2=0:]\n',
     written: 'Fixture marker',
     outcome: 'output',
   },

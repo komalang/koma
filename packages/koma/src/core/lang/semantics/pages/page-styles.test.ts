@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { themeLayoutNames, themePageStyles } from '../../css/theme-settings'
 import {
+  elementClassChoices,
   layoutDisplayNames,
   pageStyleChoices,
   slideClassesIn,
+  tagClassesIn,
   wordsForIdentifier,
 } from './page-styles'
 
@@ -87,5 +89,39 @@ describe('UI-011: layout names a theme declares', () => {
     expect(wordsForIdentifier('two-column')).toBe('Two column')
     expect(wordsForIdentifier('image_right')).toBe('Image right')
     expect(wordsForIdentifier('---')).toBe('---')
+  })
+})
+
+describe('element classes', () => {
+  const themeCss = [
+    '===',
+    'css: |',
+    '  box.citation { font-size: 0.7em; }',
+    '  box.tint { background: pink; }',
+    '  box.primary { color: red; }',
+    '  box.koma-inner { color: red; }',
+    '  callout.tip { --koma-marker: "💡"; }',
+    '  box.a.b, box#only, box.c p, .loose, page.dark { color: red; }',
+    '===',
+    '',
+  ].join('\n')
+  const deck =
+    '===\ncss: |\n  box.highlight { background: yellow; }\n  box.citation { color: gray; }\n===\n[box .highlight: A]\n'
+
+  it('FP-034: offers the classes tag.class rules give that name, theme first, once each', () => {
+    expect(tagClassesIn(themeCss, 'box')).toEqual(['citation', 'tint', 'primary', 'koma-inner'])
+    expect(elementClassChoices(deck, themeCss, 'box')).toEqual(['citation', 'highlight'])
+    expect(elementClassChoices(deck, themeCss, 'callout')).toEqual(['tip'])
+    // A rule with two classes, an id, a part, no name or another name offers nothing.
+    expect(elementClassChoices('[box: A]\n', themeCss, 'shape')).toEqual([])
+    expect(tagClassesIn(themeCss, 'page')).toEqual(['dark'])
+  })
+
+  it('FP-034: leaves out looks, table styles, colour roles, renderer names and declared styles', () => {
+    const sheet =
+      '===\ncss: |\n  table.striped { color: red; }\n  table.compact { padding: 0; }\n  box.quote { color: red; }\n===\n'
+    expect(elementClassChoices(sheet, undefined, 'table')).toEqual(['compact'])
+    expect(elementClassChoices(sheet, undefined, 'box', ['quote'])).toEqual([])
+    expect(elementClassChoices('[box: no CSS]\n', undefined, 'box')).toEqual([])
   })
 })

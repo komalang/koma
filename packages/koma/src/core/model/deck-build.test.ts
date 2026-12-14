@@ -6,7 +6,7 @@ import { buildDeck as build, type Document, deckTitle } from './deck'
 const buildDeck = (text: string, previous?: Document) => build(text, previous)
 
 const research =
-  '===\ntitle: Spin echoes\nsize: A4 landscape\ntheme: report\n===\n\n+++\n\n[label: Background]\n[title: Why echoes]\n[main: Plain text goes to the body.]\n\n[box.tint x=60% y=70% w=30%: A free note]\n"""\nSay why it matters.\n"""\n\n+++\n---\nlayout: cover\n---\n[title: Thanks]\n[subtitle: Questions]\n'
+  '===\ntitle: Spin echoes\nsize: A4 landscape\ntheme: report\n===\n\n+++\n\n[label: Background]\n[title: Why echoes]\n[main: Plain text goes to the body.]\n\n[box .tint x=60% y=70% w=30%: A free note]\n"""\nSay why it matters.\n"""\n\n+++\n---\nlayout: cover\n---\n[title: Thanks]\n[subtitle: Questions]\n'
 
 const komas = (n: Node): Node[] =>
   nodes(n).flatMap((c) => [...(isContainer(c) ? [c] : []), ...komas(c)])

@@ -15,7 +15,7 @@ const drawn = (source: string, images?: VectorImages) => {
 
 it('AST-010: an image fades by the opacity its element writes in style, and only that element', () => {
   const { host } = drawn(
-    '[box#photo x=10% y=10% w=20% style="opacity: 50%": ![Photo](a.svg)]\n[box#parent x=0 y=40% w=90% h=50%:\n[box#child x=0 y=0 w=20% style="opacity: 0": ![Child](d.svg)]\n]\n',
+    '[box #photo x=10% y=10% w=20% style="opacity: 50%": ![Photo](a.svg)]\n[box #parent x=0 y=40% w=90% h=50%:\n[box #child x=0 y=0 w=20% style="opacity: 0": ![Child](d.svg)]\n]\n',
   )
   expect(host.querySelector<HTMLElement>('#photo')?.style.opacity).toBe('50%')
   expect(host.querySelector<HTMLImageElement>('#photo img')?.style.opacity).toBe('')
@@ -24,7 +24,7 @@ it('AST-010: an image fades by the opacity its element writes in style, and only
 })
 
 it('AST-010, LANG-004: an opacity attribute is a look with no effect, said with a fix to style', () => {
-  const source = '[box#photo x=10% y=10% w=20% opacity=0.5: ![Photo](a.svg)]\n'
+  const source = '[box #photo x=10% y=10% w=20% opacity=0.5: ![Photo](a.svg)]\n'
   const { host, deck } = drawn(source)
   expect(host.querySelector<HTMLElement>('#photo')?.style.opacity).toBe('')
   expect(host.querySelector<HTMLImageElement>('#photo img')?.style.opacity).toBe('')
@@ -33,12 +33,12 @@ it('AST-010, LANG-004: an opacity attribute is a look with no effect, said with 
   const fix = said?.fix
   if (!fix) throw new Error('Missing fix')
   expect(source.slice(0, fix.from) + fix.insert + source.slice(fix.to)).toBe(
-    '[box#photo x=10% y=10% w=20% style="opacity: 0.5": ![Photo](a.svg)]\n',
+    '[box #photo x=10% y=10% w=20% style="opacity: 0.5": ![Photo](a.svg)]\n',
   )
 })
 
 it('AST-010: a PDF figure fades with its element without changing its paths, source or resource SVG', () => {
-  const source = '[box#pdf x=10% y=10% w=20% style="opacity: 0.5": ![PDF](assets/a.pdf#page=2)]\n'
+  const source = '[box #pdf x=10% y=10% w=20% style="opacity: 0.5": ![PDF](assets/a.pdf#page=2)]\n'
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"><path d="M0 0L100 50"/></svg>'
   const images: VectorImages = Object.assign(new Map(), {

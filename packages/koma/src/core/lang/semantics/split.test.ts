@@ -69,7 +69,7 @@ describe('splitting by col and row', () => {
 
   it('LANG-023: a col or a row that says where it sits is placed freely, not a region', () => {
     const { page: p, codes } = read(
-      '[box x=0 y=0 w=100% h=100%:\n[col#free x=10% y=10% w=20%: Free]\n[col#normal: Normal]\n]',
+      '[box x=0 y=0 w=100% h=100%:\n[col #free x=10% y=10% w=20%: Free]\n[col #normal: Normal]\n]',
     )
     expect(codes).toEqual([])
     const box = nodes(p).find((k) => attr(k, 'w'))

@@ -5,6 +5,7 @@ dist.prev/
 coverage/
 test-results/
 playwright-report/
+/output/
 blob-report/
 .env
 .env.*

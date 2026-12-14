@@ -10,7 +10,7 @@ export const PIECES = [
   '[main:\n  - First point\n  - Second point\n]\n',
   '[col weight=2:\n  Left words\n]\n',
   '[row:\n  [col:\n    Nested\n  ]\n]\n',
-  '[box#memo x=10% y=20% w=30%: A memo]\n',
+  '[box #memo x=10% y=20% w=30%: A memo]\n',
   '[code language=js:\n  const a = 1\n  ; not a comment here\n]\n',
   '[math:\n  E = mc^2\n]\n',
   '```js\nconsole.log(1)\n```\n',

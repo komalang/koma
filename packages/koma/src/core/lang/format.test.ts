@@ -70,7 +70,7 @@ const MESSY = [
 ]
 
 const research =
-  '===\ntitle: Spin echoes\nlang: en\n===\n\n+++\n\n[label: Background]\n[title: Why *echoes*]\nPlain text goes to the body:\n\n- one\n- two\n\n[box#n1.tint x=60 y=70 w=30: A free note with $x^2$]\n"""\nNot drawn.\n"""\n\n+++\n---\nlayout: cols\n---\n[title: Two columns]\n[col1 grow=2:\n  ## Left\n  ![a figure](fig.png)\n]\n[col2: Right]\n\n+++\n---\nlayout: cover\n---\n[title x=10 y=40 w=80 h=20: Thanks]\n[subtitle: Questions]\n'
+  '===\ntitle: Spin echoes\nlang: en\n===\n\n+++\n\n[label: Background]\n[title: Why *echoes*]\nPlain text goes to the body:\n\n- one\n- two\n\n[box #n1 .tint x=60 y=70 w=30: A free note with $x^2$]\n"""\nNot drawn.\n"""\n\n+++\n---\nlayout: cols\n---\n[title: Two columns]\n[col1 grow=2:\n  ## Left\n  ![a figure](fig.png)\n]\n[col2: Right]\n\n+++\n---\nlayout: cover\n---\n[title x=10 y=40 w=80 h=20: Thanks]\n[subtitle: Questions]\n'
 
 describe('formatKoma', () => {
   for (const ending of ['\n', '\r\n'])
@@ -99,7 +99,7 @@ describe('formatKoma', () => {
 
   it('LANG-019: writes one-line komas with `:`, tags one space apart, preserving settings and page marker whitespace', () => {
     const messy =
-      '===\ntitle: Talk   \n===\n+++\n---\nlayout: cover   \nid: a\n---\n[title   x=5%  :Koma]\n[box#m.tint   x=62  y=80   :   Edit **either**  side  ]\n[col1    grow=3:\n- fast\n]\n; a  note\n'
+      '===\ntitle: Talk   \n===\n+++\n---\nlayout: cover   \nid: a\n---\n[title   x=5%  :Koma]\n[box #m .tint   x=62  y=80   :   Edit **either**  side  ]\n[col1    grow=3:\n- fast\n]\n; a  note\n'
     const out = format(messy)
     expect(out).toBe(
       '===\ntitle: Talk   \n===\n\n+++\n\n---\nlayout: cover   \nid: a\n---\n\n[title x=5%:\n  Koma\n]\n[box #m .tint x=62 y=80:\n    Edit **either**  side  \n]\n[col1 grow=3:\n  - fast\n]\n; a  note\n',
@@ -439,7 +439,7 @@ describe('LANG-019: display math on three lines', () => {
 })
 
 it('LANG-008: removed body tag stays unknown and is not rewritten to main', () => {
-  const source = '\uFEFF+++\r\n\r\n[body#details: First]\r\n'
+  const source = '\uFEFF+++\r\n\r\n[body #details: First]\r\n'
   const formatted = '\uFEFF+++\r\n\r\n[body #details: First]\r\n'
   const main = '\uFEFF+++\r\n\r\n[main #details: First]\r\n'
   expect(meaningApartFromOrder(source)).not.toBe(meaningApartFromOrder(main))

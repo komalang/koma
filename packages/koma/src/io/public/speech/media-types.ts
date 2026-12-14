@@ -6,7 +6,13 @@ export interface MediaPage {
   page: number
   title: string
   steps: readonly SpeechStepPart[]
+  /** How many builds the page steps through (FMT-016, CODE-004); none when left out. */
+  builds?: number
 }
+
+/** The most pages, and frames of their build stages, one export takes (EXP-011). */
+export const MAX_MEDIA_PAGES = 512
+export const MAX_MEDIA_FRAMES = 4096
 
 export interface MediaEncodeRequest {
   operation: 'encode-media'
@@ -25,4 +31,5 @@ export type MediaProgress =
   | { stage: 'audio'; current: number; total: number }
   | { stage: 'encode'; fraction?: number }
 
-export const mediaPngName = (index: number) => `page-${index}.png`
+/** The staged picture of a video frame, numbered as `mediaFrames` lays them out. */
+export const mediaPngName = (frame: number) => `page-${frame}.png`

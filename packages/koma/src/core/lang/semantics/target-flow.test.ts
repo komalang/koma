@@ -5,7 +5,7 @@ import { px, text } from '../tree'
 import { sourceTargetsAt } from './target'
 
 const source =
-  '+++\n\n[col#flow-one custom="keep": Flow one]\n[col#free x=20% y=10% w=20%: Free]\n[col custom="anonymous": Flow two]\n[box#parent x=50% y=10% w=40% h=80%:\n  [col#nested: Nested]\n]\n'
+  '+++\n\n[col #flow-one custom="keep": Flow one]\n[col #free x=20% y=10% w=20%: Free]\n[col custom="anonymous": Flow two]\n[box #parent x=50% y=10% w=40% h=80%:\n  [col #nested: Nested]\n]\n'
 
 it('LANG-016: nth counts all authored page-level split and free komas in source order', () => {
   const tree = readText(source).tree
@@ -36,9 +36,9 @@ it('LANG-014: moving nth flow field edits its source tag and preserves every oth
   if (!result.ok) return
   const output = applyChange(source, result.change)
   expect(output).toBe(
-    source.replace('[col#flow-one custom="keep":', '[col#flow-one x=100px custom="keep":'),
+    source.replace('[col #flow-one custom="keep":', '[col #flow-one x=100px custom="keep":'),
   )
-  expect(result.change.from).toBe(source.indexOf('col#flow-one'))
+  expect(result.change.from).toBe(source.indexOf('col #flow-one'))
   expect(result.change.to).toBe(source.indexOf(': Flow one'))
   expect(
     sourceTargetsAt(readText(output).tree, { page: 1, name: 'col' }).map(
@@ -78,7 +78,7 @@ it('LANG-014: anonymous nth changes only that tag, without touching other free o
 })
 
 it('LANG-016: generated row splits are transparent but authored body and nested split owners are boundaries', () => {
-  const raw = `${source.replaceAll('col', 'row')}\n+++\n[main:\n  [row#inside-body: Nested]\n]\n`
+  const raw = `${source.replaceAll('col', 'row')}\n+++\n[main:\n  [row #inside-body: Nested]\n]\n`
   expect(
     sourceTargetsAt(readText(raw).tree, { page: 1, name: 'row' }).map(
       (node) => text(node, 'id') ?? 'anonymous',

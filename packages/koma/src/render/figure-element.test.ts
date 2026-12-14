@@ -5,7 +5,7 @@ import { renderSlide } from './slide'
 
 it('draws a figure image, alt and caption while retaining its single selectable shell', () => {
   const source =
-    '[figure#result x=10% y=20% w=40% h=30% src="assets/result.svg" alt="Trend": **Caption**]\n'
+    '[figure #result x=10% y=20% w=40% h=30% src="assets/result.svg" alt="Trend": **Caption**]\n'
   const deck = buildDeck(source, undefined)
   const slide = deck.slides[0]
   if (!slide) throw Error('missing page')

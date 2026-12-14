@@ -244,3 +244,201 @@ it.runIf(hasEncoder).each(['m4a', 'mp4'] as const)(
     }
   },
 )
+
+const colorFrame = (color: string, file: string) =>
+  execFileSync('ffmpeg', [
+    '-nostdin',
+    '-loglevel',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    `color=c=${color}:s=128x72`,
+    '-frames:v',
+    '1',
+    '-threads',
+    '1',
+    file,
+  ])
+
+/** The colour of the video at `seconds`, as the nearest of the frames' colours. */
+const colorAt = (file: string, seconds: number) => {
+  const rgb = execFileSync('ffmpeg', [
+    '-v',
+    'error',
+    '-ss',
+    String(seconds),
+    '-i',
+    file,
+    '-map',
+    '0:v:0',
+    '-frames:v',
+    '1',
+    '-vf',
+    'scale=1:1,format=rgb24',
+    '-f',
+    'rawvideo',
+    'pipe:1',
+  ])
+  const colors = {
+    navy: [0, 0, 128],
+    orange: [255, 165, 0],
+    green: [0, 128, 0],
+    white: [255, 255, 255],
+  }
+  const distance = (to: number[]) =>
+    to.reduce((sum, value, channel) => sum + (value - (rgb[channel] ?? 0)) ** 2, 0)
+  return Object.entries(colors).sort(([, a], [, b]) => distance(a) - distance(b))[0]?.[0]
+}
+
+const steppedPages = [
+  {
+    page: 1,
+    title: 'Builds',
+    steps: [
+      { kind: 'speak' as const, parts: [{ text: 'Three fictional words.' }] },
+      { kind: 'step' as const, after: 0.7 },
+      { kind: 'speak' as const, parts: [{ text: 'Then two.' }] },
+      // One cue more than the page has builds: it shows nothing more.
+      { kind: 'step' as const },
+      { kind: 'speak' as const, parts: [{ text: 'End.' }] },
+    ],
+    builds: 1,
+  },
+  {
+    page: 3,
+    title: 'All at once',
+    steps: [{ kind: 'speak' as const, parts: [{ text: 'Thanks.' }] }],
+    builds: 2,
+  },
+  { page: 4, title: 'No speaking notes', steps: [] },
+]
+
+async function encodeStepped(
+  root: string,
+  pages: Parameters<typeof encodeMedia>[0]['pages'],
+  colors: readonly string[],
+) {
+  const folder = join(root, 'media')
+  await mkdir(folder, { recursive: true })
+  for (const [index, color] of colors.entries())
+    colorFrame(color, join(folder, `page-${index}.png`))
+  const result = await encodeMedia(
+    { operation: 'encode-media', folder, encoder: 'ffmpeg', format: 'mp4', speed: 1, pages },
+    { config: join(root, 'settings'), cache: join(root, 'cache') },
+    new AbortController().signal,
+  )
+  return { folder, result }
+}
+
+it.runIf(hasEncoder)(
+  'EXP-011, PRS-011: a video shows each build from the cue that brings it in, one chapter a page',
+  async () => {
+    const root = await mkdtemp(join(tmpdir(), 'koma-test-media-steps-'))
+    try {
+      const { folder, result } = await encodeStepped(root, steppedPages, [
+        'navy',
+        'orange',
+        'green',
+        'white',
+      ])
+      expect(result.chapters).toBe(3)
+      // The voice at the standard rate gives each section a tenth of a second a word.
+      const timing = mediaTiming(
+        planTalk(steppedPages),
+        [0.3, 0.2, 0.1, 0.1].map((seconds) => Math.round(seconds * MEDIA_SAMPLE_RATE)),
+        1,
+      )
+      const [cue] = timing.steps
+      const [first, second, third] = timing.pages
+      if (!cue || !first || !second || !third) throw new Error('Missing timing')
+      const at = (samples: number) => samples / MEDIA_SAMPLE_RATE
+      const file = join(folder, 'output.mp4')
+      expect(colorAt(file, at(cue.at) - 0.15)).toBe('navy')
+      expect(colorAt(file, at(cue.at) + 0.15)).toBe('orange')
+      expect(colorAt(file, at(first.end) - 0.15)).toBe('orange')
+      expect(colorAt(file, at(second.start) + 0.15)).toBe('green')
+      expect(colorAt(file, at(third.end) - 0.15)).toBe('white')
+      const info = JSON.parse(
+        execFileSync(
+          'ffprobe',
+          [
+            '-v',
+            'error',
+            '-show_entries',
+            'chapter=start_time:chapter_tags=title',
+            '-of',
+            'json',
+            file,
+          ],
+          { encoding: 'utf8' },
+        ),
+      ) as { chapters: { start_time: string; tags: { title: string } }[] }
+      expect(info.chapters.map(({ tags }) => tags.title)).toEqual([
+        'p1 Builds',
+        'p3 All at once',
+        'p4 No speaking notes',
+      ])
+      expect(Number(info.chapters[1]?.start_time)).toBeCloseTo(at(second.start), 2)
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  },
+)
+
+it.runIf(hasEncoder)(
+  'EXP-011: refuses a video missing a build frame before generating audio',
+  async () => {
+    const root = await mkdtemp(join(tmpdir(), 'koma-test-media-missing-'))
+    try {
+      // The first page's second stage is never drawn.
+      await expect(encodeStepped(root, steppedPages, ['navy'])).rejects.toMatchObject({
+        code: 'frames',
+      })
+      await expect(stat(join(root, 'media', 'speech.pcm'))).rejects.toThrow()
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  },
+)
+
+it.each([-1, 1.5, Number.NaN, '2'])(
+  'EXP-011: refuses a page whose builds are %s',
+  async (builds) => {
+    await expect(
+      encodeMedia(
+        {
+          operation: 'encode-media',
+          folder: tmpdir(),
+          encoder: 'ffmpeg',
+          format: 'mp4',
+          speed: 1,
+          pages: [{ page: 1, title: '', steps: [], builds: builds as number }],
+        },
+        { config: tmpdir(), cache: tmpdir() },
+        new AbortController().signal,
+      ),
+    ).rejects.toMatchObject({ reason: { code: 'settings' } })
+  },
+)
+
+it('EXP-011: refuses a video of more frames than one export stages', async () => {
+  const steps = [
+    ...Array.from({ length: 4096 }, () => ({ kind: 'step' as const })),
+    { kind: 'speak' as const, parts: [{ text: 'Long.' }] },
+  ]
+  await expect(
+    encodeMedia(
+      {
+        operation: 'encode-media',
+        folder: tmpdir(),
+        encoder: 'ffmpeg',
+        format: 'mp4',
+        speed: 1,
+        pages: [{ page: 1, title: '', steps, builds: 4096 }],
+      },
+      { config: tmpdir(), cache: tmpdir() },
+      new AbortController().signal,
+    ),
+  ).rejects.toMatchObject({ reason: { code: 'limit' } })
+})

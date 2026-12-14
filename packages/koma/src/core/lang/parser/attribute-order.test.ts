@@ -44,7 +44,7 @@ const tagOf = (src: string) => src.split('\n').find((line) => line.trimStart().s
 describe('FMT-009: an explicit format orders the attributes of a tag', () => {
   it('FMT-009: name, #id and classes, then x y w h r z, then known attributes, then the rest as written', () => {
     const src =
-      '+++\n\n[image#f.wide data=1 alt=a style="color: red" src="x.png" h=20% w=30% y=10% x=5% zeta=2 rotate=15:]\n'
+      '+++\n\n[image #f .wide data=1 alt=a style="color: red" src="x.png" h=20% w=30% y=10% x=5% zeta=2 rotate=15:]\n'
     expect(tagOf(format(src))).toBe(
       '[image #f .wide x=5% y=10% w=30% h=20% rotate=15 src="x.png" alt=a style="color: red" data=1 zeta=2:]',
     )
@@ -144,7 +144,7 @@ const VALUES = [
   '"color: red; padding: 8px"',
   '"1,2 3,4"',
 ]
-const NAMES = ['box', 'image', 'line', 'callout', 'col', 'title', 'group', '', 'box#a', '.tint']
+const NAMES = ['box', 'image', 'line', 'callout', 'col', 'title', 'group', '', 'box #a', '.tint']
 const attribute = fc
   .tuple(fc.constantFrom(...KEYS), fc.constantFrom(...VALUES))
   .map(([k, v]) => `${k}=${v}`)
@@ -266,7 +266,7 @@ describe('FMT-009: a GUI edit puts a new attribute at its place and moves none',
     expect(edit('+++\n\n[.tint:\n  Line one\n]\n', { class: str('a b') })).toBe(
       '+++\n\n[.a .b:\n  Line one\n]\n',
     )
-    expect(edit('+++\n\n[.a.b:]\n', { class: str('x y') })).toBe('+++\n\n[.x.y:]\n')
+    expect(edit('+++\n\n[.a .b:]\n', { class: str('x y') })).toBe('+++\n\n[.x .y:]\n')
   })
 
   it('FMT-009: after a GUI edit on a formatted tag, format changes nothing', () => {
@@ -432,7 +432,7 @@ describe('FMT-009: a GUI edit puts a new attribute at its place and moves none',
   }, () => {
     fc.assert(
       fc.property(lineHead, lineEdit, (element, { end, connect, side, at }) => {
-        const src = format(`+++\n\n[box#a: A]\n[box#b: B]\n[box#c: C]\n${element}\n`)
+        const src = format(`+++\n\n[box #a: A]\n[box #b: B]\n[box #c: C]\n${element}\n`)
         const line = src.slice(src.indexOf('[line'))
         fc.pre(ordered(line))
         const box = written(src).find(

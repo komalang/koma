@@ -11,7 +11,7 @@ function first(source: string): Node & { src: Source } {
   return { ...found, src: found.src }
 }
 const source =
-  '[box#old.keep constructor="extension data" toString=retained custom="a #tag .class": Original **payload**.]\n'
+  '[box #old .keep constructor="extension data" toString=retained custom="a #tag .class": Original **payload**.]\n'
 
 it('LANG-014: ID/class edits never treat inherited Object properties as attribute updates', () => {
   for (const key of ['id', 'class']) {
@@ -57,13 +57,13 @@ it('LANG-004, LANG-014: CLI word values are safely quoted instead of becoming at
 it('LANG-014: brackets in quoted attribute values do not create new elements', () => {
   for (const key of ['id', 'class'])
     for (const make of [str, word]) {
-      const value = make('a] [box#other:')
+      const value = make('a] [box #other:')
       const change = setAttrs(source, first(source), { [key]: value })
       expect(change).not.toBeNull()
       if (!change) throw Error('Missing safe change')
       const result = applyChange(source, change)
       const target = first(result)
-      expect(text(target, key)).toBe('a] [box#other:')
+      expect(text(target, key)).toBe('a] [box #other:')
       expect(result.slice(target.src.body.from, target.src.body.to)).toBe('Original **payload**.')
       expect(readWritten(result).findings.filter((f) => f.level === 'error')).toEqual([])
     }
@@ -71,7 +71,7 @@ it('LANG-014: brackets in quoted attribute values do not create new elements', (
 
 it('LANG-014: quoted values and Unicode preserve code, links, quotes, unknown values and CRLF', () => {
   const content =
-    '\uFEFF// before\r\n[box#old.keep constructor="retained" custom="a #tag .class":\r\nA [link](https://example.invalid/x?q=1).\r\n> A quote.\r\n```text\r\n[box#literal: Code]\r\n```\r\n]\r\n; after\r\n'
+    '\uFEFF// before\r\n[box #old .keep constructor="retained" custom="a #tag .class":\r\nA [link](https://example.invalid/x?q=1).\r\n> A quote.\r\n```text\r\n[box #literal: Code]\r\n```\r\n]\r\n; after\r\n'
   for (const key of ['id', 'class'])
     for (const value of [
       'a"b',
@@ -104,9 +104,9 @@ it('LANG-014: quoted values and Unicode preserve code, links, quotes, unknown va
 
 it('LANG-014: duplicate and incomplete existing values stay byte-for-byte unless explicitly edited', () => {
   for (const tag of [
-    'box#old custom=first custom="second value"',
-    'box#old custom="unfinished',
-    'box#old w=wrong custom=unknown',
+    'box #old custom=first custom="second value"',
+    'box #old custom="unfinished',
+    'box #old w=wrong custom=unknown',
   ]) {
     const original = `[${tag}: Payload]\n`
     const target = first(original)

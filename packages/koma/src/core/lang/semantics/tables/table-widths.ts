@@ -88,7 +88,7 @@ export function tableColumns(table: Node): number {
 
 /**
  * The text that wraps the Markdown table at `from`…`to` of `source` in a `[table]` whose tag is
- * `tag` (`table widths="1 3"`, `table.grid`), in the written form of an element with attributes
+ * `tag` (`table widths="1 3"`, `table .grid`), in the written form of an element with attributes
  * and content (LANG-019): the tag on the table's first line, the table two spaces further in,
  * the closing `]` at the table's indent. `from` is where the table's first row starts, `to` where
  * its range ends. The change starts at the line's start, so the indent before the table is kept.

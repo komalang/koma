@@ -1,5 +1,6 @@
 import type { Document } from '../core/model/deck'
 import type { AnimationPlan } from '../render/motion/animation-isolation'
+import { drawnSteps, revealBoxes, revealCode, revealed } from '../render/motion/step-reveal'
 import { exportFileStem } from './files'
 import { prepareHtmlSnapshot } from './html'
 import type { ExportProgress } from './progress'
@@ -60,10 +61,35 @@ export async function savePngBlob(
 }
 
 /**
- * Serializes a single prepared slide and its self-contained CSS (including inlined fonts,
- * formulas, and data-URL images) into an SVG `<foreignObject>` document string.
+ * A still keeps a build not reached yet in its place, unseen, and shows each one reached as it
+ * stands once it has come in: an entrance or transition of its own would otherwise be caught at
+ * its first frame (FMT-016, EXP-011).
  */
-function buildPageSvg(options: {
+const STILL_STEPS_CSS =
+  '.slide .step-hidden{visibility:hidden!important;}' +
+  '.slide [data-step]:not(.step-hidden){animation:none!important;transition:none!important;}'
+
+/**
+ * The prepared slide at a build `stage` (FMT-016, CODE-004): boxes with a later step hidden and
+ * each stepped code block at its emphasis, counted as presenting counts them. Without a stage,
+ * the slide as it is drawn. The prepared content itself is left as it is, for the next stage.
+ */
+export function stagedPage(content: DocumentFragment, stage?: number): DocumentFragment {
+  const page = content.cloneNode(true) as DocumentFragment
+  const section = page.querySelector('.slide')
+  if (stage === undefined || !section) return page
+  const { upTo, code } = revealed(drawnSteps(section), stage)
+  revealBoxes(section, upTo)
+  revealCode(section, code)
+  return page
+}
+
+/**
+ * Serializes a single prepared slide and its self-contained CSS (including inlined fonts,
+ * formulas, and data-URL images) into an SVG `<foreignObject>` document string. It takes the
+ * content it is given, as `stagedPage` returns it.
+ */
+export function buildPageSvg(options: {
   content: DocumentFragment
   css: string
   theme: string | undefined
@@ -78,9 +104,9 @@ function buildPageSvg(options: {
     `margin:0;padding:0;width:${options.width}px;height:${options.height}px;overflow:hidden;--page-width:${options.width}px;--page-height:${options.height}px;`,
   )
   const style = document.createElement('style')
-  style.textContent = `${options.css}\n.slide{margin:0;width:${options.width}px;height:${options.height}px;}`
+  style.textContent = `${options.css}\n.slide{margin:0;width:${options.width}px;height:${options.height}px;}\n${STILL_STEPS_CSS}`
   wrapper.append(style)
-  wrapper.append(options.content.cloneNode(true))
+  wrapper.append(options.content)
   const serialized = new XMLSerializer().serializeToString(wrapper)
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${options.width}" height="${options.height}" viewBox="0 0 ${options.width} ${options.height}">` +
@@ -90,35 +116,24 @@ function buildPageSvg(options: {
   )
 }
 
-/**
- * Renders a single page of `deck` at 2x (Retina) resolution into a PNG `Blob` (EXP-003).
- * Uses `prepareHtmlSnapshot` so theme styles, fonts, formulas, figures, and tables match
- * the live canvas and standalone HTML output with zero external network fetches.
- */
-export async function buildPagePng(
-  deck: Document,
-  slideIndex: number,
-  options: {
-    base?: string | undefined
-    images?: ReadonlyMap<string, string> | undefined
-    tables?: import('../render/context').RenderContext['tables']
-    mathRenderer?: import('../render/context').RenderContext['mathRenderer']
-    signal?: AbortSignal | undefined
-    animationContext?: AnimationPlan | undefined
-    progress?: ExportProgress | undefined
-    scale?: number | undefined
-    /** Draws the page reduced to fit in this box instead, as for a package cover (KDOC-013). */
-    fit?: { width: number; height: number } | undefined
-  } = {},
-): Promise<Blob> {
-  const slide = deck.slides[slideIndex]
-  if (!slide) throw new Error(`Slide ${slideIndex + 1} is out of range`)
-  const singleDeck: Document = { ...deck, slides: [slide] }
-  const snapshot = await prepareHtmlSnapshot(singleDeck, {
-    ...options,
-    hideAfterFirst: false,
-  })
-  const svg = buildPageSvg(snapshot)
+export interface PagePngOptions {
+  base?: string | undefined
+  images?: ReadonlyMap<string, string> | undefined
+  tables?: import('../render/context').RenderContext['tables']
+  mathRenderer?: import('../render/context').RenderContext['mathRenderer']
+  signal?: AbortSignal | undefined
+  animationContext?: AnimationPlan | undefined
+  progress?: ExportProgress | undefined
+  scale?: number | undefined
+  /** Draws the page reduced to fit in this box instead, as for a package cover (KDOC-013). */
+  fit?: { width: number; height: number } | undefined
+}
+
+async function rasterize(
+  svg: string,
+  snapshot: { width: number; height: number },
+  options: PagePngOptions,
+) {
   const scale = options.fit
     ? Math.min(1, options.fit.width / snapshot.width, options.fit.height / snapshot.height)
     : Math.max(1, options.scale ?? DEFAULT_PNG_SCALE)
@@ -144,6 +159,49 @@ export async function buildPagePng(
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
   if (!blob) throw new Error('Could not encode page image as PNG')
   return blob
+}
+
+/**
+ * Renders a page of `deck` at each build stage asked for, in order, into PNG `Blob`s (EXP-011).
+ * The page is prepared once; each stage only changes which builds it shows. A stage left
+ * undefined draws the page as it is drawn, as `buildPagePng` does.
+ */
+export async function* buildPageStagePngs(
+  deck: Document,
+  slideIndex: number,
+  stages: readonly (number | undefined)[],
+  options: PagePngOptions = {},
+): AsyncGenerator<Blob, void, undefined> {
+  const slide = deck.slides[slideIndex]
+  if (!slide) throw new Error(`Slide ${slideIndex + 1} is out of range`)
+  // The page keeps its own number: it is part of the page's model, not counted here (SLD-008).
+  const singleDeck: Document = { ...deck, slides: [slide] }
+  const snapshot = await prepareHtmlSnapshot(singleDeck, {
+    ...options,
+    hideAfterFirst: false,
+  })
+  for (const stage of stages) {
+    options.signal?.throwIfAborted()
+    yield await rasterize(
+      buildPageSvg({ ...snapshot, content: stagedPage(snapshot.content, stage) }),
+      snapshot,
+      options,
+    )
+  }
+}
+
+/**
+ * Renders a single page of `deck` at 2x (Retina) resolution into a PNG `Blob` (EXP-003).
+ * Uses `prepareHtmlSnapshot` so theme styles, fonts, formulas, figures, and tables match
+ * the live canvas and standalone HTML output with zero external network fetches.
+ */
+export async function buildPagePng(
+  deck: Document,
+  slideIndex: number,
+  options: PagePngOptions = {},
+): Promise<Blob> {
+  for await (const blob of buildPageStagePngs(deck, slideIndex, [undefined], options)) return blob
+  throw new Error('Could not encode page image as PNG')
 }
 
 /**

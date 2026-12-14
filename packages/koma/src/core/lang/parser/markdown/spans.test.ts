@@ -9,7 +9,7 @@ const slice = (src: string, r: { from: number; to: number } | undefined) =>
   r ? src.slice(r.from, r.to) : undefined
 
 const two =
-  '===\ntitle: Spans\n===\n\n[title: Before]\n+++\n---\nlayout: content\nid: second\n---\n[title: Koma]\n[main:\nlead line\n; hidden\nsecond line\n]\n\n[box.tint x=60% y=70%:\n## Inside\n- one\n]\n'
+  '===\ntitle: Spans\n===\n\n[title: Before]\n+++\n---\nlayout: content\nid: second\n---\n[title: Koma]\n[main:\nlead line\n; hidden\nsecond line\n]\n\n[box .tint x=60% y=70%:\n## Inside\n- one\n]\n'
 
 describe('where the deck finds things in Koma text', () => {
   it("LANG-002: a #lang line declares nothing; it is the first page's text, where it was written", () => {
@@ -38,7 +38,7 @@ describe('where the deck finds things in Koma text', () => {
       ? komas(second).filter((k) => k.src && text(k, 'role') !== 'main')
       : []
     expect(slice(two, title?.src?.body)).toBe('Koma')
-    expect(slice(two, note?.src?.head)).toBe('box.tint x=60% y=70%')
+    expect(slice(two, note?.src?.head)).toBe('box .tint x=60% y=70%')
     expect(slice(two, note?.src?.body)).toBe('## Inside\n- one')
     const empty = readText('+++\n\n[col1 grow=2:]\n[box x=1%:\n]')
     const [col, box] = komas(empty.tree).filter((k) => k.src && text(k, 'role') !== 'page')
@@ -67,8 +67,8 @@ describe('where the deck finds things in Koma text', () => {
     const after = change ? applyChange(two, change) : two
     const lines = (s: string) => s.split('\n')
     const changed = lines(two).flatMap((l, i) => (l === lines(after)[i] ? [] : [i]))
-    expect(changed).toEqual([two.split('\n').findIndex((l) => l.startsWith('[box.tint'))])
-    expect(lines(after)[changed[0] ?? -1]).toBe('[box.tint x=60%:')
+    expect(changed).toEqual([two.split('\n').findIndex((l) => l.startsWith('[box .tint'))])
+    expect(lines(after)[changed[0] ?? -1]).toBe('[box .tint x=60%:')
     const title = (src: string) =>
       komas(readText(src).tree).filter((k) => text(k, 'name') === 'title')[1]
     const at = title(after)

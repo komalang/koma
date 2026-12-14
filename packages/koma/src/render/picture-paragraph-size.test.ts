@@ -66,7 +66,7 @@ it('LANG-004: in a layout frame and alone on the page, a paragraph of pictures f
 
 it('LANG-004: pictures placed by x and y, in a growing box, in a caption or among text keep their size', () => {
   const host = page(
-    '[row:\n  [col:\n    [box:\n      ![Grown](a.png)\n    ]\n    [figure#fig src=a.svg alt=A:\n      ![Caption](a.png)\n    ]\n  ]\n]\n\n[box x=10% y=10% w=30% h=30%:\n  ![Free](a.png)\n]\n',
+    '[row:\n  [col:\n    [box:\n      ![Grown](a.png)\n    ]\n    [figure #fig src=a.svg alt=A:\n      ![Caption](a.png)\n    ]\n  ]\n]\n\n[box x=10% y=10% w=30% h=30%:\n  ![Free](a.png)\n]\n',
   )
   for (const alt of ['Grown', 'Caption', 'Free'])
     expect(paragraph(host, alt)?.hasAttribute('data-picture-rest')).toBe(false)

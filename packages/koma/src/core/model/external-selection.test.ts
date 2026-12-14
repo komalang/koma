@@ -28,14 +28,14 @@ const follow = (
     (at) => next.content.boxes[at]?.from,
   )
 }
-const box = '[box#memo x=50%: Original]\n'
+const box = '[box #memo x=50%: Original]\n'
 const source = `[title: Heading]\n[main: Text]\n${box}`
 
 it('IO-001, LANG-016: a clean external insertion preserves an identified element and changed singleton slots', () => {
-  const inserted = `[box#new x=1%: New]\n${source}`
+  const inserted = `[box #new x=1%: New]\n${source}`
   expect(follow(source, inserted, box)).toEqual([inserted.indexOf(box)])
   for (const [marker, value, changed] of [
-    ['[box#memo', 'Original', 'Rewritten'],
+    ['[box #memo', 'Original', 'Rewritten'],
     ['[title:', 'Heading', 'Revised heading'],
     ['[main:', 'Text', 'Revised body'],
   ]) {
@@ -58,10 +58,10 @@ it('IO-001, LANG-016: unchanged unique elements follow reorder and its inverse w
 it('IO-001, LANG-016: deletion, changed tags, duplicate ids and duplicate slots release selection', () => {
   for (const after of [
     source.replace(box, ''),
-    source.replace(box, '[title#memo: Replacement]\n'),
-    source.replace(box, '[box#memo x=5%: Replacement]\n'),
-    `${source}[box#memo x=1%: Duplicate]\n`,
-    `${source}+++\n\n[box#memo x=1%: Other page]\n`,
+    source.replace(box, '[title #memo: Replacement]\n'),
+    source.replace(box, '[box #memo x=5%: Replacement]\n'),
+    `${source}[box #memo x=1%: Duplicate]\n`,
+    `${source}+++\n\n[box #memo x=1%: Other page]\n`,
   ])
     expect(follow(source, after, box)).toEqual([])
   expect(
@@ -78,17 +78,17 @@ it('IO-001, LANG-016: deletion, changed tags, duplicate ids and duplicate slots 
 })
 
 it('IO-001, LANG-016: nested identity requires the same source parent and page', () => {
-  const before = `[main:\n[box#parent x=1%:\n${box}]\n]\n`
+  const before = `[main:\n[box #parent x=1%:\n${box}]\n]\n`
   const after = before.replace('Original', 'Rewritten')
   const old = slideOf(before),
     next = slideOf(after),
     at = before.indexOf(box)
   const evidence = (value: string) =>
     survivingKoma([{ before, after: value, kind: 'external', changes: [] }], before, value, 0)
-  expect(followInnerKoma(old, at, next, evidence(after))).toBe(after.indexOf('[box#memo'))
-  const moved = `[main:\n[box#other x=1%:\n${box}]\n]\n`
+  expect(followInnerKoma(old, at, next, evidence(after))).toBe(after.indexOf('[box #memo'))
+  const moved = `[main:\n[box #other x=1%:\n${box}]\n]\n`
   expect(followInnerKoma(old, at, slideOf(moved), evidence(moved))).toBeUndefined()
-  const reparented = `[main:\n[box#parent x=1%: Parent]\n${box}]\n`
+  const reparented = `[main:\n[box #parent x=1%: Parent]\n${box}]\n`
   expect(followInnerKoma(old, at, slideOf(reparented), evidence(reparented))).toBeUndefined()
   const otherPage = `[title: Earlier]\n+++\n${before}`
   expect(followInnerKoma(old, at, slideOf(otherPage), evidence(otherPage))).toBeUndefined()
@@ -103,7 +103,7 @@ it('IO-001, LANG-016: page ids participate in document-wide collision checks', (
 })
 
 it('IO-001, LANG-016: a nested slot name does not grant singleton continuity to an anonymous child', () => {
-  const before = '[box#parent x=10% y=10% w=70% h=70%:\n[title: Original nested]\n]\n'
+  const before = '[box #parent x=10% y=10% w=70% h=70%:\n[title: Original nested]\n]\n'
   const after = before.replace('Original nested', 'Unrelated replacement')
   const old = slideOf(before),
     next = slideOf(after)

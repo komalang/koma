@@ -56,7 +56,7 @@ it('LANG-006 LANG-011: Markdown links and inline attributes keep their own bound
 })
 
 it('FMT-009 LANG-019: explicit format separates old selectors and reaches a fixed point', () => {
-  const source = '\ufeff[box#result.outline.accent w=60% x=10%: Words]\r\n'
+  const source = '\ufeff[box #result .outline .accent w=60% x=10%: Words]\r\n'
   const formatted = applyChanges(source, formatKoma(source).changes)
   expect(formatted).toContain('[box #result .outline .accent x=10% w=60%:')
   expect(meaningApartFromOrder(formatted)).toBe(meaningApartFromOrder(source))
@@ -66,7 +66,7 @@ it('FMT-009 LANG-019: explicit format separates old selectors and reaches a fixe
 })
 
 it('FMT-009: separating an old selector keeps duplicate ID precedence', () => {
-  const source = '[box#result.outline id=alias #other .accent: Words]\n'
+  const source = '[box #result .outline id=alias #other .accent: Words]\n'
   const formatted = applyChanges(source, formatKoma(source).changes)
   expect(formatted).toContain('[box #result .outline id=alias #other .accent:')
   expect(meaningApartFromOrder(formatted)).toBe(meaningApartFromOrder(source))
@@ -119,7 +119,7 @@ it('LANG-004 LANG-014: effective shorthand owns updates even after explicit attr
 })
 
 it('LANG-004 FMT-009: inserting an ID into an unnamed box keeps class order', () => {
-  const source = '[.outline.accent: Words]\n'
+  const source = '[.outline .accent: Words]\n'
   let box: Node | undefined
   walk(readWritten(source).tree, (node) => {
     if (node.src?.kind === 'element') box = node

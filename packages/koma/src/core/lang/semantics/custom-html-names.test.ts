@@ -42,9 +42,9 @@ it('reads ordinary Unicode and quoted custom names without confusing syntax char
     ['"a-#x"', 'a-#x'],
     ['"a-.x"', 'a-.x'],
   ] as const) {
-    const tag = readTag(`${spelling}#id.note: Body`, true)
+    const tag = readTag(`${spelling} #id .note: Body`, true)
     expect(tag, spelling).toMatchObject({ name, id: 'id', classes: ['note'], colon: true })
-    const src = `[${spelling}#id.note: Body]\n`
+    const src = `[${spelling} #id .note: Body]\n`
     const read = readText(src, undefined, { [name]: { extends: 'box' } })
     expect(
       read.findings.filter((f) => f.level === 'error'),

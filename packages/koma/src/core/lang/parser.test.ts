@@ -12,18 +12,20 @@ const elements = (nodes: readonly AstChild[]): AstElement[] =>
   )
 
 it('preserves authored elements, token order and duplicate attributes as source ranges', () => {
-  const source = '\ufeff[box#one.a x="1%" x=2%:\r\n  [title: 😀e\u0301]\r\n]\r\n'
+  const source = '\ufeff[box #one .a x="1%" x=2%:\r\n  [title: 😀e\u0301]\r\n]\r\n'
   const tree = parseKoma(source)
   expect(JSON.parse(JSON.stringify(tree))).toEqual(tree)
   const [outer, inner] = elements(tree.children)
   expect(outer?.tagName).toBe('box')
   expect(inner?.tagName).toBe('title')
   expect(source.slice(outer?.position.start.offset, outer?.position.end.offset)).toBe(
-    '[box#one.a x="1%" x=2%:\r\n  [title: 😀e\u0301]\r\n]',
+    '[box #one .a x="1%" x=2%:\r\n  [title: 😀e\u0301]\r\n]',
   )
   const tag = outer?.children.find((child) => child.type === 'elementTag')
   expect(tag?.type === 'elementTag' && tag.children.map((token) => token.value)).toEqual([
-    'box#one.a',
+    'box',
+    '#one',
+    '.a',
     'x="1%"',
     'x=2%',
   ])

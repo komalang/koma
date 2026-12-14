@@ -12,7 +12,7 @@ function page(source: string): HTMLElement {
   return host
 }
 
-const fig = (id: string, more = '') => `[figure#${id} ${more}src=a.svg alt=A: Caption]`
+const fig = (id: string, more = '') => `[figure #${id} ${more}src=a.svg alt=A: Caption]`
 
 it('LANG-004: a figure with no size takes what is left of a parent with a height of its own', () => {
   // Rows alone on the page share its height, so each row has a height of its own (LANG-023).
@@ -54,14 +54,14 @@ it('LANG-004: on the page itself and in a layout frame, a figure with no size fi
   expect(flow?.dataset.figureFit).toBe('contain')
   expect(flow?.closest('[data-page-flow]')?.classList.contains('koma-splits')).toBe(true)
   const frame = page(
-    `---\nlayout: content\n---\n\n[title: T]\n[main:\n  [figure#framed src=a.svg alt=A: Caption]\n]\n`,
+    `---\nlayout: content\n---\n\n[title: T]\n[main:\n  [figure #framed src=a.svg alt=A: Caption]\n]\n`,
   ).querySelector<HTMLElement>('#framed')
   expect(frame?.dataset.figureFit).toBe('contain')
 })
 
 it('LANG-004: a figure with w or h, placed by x and y, or in a koma that grows keeps its size', () => {
   const host = page(
-    `[row:\n  [col:\n    ${fig('wide', 'w=50% ')}\n  ]\n  [col:\n    ${fig('tall', 'h=300px ')}\n  ]\n  [col:\n    [box:\n      ${fig('grown')}\n    ]\n    [box h=40%:\n      [box:\n        ${fig('deeper')}\n      ]\n    ]\n  ]\n]\n\n[figure#free x=10% y=10% src=a.svg alt=A: Caption]\n`,
+    `[row:\n  [col:\n    ${fig('wide', 'w=50% ')}\n  ]\n  [col:\n    ${fig('tall', 'h=300px ')}\n  ]\n  [col:\n    [box:\n      ${fig('grown')}\n    ]\n    [box h=40%:\n      [box:\n        ${fig('deeper')}\n      ]\n    ]\n  ]\n]\n\n[figure #free x=10% y=10% src=a.svg alt=A: Caption]\n`,
   )
   const at = (id: string) => host.querySelector<HTMLElement>(`#${id}`)
   expect(at('wide')?.dataset.figureFit).toBe('width')

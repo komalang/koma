@@ -25,15 +25,15 @@ it('LANG-044 LANG-045: pages override document motion, and invalid overrides inh
 it('LANG-045: a later child takes the nearest effect, and a shared step enters only on its parent', () => {
   const source = [
     '===\nstep-effect: rise\n===',
-    '[box#parent step=1 x=10% y=10% step-effect=fade:',
-    '  [box#together step=1 step-effect=appear: One]',
-    '  [box#later step=2: Two]',
+    '[box #parent step=1 x=10% y=10% step-effect=fade:',
+    '  [box #together step=1 step-effect=appear: One]',
+    '  [box #later step=2: Two]',
     ']',
-    '[box#unnumbered step-effect=fade x=10% y=50%:',
-    '  [box#nested step=3: Three]',
+    '[box #unnumbered step-effect=fade x=10% y=50%:',
+    '  [box #nested step=3: Three]',
     ']',
-    '[box#default step=4 x=50% y=30%: Four]',
-    '[box#unused step-effect=rise x=50% y=60%: Always here]',
+    '[box #default step=4 x=50% y=30%: Four]',
+    '[box #unused step-effect=rise x=50% y=60%: Always here]',
     '',
   ].join('\n')
   const document = buildDeck(source)

@@ -109,11 +109,11 @@ describe("THM-008: the six styles and a callout's marker", () => {
   })
 
   it('LANG-028: badge is an ordinary class with no look of its own, and marker= or badge on a box is kept, draws nothing and says nothing', () => {
-    const tag = drawn('[callout.badge marker="⚠": Text]\n')
+    const tag = drawn('[callout .badge marker="⚠": Text]\n')
     expect(tag.findings).toEqual([])
     expect(css).not.toMatch(/\.badge/)
     for (const value of ['"✔"', 'ab', 'none']) {
-      const { host, findings } = drawn(`[box.badge marker=${value}: Text]\n`)
+      const { host, findings } = drawn(`[box .badge marker=${value}: Text]\n`)
       expect(findings).toEqual([])
       const box = host.querySelector<HTMLElement>('[data-tag="box"]')
       expect(box?.hasAttribute('data-marker')).toBe(false)
@@ -124,16 +124,16 @@ describe("THM-008: the six styles and a callout's marker", () => {
   it('THM-008: authored line and fill pass their inputs to drawing', () => {
     const box = (source: string) =>
       drawn(source).host.querySelector<HTMLElement>('[data-tag="box"]')?.getAttribute('style') ?? ''
-    expect(box('[box.bar style="border-color: #dc2626": Text]\n')).toContain(
+    expect(box('[box .bar style="border-color: #dc2626": Text]\n')).toContain(
       '--_koma-box-line:#dc2626',
     )
-    expect(box('[box.fill style="background-color: #fde68a": Text]\n')).toContain(
+    expect(box('[box .fill style="background-color: #fde68a": Text]\n')).toContain(
       '--_koma-box-own-fill:1',
     )
     expect(
-      box('[box.fill style="background-color: #fde68a; color: #ff0000": Text]\n'),
+      box('[box .fill style="background-color: #fde68a; color: #ff0000": Text]\n'),
     ).not.toContain('--_koma-box-own-fill')
-    expect(box('[box.tint style="background-color: #fde68a": Text]\n')).not.toContain(
+    expect(box('[box .tint style="background-color: #fde68a": Text]\n')).not.toContain(
       '--_koma-box-own-fill',
     )
   })

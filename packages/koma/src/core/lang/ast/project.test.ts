@@ -12,7 +12,7 @@ import { astProjectScan } from './scan'
 
 it('LANG-002 LANG-004 LANG-013 LANG-020 projects complete settings and one-line elements without the legacy reader', () => {
   const source =
-    '﻿===\r\ntitle: Sample\r\n===\r\n+++\r\n---\r\nlayout: content\r\nskip: false\r\n---\r\n[title: 😀é]\r\n[main#main.a x=5%: **Text** and $x$]\r\n'
+    '﻿===\r\ntitle: Sample\r\n===\r\n+++\r\n---\r\nlayout: content\r\nskip: false\r\n---\r\n[title: 😀é]\r\n[main #main .a x=5%: **Text** and $x$]\r\n'
   const expected = direct(source)
   const spy = vi.spyOn(written, 'readWritten')
   const scan = vi.spyOn(scanner, 'scanLines')
@@ -41,8 +41,8 @@ it('LANG-006 LANG-020 keeps unsupported or recovering structures on the explicit
 it('LANG-004 LANG-013 LANG-021 keeps complete invalid YAML and authored token diagnostics identical', () => {
   const tags = [
     'body',
-    'body#main.a rtl x=5% x=10%',
-    'box#note title="a=b [😀]" name=authored role=authored',
+    'body #main .a rtl x=5% x=10%',
+    'box #note title="a=b [😀]" name=authored role=authored',
     'figure src=plot.svg alt=""',
     'body x="invalid"',
     'body',
@@ -73,7 +73,7 @@ it('LANG-004 LANG-013 LANG-021 keeps complete invalid YAML and authored token di
 it('LANG-004 LANG-005 LANG-014 projects empty bodies, colonless tags, quoted selectors and trailing whitespace exactly', () => {
   for (const line of [
     '[main]',
-    '[box#note:]',
+    '[box #note:]',
     '[main Plain text  ]',
     '[main: ] \t',
     '["Quoted tag": Text]',
@@ -92,7 +92,7 @@ it('LANG-004 LANG-005 LANG-014 projects empty bodies, colonless tags, quoted sel
 
 it('LANG-014 LANG-015 keeps local edits and inverse edits exact with projected source ranges', async () => {
   const { isElement, walk, str } = await import('../tree')
-  const source = '﻿// kept\r\n[box#one custom="😀 é" x=5%: **Text**]\r\n+++\r\n\r\n[main: Next]\r\n'
+  const source = '﻿// kept\r\n[box #one custom="😀 é" x=5%: **Text**]\r\n+++\r\n\r\n[main: Next]\r\n'
   const snapshot = readThrough(source)
   let target: import('../tree').Node | undefined
   walk(snapshot.written.tree, (node) => {
@@ -125,7 +125,7 @@ it('LANG-013 LANG-020 LANG-029 projects each page alone as the whole deck does',
     'size: 4:3',
     '---',
     '[title: One]',
-    '[box#a: A]',
+    '[box #a: A]',
     '"""',
     '0:59 + 0:04 = 1:03',
     '"""',

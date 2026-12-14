@@ -70,7 +70,7 @@ const pieces = [
   ']',
   '[',
   '[main:',
-  '[box#a.b x=5%:',
+  '[box #a .b x=5%:',
   '[title: T]',
   '[main]',
   '[title Koma]',

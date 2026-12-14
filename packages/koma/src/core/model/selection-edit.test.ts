@@ -82,7 +82,7 @@ it('LANG-016: source reorder without writer evidence releases even unchanged uni
 })
 
 it('LANG-016: nested replacement releases selection while an internal edit follows its parent', () => {
-  const before = `[box#parent x=0% y=0% w=90%:\n${a}\n]\n`,
+  const before = `[box #parent x=0% y=0% w=90%:\n${a}\n]\n`,
     old = slideOf(before)
   const at = before.indexOf(a),
     after = before.replace(a, b),
@@ -113,7 +113,7 @@ it('LANG-016: nested replacement releases selection while an internal edit follo
 })
 
 it('LANG-016: duplicate explicit ids cannot redirect the selected box', () => {
-  const before = '[box#same x=10%: First]\n[box#same x=50%: Second]\n'
+  const before = '[box #same x=10%: First]\n[box #same x=50%: Second]\n'
   const old = slideOf(before),
     after = slideOf(before.replace('First', 'Edited'))
   expect(followKomas(old.content.boxes, [1], after.content.boxes)).toEqual([])
@@ -146,7 +146,7 @@ it('LANG-016: evidence must match both whole source versions and preserve both s
 })
 
 it('LANG-016: raw full-node replacement releases unchanged content and ids, while explicit writer moves preserve identity', () => {
-  for (const text of [source, source.replace('[box ', '[box#known ')]) {
+  for (const text of [source, source.replace('[box ', '[box #known ')]) {
     const old = slideOf(text),
       index = old.content.boxes.findIndex((box) => box.from === text.indexOf('[box'))
     for (const kind of ['source', 'writer'] as const) {

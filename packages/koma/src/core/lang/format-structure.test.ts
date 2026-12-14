@@ -18,7 +18,7 @@ const meaning = (source: string) => {
 describe('LANG-019: only a single plain text payload stays on one line', () => {
   it('keeps single plain text and expands inline Markdown without changing meaning', () => {
     const source =
-      '[title: Plain]\n[subtitle: **Important** words]\n[box.tint: [link](https://example.test)]\n'
+      '[title: Plain]\n[subtitle: **Important** words]\n[box .tint: [link](https://example.test)]\n'
     const result = formatted(source)
     expect(result).toBe(
       '[title: Plain]\n[subtitle:\n  **Important** words\n]\n[box .tint:\n  [link](https://example.test)\n]\n',
@@ -45,7 +45,7 @@ describe('LANG-019: only a single plain text payload stays on one line', () => {
     expect(formatKoma(result).changes).toEqual([])
   })
   it('keeps BOM, CRLF, unknown attributes, escapes and intentional whitespace intact', () => {
-    const source = '\ufeff[box#n future=keep:   \\*literal* **bold**  ]\r\n'
+    const source = '\ufeff[box #n future=keep:   \\*literal* **bold**  ]\r\n'
     const result = formatted(source)
     expect(result).toBe('\ufeff[box #n future=keep:\r\n    \\*literal* **bold**  \r\n]\r\n')
     expect(meaning(result)).toEqual(meaning(source))

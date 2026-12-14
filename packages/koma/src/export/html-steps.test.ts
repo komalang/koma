@@ -5,9 +5,9 @@ import { buildHtml, deckHasSteps } from './html'
 
 const STEPPED_DECK = [
   '[title: Build Sequence]',
-  '[box#first x=5% y=25% w=40% step=1: First item]',
-  '[box#second x=5% y=45% w=40% step=2 step-effect=fade: Second item]',
-  '[box#third x=5% y=65% w=40% step=3 step-effect=rise: Third item]',
+  '[box #first x=5% y=25% w=40% step=1: First item]',
+  '[box #second x=5% y=45% w=40% step=2 step-effect=fade: Second item]',
+  '[box #third x=5% y=65% w=40% step=3 step-effect=rise: Third item]',
   '',
   '+++',
   '',

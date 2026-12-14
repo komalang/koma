@@ -29,7 +29,7 @@ const rule = (selector: string) => {
 
 describe('TBL-008: table styles', () => {
   it('TBL-008: the four styles combine on one [table], read with no finding', () => {
-    const source = `[table.accent.grid.striped.row-heads:\n${TABLE}]\n`
+    const source = `[table .accent .grid .striped .row-heads:\n${TABLE}]\n`
     expect(readWritten(source).findings).toEqual([])
     const element = render(source).querySelector('.koma[data-tag="table"]')
     for (const style of ['accent', 'grid', 'striped', 'row-heads'])
@@ -37,7 +37,7 @@ describe('TBL-008: table styles', () => {
   })
 
   it('TBL-008: row-heads makes each body row’s first cell a header of its row', () => {
-    const host = render(`[table.row-heads:\n${TABLE}]\n`)
+    const host = render(`[table .row-heads:\n${TABLE}]\n`)
     const heads = [...host.querySelectorAll('tbody th')]
     expect(heads.map((th) => th.textContent)).toEqual(['Superconducting', 'Trapped ion'])
     expect(heads.every((th) => th.getAttribute('scope') === 'row')).toBe(true)
@@ -49,14 +49,14 @@ describe('TBL-008: table styles', () => {
       '56',
     ])
     // Without it, the first column stays data.
-    expect(render(`[table.grid:\n${TABLE}]\n`).querySelectorAll('tbody th')).toHaveLength(0)
+    expect(render(`[table .grid:\n${TABLE}]\n`).querySelectorAll('tbody th')).toHaveLength(0)
   })
 
   it('TBL-008: row-heads heads the rows of a CSV table too', () => {
     const data = readCsvTable(
       new TextEncoder().encode('Platform,Qubits\nPhotonic,216\nAtoms,256\n'),
     )
-    const host = render('[table.row-heads src=assets/q.csv: Platforms]\n', {
+    const host = render('[table .row-heads src=assets/q.csv: Platforms]\n', {
       tables: new Map([['assets/q.csv', data]]),
     })
     expect([...host.querySelectorAll('tbody th[scope="row"]')].map((th) => th.textContent)).toEqual(
