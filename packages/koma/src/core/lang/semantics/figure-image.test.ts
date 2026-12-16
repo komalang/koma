@@ -91,6 +91,23 @@ describe('LANG-034: a figure holds what it shows and its caption; the picture is
     )
   })
 
+  it('LANG-034, FP-029: a split caption begun on the opening line has no fix and says where it starts', () => {
+    const src = '[figure: Before\n  [image src="a.svg":]\n  After\n]\n'
+    expect(codes(src)).toEqual([['figure-caption-split', 'error', 'opening-line']])
+    expect(readText(src).findings[0]?.fix).toBeUndefined()
+    expect(() => figure(src)).toThrow()
+    // Moved by hand as the words say, the figure is drawn with both parts of its caption.
+    const moved = '[figure:\n  [image src="a.svg":]\n  Before\n  After\n]\n'
+    expect(codes(moved)).toEqual([])
+    expect(parts(figure(moved)).caption.join('')).toMatch(/Before.*After/)
+    // Whatever the figure shows; a caption on lines of its own keeps its fix and no detail.
+    expect(codes('[figure: One\n  [math:\n    x\n  ]\n  Two\n]\n')).toEqual([
+      ['figure-caption-split', 'error', 'opening-line'],
+    ])
+    const closing = '[figure:\n  Before\n  [image src="a.svg":]\n  After]\n'
+    expect(codes(closing)).toEqual([['figure-caption-split', 'error', undefined]])
+  })
+
   it('LANG-034: an [image] alone draws as a figure with no caption', () => {
     const image = '[image x=10% w=20% src="assets/logo.svg" alt="":]\n'
     const old = '[figure x=10% w=20% src="assets/logo.svg" alt="":]\n'

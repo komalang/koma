@@ -8,6 +8,7 @@ import { sizeCropsLoaded } from '../render/crop'
 import {
   FIT_BLOCK_PADDING,
   fitSlots,
+  keepDrawnDiagrams,
   keepFilledRows,
   keepFlowColumns,
   lengthenLastLines,
@@ -477,7 +478,8 @@ const FIGURE_MEDIA = '.slide .koma-figure-media'
  * Draws a copy of the pages and fits their text as the app does (LYT-017), so the file holds
  * each box's padding, list gap and text size as the canvas, presenting and the PDF settle them: a box
  * that was fitted takes its copy's style and marks. Figures side by side take the picture area
- * their copy shares (LANG-004), measured once the copy's pictures are decoded.
+ * their copy shares (LANG-004), measured once the copy's pictures are decoded. Lines, curves
+ * and charts are drawn as the copy drew them, since a page drawn into a PNG runs no script.
  */
 async function fitText(content: DocumentFragment, page: { width: number; height: number }) {
   const boxes = [...content.querySelectorAll<HTMLElement>(FITTED)]
@@ -543,6 +545,8 @@ async function fitText(content: DocumentFragment, page: { width: number; height:
       media.dataset.rowArea = area
       media.style.height = area
     }
+    // Lines, curves and charts as their copy drew them about its fitted boxes (EXP-003).
+    keepDrawnDiagrams(host, content)
   } finally {
     host.remove()
   }

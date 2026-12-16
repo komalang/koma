@@ -79,7 +79,7 @@ async function verified(id: TextFontId, read: Uint8Array, signal?: AbortSignal):
   const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   if (
     header.getUint32(0) !== 0x774f4632 ||
-    header.getUint32(4) !== 0x4f54544f ||
+    header.getUint32(4) !== 0x00010000 ||
     header.getUint32(8) !== length ||
     !header.getUint16(12) ||
     header.getUint16(14) !== 0 ||

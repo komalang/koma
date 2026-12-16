@@ -103,6 +103,25 @@ export function fitSlots(root: Roots) {
   markColumnOverflow(roots)
 }
 
+/**
+ * What fitting draws last, from where the fitted boxes ended up: lines meeting their boxes, with
+ * their heads and labels, curves and charts (INS-010, INS-011, INS-017, LANG-031, CHT-003).
+ */
+const DRAWN_AFTER_FIT = '.slide .koma:is(.line, .curve), .slide .koma-chart'
+
+/**
+ * Gives `content` the lines, curves and charts its drawn copy `host` settled with `fitSlots`, so
+ * a file that runs no script, as a page drawn into a PNG, holds them where the app draws them
+ * (EXP-003, EXP-004). The two are the same pages, so each takes the copy at its place.
+ */
+export function keepDrawnDiagrams(host: ParentNode, content: ParentNode) {
+  const drawn = [...host.querySelectorAll(DRAWN_AFTER_FIT)]
+  for (const [index, element] of [...content.querySelectorAll(DRAWN_AFTER_FIT)].entries()) {
+    const copy = drawn[index]
+    if (copy) element.replaceWith(copy.cloneNode(true))
+  }
+}
+
 /** Whether a frame holds flow columns or is held in them, so its text keeps its size (LYT-021). */
 const inFlowColumns = (frame: HTMLElement) =>
   frame.matches('[data-flow-columns], [data-flow-columns] *') ||

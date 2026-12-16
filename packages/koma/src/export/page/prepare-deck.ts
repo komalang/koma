@@ -22,7 +22,7 @@ import {
 } from '../../render/styles/scoped-styles'
 import { inThemeLayer } from '../../render/styles/theme-layer'
 import { assertExportable, ExportValidationError } from '../validation'
-import { exportPdfImages, type PdfExport } from './export-pdf'
+import { exportPdfImages, inlinedPdfReader, type PdfExport, withPictures } from './export-pdf'
 
 export interface ExportInput {
   /** When checking, measure automatic foregrounds against the actual themed page. */
@@ -39,6 +39,12 @@ export interface ExportInput {
   name: string
   /** Where the deck's folder is served; its pictures are found from here. */
   base: string
+  /**
+   * The deck's pictures and PDF figure files, by path, as `data:` URLs, for a page whose folder is
+   * not served under `base`: the desktop app hands them over (NAT-002). Only `data:` URLs are
+   * taken; a picture not among them is looked for under `base`.
+   */
+  images?: [string, string][] | undefined
   /** Read through the CLI's bounded local resource API, never arbitrary browser fetches. */
   theme?: { text: [string, string][]; assets: [string, string][] } | undefined
 }
@@ -201,8 +207,14 @@ export async function deckOf(
   showDeckTheme(theme)
   await loadDeckResources(deck)
   await document.fonts.ready
-  const pdf = includePdf
-    ? await exportPdfImages(deck, input.base)
-    : { images: undefined, problems: [] }
+  const pictures = input.images
+    ? new Map(input.images.filter(([, url]) => url.startsWith('data:')))
+    : undefined
+  const pdf = withPictures(
+    includePdf
+      ? await exportPdfImages(deck, input.base, pictures && inlinedPdfReader(pictures))
+      : { images: undefined, problems: [] },
+    pictures,
+  )
   return { deck, animationContext, pdf, mathRenderer: mathRendererFor(mathFont), themeCss }
 }

@@ -2,7 +2,8 @@
  * What is said of figures and images once a page is built (LANG-034): text written in an image,
  * which has no body (`image-body`, with the fix that wraps it in a figure as its caption), an
  * element a figure does not show (`figure-child-unsupported`), kept and not drawn, and a caption
- * written on both sides of what the figure shows (`figure-caption-split`), held with its figure.
+ * written on both sides of what the figure shows (`figure-caption-split`), held with its figure;
+ * one that starts on the figure's opening line has no fix and says so (detail `opening-line`).
  */
 import type { Finding } from '../core'
 import { ATTRIBUTE_ASSIGNMENT, formatTagToken, readTag } from '../parser/tag'
@@ -172,6 +173,8 @@ export function checkFigures(root: Node, src: string, findings: Finding[]) {
     }
     // A caption is one run of text, before or after what the figure shows, never on both sides
     // (LANG-034): a figure whose caption is split is held whole, its source kept, and not drawn.
+    // A caption begun on the opening line has no fix: where its first words go is the author's
+    // choice, so the finding says where it starts and the screen shows how to move it.
     if (n.writtenAs !== 'image' && captionSplit(n)) {
       const fix = joinedCaption(src, n)
       findings.push({
@@ -179,7 +182,7 @@ export function checkFigures(root: Node, src: string, findings: Finding[]) {
         code: 'figure-caption-split',
         line: n.line,
         range,
-        ...(fix ? { fix } : {}),
+        ...(fix ? { fix } : captionOnOpeningLine(src, n) ? { detail: 'opening-line' } : {}),
       })
       held.add(n)
       return false
@@ -215,18 +218,28 @@ function shownRanges(n: Node): { from: number; to: number }[] {
   ]
 }
 
+/** Where a figure's caption text is written: its text blocks, in source order (LANG-034). */
+const captionRanges = (n: Node) =>
+  n.children.flatMap((child) =>
+    typeof child !== 'string' && !isElement(child) && child.at ? [child.at] : [],
+  )
+
 /**
  * Whether a figure's caption is split (LANG-034): written text, its blocks in source order, lies
  * both before and after one of the elements it holds, so the caption is not one run of source.
  */
 function captionSplit(n: Node): boolean {
-  const captions = n.children.flatMap((child) =>
-    typeof child !== 'string' && !isElement(child) && child.at ? [child.at] : [],
-  )
+  const captions = captionRanges(n)
   const first = captions[0]
   const last = captions.at(-1)
   if (!first || !last) return false
   return shownRanges(n).some((at) => first.from < at.from && last.to > at.to)
+}
+
+/** Whether a figure's caption starts on its opening line, after `[figure:` (LANG-034). */
+function captionOnOpeningLine(src: string, n: Node): boolean {
+  const first = captionRanges(n)[0]
+  return !!n.src && !!first && !/[\r\n]/.test(src.slice(n.src.head.to, first.from))
 }
 
 /**

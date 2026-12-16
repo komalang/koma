@@ -1241,7 +1241,7 @@ SOFTWARE.
 Noto CJK local text fonts (OFL-1.1)
 © 2014-2021 Adobe (http://www.adobe.com/).
 Source: https://github.com/notofonts/noto-cjk/tree/f8d157532fbfaeda587e826d4cd5b21a49186f7c
-Japanese JIS X 0213 plus U+0020..2FFF and U+FF00..FFEF, intersected with the original cmap. Original family/name records, retained advance widths and sampled outlines preserved. Other glyphs use CSS fallback. No family substitution.
+Japanese JIS X 0213 plus U+0020..2FFF and U+FF00..FFEF, intersected with the original cmap. TrueType outlines converted from CFF (max error one unit); glyphs shared by several code points split so each code point has its own glyph. Original family/name records, retained advance widths and sampled outline bounds preserved. Other glyphs use CSS fallback. No family substitution.
 Converted/subset for Koma; no Reserved Font Name is declared in the supplied copyright/license.
 
 This Font Software is licensed under the SIL Open Font License,

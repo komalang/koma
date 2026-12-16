@@ -1,5 +1,37 @@
+// @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
-import { copyPngToClipboard, exportPagePngName } from './png'
+import { buildPageSvg, copyPngToClipboard, exportPagePngName } from './png'
+
+describe('EXP-003: pictures in the page SVG are decoded at once, for WebKit', () => {
+  it('stamps decoding="sync" and loading="eager" on every picture and keeps what else it says', () => {
+    const template = document.createElement('template')
+    template.innerHTML =
+      '<section class="slide"><img src="data:image/png;base64,iVBORw0KGgo=" alt="Red" class="koma-picture" width="480" decoding="async" loading="lazy">' +
+      '<div class="koma-crop" style="--crop-left: 0.1"><img src="data:image/jpeg;base64,/9j/4AAQ" alt=""></div></section>'
+    const svg = buildPageSvg({
+      content: template.content.cloneNode(true) as DocumentFragment,
+      css: '.slide{background:url("data:image/png;base64,iVBORw0KGgo=")}',
+      theme: 'fictional',
+      width: 1920,
+      height: 1080,
+    })
+    // Read as HTML: jsdom writes the wrapper's namespace twice, which an XML reader refuses.
+    const images = [...new DOMParser().parseFromString(svg, 'text/html').querySelectorAll('img')]
+    expect(images).toHaveLength(2)
+    for (const img of images) {
+      expect(img.getAttribute('decoding')).toBe('sync')
+      expect(img.getAttribute('loading')).toBe('eager')
+    }
+    expect(images[0]?.getAttribute('src')).toBe('data:image/png;base64,iVBORw0KGgo=')
+    expect(images[0]?.getAttribute('alt')).toBe('Red')
+    expect(images[0]?.getAttribute('class')).toBe('koma-picture')
+    expect(images[0]?.getAttribute('width')).toBe('480')
+    expect(images[1]?.getAttribute('src')).toBe('data:image/jpeg;base64,/9j/4AAQ')
+    expect(images[1]?.parentElement?.getAttribute('style')).toBe('--crop-left: 0.1')
+    // The prepared page the caller kept is not changed.
+    expect(template.content.querySelector('img')?.getAttribute('decoding')).toBe('async')
+  })
+})
 
 describe('SLD-010, EXP-003: single-page PNG filename and clipboard copy', () => {
   it('derives <stem>-pNN.png using file/folder/title role-separation rules', () => {

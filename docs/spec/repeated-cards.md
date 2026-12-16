@@ -18,7 +18,7 @@ Support fixed-size labels, repeated cards, and swapping page layout or content w
 ## Duplicating repeated cards
 
 - **LAY-029 (agreed)** For an element without `x` and `y`, Cmd/Ctrl+D or Duplicate writes the same source immediately after the element under the same parent and at the same depth. This applies inside columns, rows, body, boxes and direct page flow. Explicitly positioned elements follow LAY-016.
-  - Copy the tag's classes and `style`, including `padding`, `border-*`, `align-content`, and `text-align`. Retain child elements, text, and source lines outside notes. Preserve omitted `x`, `y`, and `w`. Choose the next numbered ID (LANG-004), and indent copies using the [source pane rules](source.md#koma-language-editing).
+  - Copy the tag's classes and `style`, including `padding`, `border-*`, `align-content`, and `text-align`. Retain child elements, text, and source lines outside notes. Preserve omitted `x`, `y`, and `w`. Choose the next numbered ID (LANG-004), and indent copies using KomaDocs' source pane rules.
   - Placement follows the enclosing structure.
     - A card in a stack of `[box:]` elements under `[col:]` is copied immediately below itself in the same column.
     - If the card is the only content of a subdivision, such as one `[col:]` under `[row:]`, copy the whole subdivision with its `weight`, classes and `style` immediately after the original. The split gains one area.

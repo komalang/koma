@@ -96,11 +96,14 @@ const FORMULA = /^curve f: (?:unknown name (\S+)|.+)$/
 
 /**
  * The words a finding is said in: its code's, or, for a curve's formula, the formula's own,
- * naming the name it does not know (LANG-031).
+ * naming the name it does not know (LANG-031), or, for a split caption begun on the figure's
+ * opening line, which has no fix, where to move it by hand (LANG-034).
  */
 export function findingTitle(finding: Finding): TitleKey | undefined {
   if (finding.code === 'step-effect-unused' && finding.detail === 'shared-step')
     return 'stepEffectSharedTitle'
+  if (finding.code === 'figure-caption-split' && finding.detail === 'opening-line')
+    return 'figureCaptionSplitOpeningLineTitle'
   const formula = finding.code === 'bad-value' ? FORMULA.exec(finding.detail ?? '') : null
   if (formula) return formula[1] ? 'badFormulaNameTitle' : 'badFormulaTitle'
   return FINDING_TITLES[finding.code]
@@ -170,6 +173,7 @@ export const FINDING_HINTS: Record<FindingHint, HintKey> = HINTS
 export type TitleKey =
   | (typeof TITLES)[keyof typeof TITLES]
   | 'stepEffectSharedTitle'
+  | 'figureCaptionSplitOpeningLineTitle'
   | 'badFormulaNameTitle'
   | 'badFormulaTitle'
 

@@ -1,13 +1,13 @@
 # Koma language revisions
 
-Current rules live in [Language](../spec/language.md), [Semantics](../spec/language-semantics.md), [Layouts](../spec/layouts.md), [Source](../spec/source.md) and [Rendering](../spec/render.md). This record keeps the rationale for changes. Git preserves earlier spec text.
+Current rules live in [Language](../spec/language.md), [Semantics](../spec/language-semantics.md), [Layouts](../spec/layouts.md), [Source](../spec/language-source.md) and [Rendering](../spec/render.md). This record keeps the rationale for changes. Git preserves earlier spec text.
 
 ## Retired syntax
 
 The language uses its current syntax. Once a compatibility bridge is retired, old forms receive ordinary diagnostics such as unknown setting or unknown at-rule. Formatting and automatic fixes preserve unsupported source instead of migrating it.
 
 - Automatic numbering changed from `@page-number { … }` to the reserved selector `page-number { … }`, including inside `@layout name { … }`. Use `page { … }` for pages. Both `@page-number` and `@slide` are unknown at-rules (LANG-026).
-- Koma 0.2 reads only the spaced tag form `[box #id .card:`. The joined 0.1 form is held and reported as `joined-tag`, with a fix and `scripts/migrate-0.2.mjs` ([Koma 0.2 language cleanup](koma-0-2-language-cleanup.md)).
+- Koma 0.2 reads only the spaced tag form `[box #id .card:`. The joined 0.1 form is held and reported as `joined-tag` with one fix. One spelling lets the canvas, tidying, agents and people write and find the same form (LANG-004). Koma 0.2 also gives a figure caption one place: a caption on both sides of what is shown is `figure-caption-split`, and an element a figure does not show is `figure-child-unsupported`, both errors (LANG-034). `koma check --write --unsafe` writes the fixes for 0.1 text; [Diagnostics](../spec/language-semantics.md#diagnostics) explains reviewing its changes and what is edited by hand.
 - Page timing uses `duration:`. The former `time:` emits `unknown-setting`. The alias, renamed-setting fix and automatic UI rewrite were removed (LANG-029, PRS-008).
 
 ## Attribute values

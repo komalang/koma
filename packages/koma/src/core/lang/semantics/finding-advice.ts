@@ -98,8 +98,10 @@ const ADVICE: Record<
     `remove ${d || 'it'}: a figure takes src, alt and crop from its [image:], and its place, size and look from the figure`,
   'figure-child-unsupported': (d) =>
     `a figure shows an image, chart, diagram, math or code; move ${d ? `the ${d}` : 'it'} out of the figure`,
-  'figure-caption-split': (_, fix) =>
-    `write the caption in one place, before or after what the figure shows${fix ? `; ${fix} moves it after` : ''}`,
+  'figure-caption-split': (d, fix) =>
+    d === 'opening-line'
+      ? 'the caption starts on the [figure: line and has no fix; move the words after “[figure:” onto a line of their own after what the figure shows, with the rest: [figure: Before / [image:] / After] becomes [figure: / [image:] / Before / After], / marking a new line'
+      : `write the caption in one place, before or after what the figure shows${fix ? `; ${fix} moves it after` : ''}`,
   'role-contrast': () =>
     'choose a role or foreground colour with a contrast ratio of at least 4.5:1',
   'legacy-page-grid': () =>

@@ -1,6 +1,6 @@
 # LANG: Koma source
 
-How Koma source is kept, written back and tidied: the round trip between drawing and text, the colours of its syntax and its standard form, and text that only looks like an attribute. They are part of the Koma language; the [source pane](source.md) is KomaDocs' editor for it.
+How Koma source is kept, written back and tidied: the round trip between drawing and text, the colours of its syntax and its standard form, and text that only looks like an attribute. They are part of the Koma language; KomaDocs' source pane is its editor.
 
 ## Round-trip and selection identity
 
@@ -11,7 +11,7 @@ How Koma source is kept, written back and tidied: the round trip between drawing
   - Test: Run the complete round trip on two pages.
   - Principle: One acceptance flow checks preservation across manual editing, GUI changes, external writes and reopening.
 - **LANG-016 (agreed)** Follow elements by source ranges and provenance. Deleting the authored boundary invalidates selection even if equal text or ID returns. Known source moves and their history preserve identity.
-  - For a clean Web import, require the same page, parent and tag boundary and match a unique authored ID, unique standard top-level slot, or unchanged unique anonymous source under the same parent. Verify page correspondence, including anonymous pages. Clear ambiguous, duplicate or deleted selections. An unknown native snapshot, merge or conflict cannot establish identity. A confirmed native writer response can preserve selection. See [Selection source transactions](../adr/selection-source-transactions.md).
+  - For a clean Web import, require the same page, parent and tag boundary and match a unique authored ID, unique standard top-level slot, or unchanged unique anonymous source under the same parent. Verify page correspondence, including anonymous pages. Clear ambiguous, duplicate or deleted selections. An unknown native snapshot, merge or conflict cannot establish identity. A confirmed native writer response can preserve selection. KomaDocs' decision record on selection source transactions gives the reasons.
   - Test: Source insertion, opposing edits and ambiguous replacement with preserved or cleared selection as applicable.
   - Principle: Use visible source structure and stable provenance when an edit changes the tree.
 

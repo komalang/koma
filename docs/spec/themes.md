@@ -1,6 +1,6 @@
 # THM: Themes
 
-These requirements are agreed. A theme decides how the slides look and where each layout places its parts; it is part of the Koma language, which `koma` and KomaDocs draw alike. KomaDocs' own appearance is in the [design system](design-system.md).
+These requirements are agreed. A theme decides how the slides look and where each layout places its parts; it is part of the Koma language, which `koma` and KomaDocs draw alike. KomaDocs' own appearance is in its design system.
 
 ## Themes, layouts, and starters
 
@@ -44,7 +44,7 @@ A theme `.koma` and a `.koma` template for documents, with content and pages, se
   - Principle: 1 (standard first) / 4 (one method for one thing). The vertical alignment of the frames is determined by the theme's CSS grid (THM-023), and the sample has the original position, width, and grid values.
 - **THM-023 (agreed)** Every page is a header, a body and a footer stacked inside the page's padding; a theme lays out a layout's frames with the CSS grid it writes on `page-body`, and the body's rows measure the body.
 
-  It replaces a grid written on `page` that measured the whole page ([page bands](../adr/page-band-architecture.md)).
+  It replaces a grid written on `page` that measured the whole page (the page band decision).
 
   **How to write**
 
@@ -86,7 +86,7 @@ A theme `.koma` and a `.koma` template for documents, with content and pages, se
   - Principle: 1 (standard first) / 2 (solve the general case) / 4 (one way to set a value) / 6 (name the concept directly). A CSS grid on the box it divides keeps CSS's meaning of `%` and rows, as head, body and foot do in LaTeX, Word and Typst; one structure serves every document type and layout instead of a full-page grid with padding and footer rows; the grid has one place, `page-body`, with a reported migration from `page`; `page-header`, `page-body` and `page-footer` follow `page-number` and stay apart from the `[footer:]` element and the `[main:]` slot.
 - **THM-024 (agreed)** The footer band holds the footer, the footnotes and the page number; as it grows, the body above it shrinks, and the two never overlap.
 
-  It replaces a footer band in the last row of the layout's grid that left the body's bottom in place ([page bands](../adr/page-band-architecture.md)).
+  It replaces a footer band in the last row of the layout's grid that left the body's bottom in place (the page band decision).
 
   **How to write**
 

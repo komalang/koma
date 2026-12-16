@@ -1,6 +1,6 @@
 # TBL: Tables
 
-Use GFM tables in body text. A standalone `[table src="assets/results.csv": Results]` references CSV or TSV and uses the first body paragraph as a caption and later paragraphs as notes. Edit source-file cells in the referenced file. A `[table:]` without `src` can wrap one Markdown table with widths, an optional preceding caption paragraph and following notes (TBL-007). Refuse invalid mixtures of source and inline tables or unsupported block structures, preserving source. See [Table editing](../adr/table-editing.md) for shared one-column recognition and verification of pasted cell ranges and history.
+Use GFM tables in body text. A standalone `[table src="assets/results.csv": Results]` references CSV or TSV and uses the first body paragraph as a caption and later paragraphs as notes. Edit source-file cells in the referenced file. A `[table:]` without `src` can wrap one Markdown table with widths, an optional preceding caption paragraph and following notes (TBL-007). Refuse invalid mixtures of source and inline tables or unsupported block structures, preserving source. KomaDocs' table editing decision record covers shared one-column recognition and verification of pasted cell ranges and history.
 
 - **TBL-001 (agreed)** Render alignments from `:--` (left), `:-:` (center) and `--:` (right). Numeric columns can align right.
   - Test: Verify alignment in rendered HTML.
