@@ -37,6 +37,52 @@ async function readPdf(path: string, base: string): Promise<Uint8Array> {
   return bytes
 }
 
+/** The bytes of a `data:` URL; any other URL is refused, so nothing is fetched. */
+function dataUrlBytes(url: string): Uint8Array {
+  const match = /^data:[^,;]*(;[^,]*)?,/u.exec(url)
+  if (!match) throw Error('PDF resource is not inlined')
+  const body = url.slice(match[0].length)
+  if (!match[1]?.split(';').includes('base64'))
+    return new TextEncoder().encode(decodeURIComponent(body))
+  const text = atob(body)
+  const bytes = new Uint8Array(text.length)
+  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i)
+  return bytes
+}
+
+/**
+ * A reader of the PDF files among `pictures` (path to `data:` URL), for a page that is handed the
+ * deck's pictures instead of having its folder served (NAT-002). A path not among them, or not
+ * inlined, is unavailable.
+ */
+export function inlinedPdfReader(pictures: ReadonlyMap<string, string>) {
+  return async (path: string): Promise<Uint8Array> => {
+    const url = pictures.get(assetPath(path))
+    if (url === undefined) throw Error('PDF resource is unavailable')
+    if (url.length > (MAX_ASSET_BYTES * 4) / 3 + 1024)
+      throw Error('PDF resource exceeds the size limit')
+    const bytes = dataUrlBytes(url)
+    if (bytes.length > MAX_ASSET_BYTES) throw Error('PDF resource exceeds the size limit')
+    return bytes
+  }
+}
+
+/**
+ * The pictures to draw with: `pictures` handed to the page, by path, beside the vectors of its PDF
+ * figures. Without `pictures`, the PDF figures' own map, and the rest are found under `base`.
+ */
+export function withPictures(
+  pdf: PdfExport,
+  pictures: ReadonlyMap<string, string> | undefined,
+): PdfExport {
+  if (!pictures) return pdf
+  const images = Object.assign(new Map(pictures), {
+    vectors: pdf.images?.vectors ?? new Map<string, string>(),
+    vectorErrors: pdf.images?.vectorErrors ?? new Map<string, string>(),
+  })
+  return { images, problems: pdf.problems }
+}
+
 /** Reuse the editor converter; never read a packaged SVG derivative as trusted drawing. */
 export async function exportPdfImages(
   deck: Document,

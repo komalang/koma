@@ -51,6 +51,8 @@ export const FINDING_WORDS: Readonly<Record<Locale, Readonly<Record<FindingWordK
       'A figure takes src, alt and crop from its [image:], and its place, size, id and look from the figure, so {name} here has no effect. Remove it, or move it where it counts.',
     figureCaptionSplitTitle:
       'A figure’s caption is written in one place, before or after what it shows, so this figure is not shown. Move the caption text together.',
+    figureCaptionSplitOpeningLineTitle:
+      'A figure’s caption is written in one place, before or after what it shows, so this figure is not shown. This caption starts on the [figure: line, so move it by hand: put the words after “[figure:” on a line of their own after what the figure shows, with the rest. For example, [figure: Before / [image:] / After] becomes [figure: / [image:] / Before / After] (each / is a new line).',
     figureChildUnsupportedTitle:
       'A figure shows an image, chart, diagram, math or code, so the {name} is not shown. Move it out of the figure.',
     flowOverFramesTitle:
@@ -234,6 +236,8 @@ export const FINDING_WORDS: Readonly<Record<Locale, Readonly<Record<FindingWordK
       '図は src・alt・crop を中の [image:] から、位置・大きさ・id・見た目を図から取ります。ここの {name} は効きません。消すか、効く所へ移してください。',
     figureCaptionSplitTitle:
       '図のキャプションは、写すものの前か後ろの 1 か所に書きます。この図は表示しません。キャプションの文をまとめてください。',
+    figureCaptionSplitOpeningLineTitle:
+      '図のキャプションは、写すものの前か後ろの 1 か所に書きます。この図は表示しません。このキャプションは [figure: の行から始まるため、自動では直せません。「[figure:」の後の文を、写すものの後ろの行へ移し、残りの文と並べてください。例：[figure: 前半 / [image:] / 後半] を [figure: / [image:] / 前半 / 後半] にします（/ は改行）。',
     figureChildUnsupportedTitle:
       '図に入れられるのは画像・グラフ・図式・数式・コードです。{name} は表示しません。図の外へ出してください。',
     flowOverFramesTitle:

@@ -107,6 +107,12 @@ export function buildPageSvg(options: {
   style.textContent = `${options.css}\n.slide{margin:0;width:${options.width}px;height:${options.height}px;}\n${STILL_STEPS_CSS}`
   wrapper.append(style)
   wrapper.append(options.content)
+  // WebKit draws a picture in an SVG image only once it is decoded, and decodes it later unless
+  // it is asked to at once: the page would be drawn without it (EXP-003).
+  for (const img of wrapper.querySelectorAll('img')) {
+    img.setAttribute('decoding', 'sync')
+    img.setAttribute('loading', 'eager')
+  }
   const serialized = new XMLSerializer().serializeToString(wrapper)
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${options.width}" height="${options.height}" viewBox="0 0 ${options.width} ${options.height}">` +
@@ -129,6 +135,27 @@ export interface PagePngOptions {
   fit?: { width: number; height: number } | undefined
 }
 
+/** The longest a frame is waited for: a page in the background is not given frames. */
+const FRAME_WAIT_MS = 100
+
+/** Resolves after the next frame is drawn, or soon without one (a hidden page, jsdom). */
+function nextFrame(): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, FRAME_WAIT_MS)
+    if (typeof requestAnimationFrame !== 'function') return
+    requestAnimationFrame(() => {
+      clearTimeout(timer)
+      resolve()
+    })
+  })
+}
+
+/** Two frames: one to start decoding what the first drawing asked for, one to finish it. */
+async function settled() {
+  await nextFrame()
+  await nextFrame()
+}
+
 async function rasterize(
   svg: string,
   snapshot: { width: number; height: number },
@@ -142,7 +169,7 @@ async function rasterize(
   const width = Math.max(1, round(snapshot.width * scale))
   const height = Math.max(1, round(snapshot.height * scale))
   const img = new Image()
-  img.decoding = 'async'
+  img.decoding = 'sync'
   const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
   await new Promise<void>((resolve, reject) => {
     img.onload = () => resolve()
@@ -154,7 +181,17 @@ async function rasterize(
   canvas.height = height
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas 2D context is unavailable')
+  await img.decode?.().catch(() => undefined)
   ctx.scale(scale, scale)
+  // WebKit starts decoding the pictures and CSS images inside the page's SVG only when it is
+  // first drawn, and draws them blank until then: the page is drawn once, given time to decode
+  // them, and drawn again on a clear canvas (EXP-003).
+  ctx.drawImage(img, 0, 0, snapshot.width, snapshot.height)
+  await settled()
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  ctx.restore()
   ctx.drawImage(img, 0, 0, snapshot.width, snapshot.height)
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
   if (!blob) throw new Error('Could not encode page image as PNG')

@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { buildDeck } from '../../core/model/deck'
 import { MAX_ASSET_BYTES } from '../../io/public/document-assets'
-import { exportPdfImages } from './export-pdf'
+import { exportPdfImages, inlinedPdfReader, withPictures } from './export-pdf'
 
 const pdf = vi.hoisted(() => ({ page: vi.fn(), close: vi.fn(), open: vi.fn() }))
 vi.mock('../../io/public/pdf/pdf', () => ({ openPdf: pdf.open }))
@@ -93,4 +93,30 @@ it('AST-005: repeated references do not consume the distinct-page budget', async
   expect(result.problems).toEqual([])
   expect(pdf.page).toHaveBeenCalledTimes(1)
   expect(read).toHaveBeenCalledTimes(1)
+})
+
+it('NAT-002: PDF figures handed over as data URLs are read without fetching anything', async () => {
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  const read = inlinedPdfReader(
+    new Map([
+      ['assets/a.pdf', `data:application/pdf;base64,${btoa('%PDF-1.7')}`],
+      ['assets/b.pdf', 'https://example.invalid/b.pdf'],
+    ]),
+  )
+  expect(new TextDecoder().decode(await read('assets/a.pdf'))).toBe('%PDF-1.7')
+  await expect(read('assets/b.pdf')).rejects.toThrow('not inlined')
+  await expect(read('assets/c.pdf')).rejects.toThrow('unavailable')
+  expect(fetch).not.toHaveBeenCalled()
+})
+it('NAT-002: handed-over pictures are drawn beside the vectors of the PDF figures', () => {
+  const vectors = new Map([['a.pdf#page=1', '<svg/>']])
+  const pdf = {
+    images: Object.assign(new Map<string, string>(), { vectors, vectorErrors: new Map() }),
+    problems: [],
+  }
+  const merged = withPictures(pdf, new Map([['figs/a.png', 'data:image/png;base64,AA==']]))
+  expect(merged.images?.get('figs/a.png')).toBe('data:image/png;base64,AA==')
+  expect(merged.images?.vectors).toBe(vectors)
+  expect(withPictures(pdf, undefined)).toBe(pdf)
 })

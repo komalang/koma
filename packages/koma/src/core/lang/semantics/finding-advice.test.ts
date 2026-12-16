@@ -50,6 +50,19 @@ describe('CLI-001, LANG-018: each finding says how to fix it', () => {
     )
   })
 
+  it('LANG-034, FP-029: a split caption with no fix says where to move it and shows how', () => {
+    const fix = { from: 0, to: 0, insert: '' }
+    expect(findingAdvice({ code: 'figure-caption-split', fix })).toBe(
+      'write the caption in one place, before or after what the figure shows; check --write --unsafe moves it after',
+    )
+    const manual = findingAdvice({ code: 'figure-caption-split', detail: 'opening-line' })
+    expect(manual).toMatch(/^the caption starts on the \[figure: line and has no fix; /)
+    expect(manual).toContain(
+      '[figure: Before / [image:] / After] becomes [figure: / [image:] / Before / After]',
+    )
+    expect(manual).not.toMatch(/check --write/)
+  })
+
   it('does not say again what a hint already says', () => {
     expect(findingAdvice({ code: 'misplaced-settings', hints: ['page-break'] })).toBe(
       'write *** for a rule',
