@@ -153,7 +153,7 @@ describe('CHT-003: a chart drawn as SVG', () => {
 
   it('CHT-002: data written two ways draws the frame alone', () => {
     const drawn = html('[chart f="x" x=0px y=0px w=400px h=240px:\n  a,b\n  1,2\n]\n')
-    expect(drawn).toContain('class="chart-axis"')
+    expect(drawn).toContain('class="chart-axis" data-frame="box"')
     expect(drawn).not.toContain('class="chart-line"')
   })
 
@@ -173,6 +173,98 @@ describe('CHT-003: a chart drawn as SVG', () => {
     ])
     const drawn = html('[chart type=bar src="data.csv" x=0px y=0px w=400px h=240px:]\n', { tables })
     expect((drawn.match(/chart-bar/g) ?? []).length).toBe(2)
+  })
+})
+
+describe('CHT-003: publication-style axes', () => {
+  const read = (source: string) => {
+    const chart = readChart(buildDeck(source).slides[0]?.content.boxes[0]?.node as never).chart
+    return chartSpec(chart, { table: readChartCsv(chart.body).table }).spec
+  }
+  const numeric = read(
+    '[chart range=(-1, 1) x=0px y=0px w=800px h=400px:\n  t,v\n  -4,-1\n  4,1\n]\n',
+  )
+  /** The ticks' ends, as [x1, y1, x2, y2]. */
+  const ticks = (doc: Document) =>
+    [...doc.querySelectorAll('.chart-tick')].map((t) => {
+      const [, x, y, turn, to] = /^M([\d.]+),([\d.]+)([HV])([\d.]+)$/.exec(
+        t.getAttribute('d') ?? '',
+      ) ?? ['', '0', '0', 'H', '0']
+      return turn === 'H'
+        ? [Number(x), Number(y), Number(to), Number(y)]
+        : [Number(x), Number(y), Number(x), Number(to)]
+    })
+  const corners = (doc: Document) => {
+    const d = doc.querySelector('[data-frame]')?.getAttribute('d') ?? ''
+    const [l = 0, t = 0, r = 0, b = 0] = (d.match(/-?[\d.]+/g) ?? []).map(Number)
+    return { l, t, r, b }
+  }
+
+  it('CHT-003: a numeric x–y chart is boxed, its ticks inward on all four sides', () => {
+    const doc = parse(chartSvg(numeric, 800, 400, 20))
+    const frame = doc.querySelector('.chart-axis[data-frame]')
+    expect(frame?.getAttribute('data-frame')).toBe('box')
+    expect(frame?.getAttribute('d')).toMatch(/^M[\d.]+,[\d.]+H[\d.]+V[\d.]+H[\d.]+Z$/)
+    const { l, t, r, b } = corners(doc)
+    const tick = 20 * 0.32
+    const all = ticks(doc)
+    const side = (test: (p: number[]) => boolean) => all.filter(test)
+    // [x1, x2] or [y1, y2] from the spine inward, by the tick's length.
+    const left = side(([x1, , x2]) => x1 === l && x2 === Math.round((l + tick) * 10) / 10)
+    const right = side(([x1, , x2]) => x1 === r && x2 === Math.round((r - tick) * 10) / 10)
+    const bottom = side(([, y1, , y2]) => y1 === b && y2 === Math.round((b - tick) * 10) / 10)
+    const top = side(([, y1, , y2]) => y1 === t && y2 === Math.round((t + tick) * 10) / 10)
+    for (const one of [left, right, bottom, top]) expect(one.length).toBeGreaterThan(0)
+    expect(left.length).toBe(right.length)
+    expect(bottom.length).toBe(top.length)
+    expect(left.length + right.length + bottom.length + top.length).toBe(all.length)
+    // No tick lies on the spine that crosses its own.
+    for (const [, y] of left) expect(y === t || y === b).toBe(false)
+    for (const [x] of bottom) expect(x === l || x === r).toBe(false)
+  })
+
+  it('CHT-003: a bar chart keeps an L of two spines with inward ticks on its values only', () => {
+    const doc = parse(chartSvg(read(ROOMS), 800, 400, 20))
+    const frame = doc.querySelector('.chart-axis[data-frame]')
+    expect(frame?.getAttribute('data-frame')).toBe('l')
+    expect(frame?.getAttribute('d')).toMatch(/^M[\d.]+,[\d.]+V[\d.]+H[\d.]+$/)
+    const d = frame?.getAttribute('d') ?? ''
+    const [l] = (d.match(/[\d.]+/g) ?? []).map(Number) as number[]
+    const all = ticks(doc)
+    expect(all.length).toBeGreaterThan(0)
+    for (const [x1, y1, x2, y2] of all) {
+      expect(x1).toBe(l)
+      expect(x2).toBeCloseTo((l as number) + 20 * 0.32, 0)
+      expect(y2).toBe(y1)
+    }
+  })
+
+  it('CHT-003: negative tick labels are set with a true minus sign', () => {
+    const labels = [...parse(chartSvg(numeric, 800, 400, 20)).querySelectorAll('text')].map(
+      (t) => t.textContent ?? '',
+    )
+    expect(labels.some((t) => t.startsWith('\u2212'))).toBe(true)
+    expect(labels.some((t) => t.includes('-'))).toBe(false)
+  })
+
+  it('CHT-003: the axes are drawn over the marks; lines bleed past the frame, bars do not', () => {
+    const svg = chartSvg(numeric, 800, 400, 20)
+    expect(svg.indexOf('class="chart-marks"')).toBeLessThan(svg.indexOf('data-frame'))
+    const doc = parse(svg)
+    const clip = doc.querySelector('clipPath rect')
+    const { l, t } = corners(doc)
+    expect(Number(clip?.getAttribute('x'))).toBeLessThan(l as number)
+    expect(Number(clip?.getAttribute('y'))).toBeLessThan(t as number)
+    const bars = parse(chartSvg(read(ROOMS), 800, 400, 20))
+    const barClip = bars.querySelector('clipPath rect')
+    const [bl, bt] = (
+      bars
+        .querySelector('[data-frame]')
+        ?.getAttribute('d')
+        ?.match(/[\d.]+/g) ?? []
+    ).map(Number)
+    expect(Number(barClip?.getAttribute('x'))).toBe(bl)
+    expect(Number(barClip?.getAttribute('y'))).toBe(bt)
   })
 })
 

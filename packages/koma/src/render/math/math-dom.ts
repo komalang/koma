@@ -303,7 +303,7 @@ export async function typesetMath(
         try {
           if (capture.sourceError) throw new Error(capture.sourceError)
           if (capture.profile !== profile) throw new Error('Math profile does not match this view')
-          const result = await Promise.race([drawer({ tex, display, look }), stopped])
+          const result = await Promise.race([drawer({ tex, display, look }, { current }), stopped])
           if (result === cancelledToken) {
             cancelled = true
             return

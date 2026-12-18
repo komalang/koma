@@ -70,6 +70,8 @@
   --koma-accent: initial;
   --koma-muted: var(--koma-footnote-color);
   --koma-shape-line: 3px;
+  /* A shape's outline: thinner than a line, since its fill already marks its edge (INS-005). */
+  --koma-shape-border: 2px;
   --koma-gap: 48px;
   --koma-caption-size: 28px;
   --koma-label-color: #595959;

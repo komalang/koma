@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { CHART_PALETTE } from '../core/lang/css/chart-palette'
 import { PUBLIC_VARIABLES } from '../core/lang/css/css-variables'
 import { onRole } from '../core/lang/css/role-colours'
 import { readText } from '../core/lang/text'
@@ -42,24 +43,21 @@ describe('THM-026, THM-027, THM-028, THM-029, TBL-009: Colour Roles', () => {
     expect(readText(deck).findings).toEqual([])
   })
 
-  it('CHT-003, THM-026: keeps chart series --koma-chart-1..6 independent and uses Phase 2 primary/secondary defaults', () => {
+  it('CHT-003, THM-026: keeps chart series --koma-chart-1..6 independent over the Okabe–Ito defaults', () => {
     for (let n = 1; n <= 6; n++) {
       expect(chartCss).toContain(`--chart-colour: var(--_koma-chart-${n});`)
-      expect(slideCss).toMatch(
-        new RegExp(`--_koma-chart-${n}:\\s*var\\(\\s*--koma-chart-${n},`, 'u'),
+      // The theme's own colour wins; the Okabe–Ito colour is only its fallback.
+      expect(slideCss).toContain(
+        `--_koma-chart-${n}: var(--koma-chart-${n}, #${CHART_PALETTE[n - 1]?.toLowerCase()});`,
       )
     }
-    expect(slideCss).toContain('--_koma-chart-1: var(--koma-chart-1, var(--koma-primary));')
-    expect(slideCss).toContain(
-      '--_koma-chart-2: var(--koma-chart-2, var(--koma-secondary, var(--koma-primary)));',
-    )
-    expect(slideCss).toContain(
-      'color-mix(in srgb, var(--koma-primary) 65%, var(--koma-background, #fff))',
-    )
-    expect(slideCss).toContain(
-      'color-mix(in srgb, var(--koma-secondary, var(--koma-primary)) 65%, var(--koma-background, #fff))',
-    )
-    expect(chartCss).toContain('var(--koma-chart-1, var(--koma-secondary, var(--koma-primary)))')
+    expect(CHART_PALETTE).toEqual(['0072B2', 'D55E00', '009E73', 'E69F00', 'CC79A7', '56B4E9'])
+    // A single series' points take series one's colour like its bars and lines.
+    expect(chartCss).toMatch(/\.chart-fill, \.chart-swatch\) \{\s*fill: var\(--chart-colour\);/u)
+    expect(chartCss).not.toMatch(/data-series-count="1"/u)
+    // Official themes leave the chart colours to the defaults.
+    for (const [name, source] of Object.entries(OFFICIAL_THEMES))
+      expect(source, name).not.toMatch(/--koma-chart-\d\s*:/u)
   })
 
   it('THM-001, THM-008, THM-026, THM-028: uses Phase 2 secondary bar/mark, 6% primary tint, and terracotta secondary in official themes', () => {

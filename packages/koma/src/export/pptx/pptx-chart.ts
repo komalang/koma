@@ -169,11 +169,20 @@ export function addChart(pptx: PptxGenJS, slide: PptxGenJS.Slide, picture: Chart
 
 /**
  * A chart part as PowerPoint reads it without repair (CHT-004): a missing value has no point
- * rather than an empty one, and a chart whose series are smooth is a smooth scatter (the library
- * writes every scatter chart with marks between straight lines).
+ * rather than an empty one, ticks point inward on each value axis and a category axis has none
+ * as on the page (CHT-003; the library's types cannot name `in`), and a chart whose series are
+ * smooth is a smooth scatter (the library writes every scatter chart with marks between straight
+ * lines).
  */
 export function chartPartAsDrawn(xml: string): string {
-  const points = xml.replace(/<c:pt idx="\d+"><c:v><\/c:v><\/c:pt>/g, '')
+  const points = xml
+    .replace(/<c:pt idx="\d+"><c:v><\/c:v><\/c:pt>/g, '')
+    .replace(/<c:(valAx|catAx)>[\s\S]*?<\/c:\1>/g, (axis, kind: string) =>
+      axis.replace(
+        /<c:majorTickMark val="[a-z]+"\/>/,
+        `<c:majorTickMark val="${kind === 'valAx' ? 'in' : 'none'}"/>`,
+      ),
+    )
   if (!points.includes('<c:scatterChart>') || !points.includes('<c:smooth val="1"/>')) return points
   return points.replace(
     '<c:scatterStyle val="lineMarker"/>',

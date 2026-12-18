@@ -122,8 +122,8 @@
 
   - Use the in-house curve renderer in `packages/koma/src/render/` and the formula parser in `packages/koma/src/core/lang/semantics/charts/formula.ts`. Keep data parsing and axis calculation in DOM-free `core/`. The renderer uses no external chart library. Measure before adding lazy loading. See [language revisions](../adr/koma-language-revisions.md).
   - Sample function series at about one point per pixel of width, from 2 to 2,000 points, and break the line at missing values.
-  - Use theme series colors `--koma-chart-1` through `--koma-chart-6` in order. If omitted, derive them from `--koma-accent` at different lightness values. Axes and ticks use thin text-colored lines. Labels use the theme's body face at a smaller size. These are theme variables under UI-004.
-  - Test: Rendering checks axis, tick and legend placement and color variables. E2E checks parity across canvas, presentation, HTML and PDF and retains slide colors in dark app appearance.
+  - Use theme series colors `--koma-chart-1` through `--koma-chart-6` in order. If omitted, use the Okabe–Ito colourblind-safe palette (THM-026). Axes and ticks use crisp text-colored lines in a publication style: numeric x–y charts (functions, scatter and numeric lines) are boxed by four spines with inward ticks on every side, and categorical charts (bars and categorical lines) keep a left and bottom spine with inward ticks on the value axis only. Series are drawn under the axes; bars are cut at the plot area, while lines and points may bleed about a point's width past it so a curve along an end is not cut in half. Tick labels use tabular figures and a true minus sign (U+2212). Labels use the theme's body face at a smaller size. These are theme variables under UI-004.
+  - Test: Rendering checks axis, tick and legend placement, the boxed and L-shaped frames, inward ticks, the minus sign and color variables. E2E checks parity across canvas, presentation, HTML and PDF and retains slide colors in dark app appearance.
 
   Principle: Style all series through shared color variables and rendering rules.
 
@@ -131,27 +131,32 @@
 
   **Details**
 
-  - Place each chart part (`ppt/charts/chartN.xml`) at the same coordinates and dimensions. Use vertical `c:barChart` for bars, `c:lineChart` for categorical lines, `c:scatterChart` for numeric lines or scatter, and `c:pieChart` for pies. Copy explicit axis bounds, titles, legend position, and series names and colors.
+  - Place each chart part (`ppt/charts/chartN.xml`) at the same coordinates and dimensions. Use vertical `c:barChart` for bars, `c:lineChart` for categorical lines, `c:scatterChart` for numeric lines or scatter, and `c:pieChart` for pies. Copy explicit axis bounds, titles, legend position, and series names and colors. Major tick marks point inward (`c:majorTickMark val="in"`) on value axes, and a category axis has none, as on the page (CHT-003).
   - Use 201 samples per function for a smooth scatter series (`c:scatterStyle val="smoothMarker"`) with no visible markers. Leave missing values blank.
   - Embed a small `.xlsx` workbook with the same data under `ppt/embeddings/` so Edit Data can modify it.
   - PowerPoint opens the export without requesting repair (EXP-002).
-  - Test: Check XML chart parts, bounds, smooth scatter and workbook references. E2E checks the exported file can be read again.
+  - Test: Check XML chart parts, bounds, inward tick marks, smooth scatter and workbook references. E2E checks the exported file can be read again.
   - Principle: Map a chart to the native chart format when the target supports editable chart data.
 
 - **CHT-005 (agreed)** Insert a chart type with sample data from the toolbar's Chart action.
 
   **Details**
 
-  - Place Chart beside Table in the Insert group (INS-001), as in Keynote. The menu shows current-theme previews and names for Bar, Line, Pie, Scatter, and Function.
+  - Place Chart beside Table in the Insert group (INS-001), as in Keynote. The menu shows current-theme previews and names for Bar, Line, Pie, Scatter, and Function, three to a row like the Shape and Table galleries.
 
     ```text
-    ┌ Chart ────────────────────────────────────┐
-    │ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ │
-    │ │ ▇ ▅  │ │  ╱╲_ │ │ ◔    │ │ · :· │ │ ∿∿   │ │
-    │ │▇▇▅▃  │ │ ╱    │ │      │ │ :·   │ │      │ │
-    │ └──────┘ └──────┘ └──────┘ └──────┘ └──────┘ │
-    │   Bar      Line      Pie     Scatter  Function │
-    └───────────────────────────────────────────┘
+    ┌ Chart ─────────────────────┐
+    │ ┌──────┐ ┌──────┐ ┌──────┐ │
+    │ │ ▇ ▅  │ │  ╱╲_ │ │ ◔    │ │
+    │ │▇▇▅▃  │ │ ╱    │ │      │ │
+    │ └──────┘ └──────┘ └──────┘ │
+    │   Bar      Line      Pie   │
+    │ ┌──────┐ ┌──────┐          │
+    │ │ · :· │ │ ∿∿   │          │
+    │ │ :·   │ │      │          │
+    │ └──────┘ └──────┘          │
+    │ Scatter  Function          │
+    └────────────────────────────┘
     ```
 
   - Selecting one writes and selects a centered `[chart:]` with explicit position and size and fictional sample data with three categories and two series. A function uses `f="sin(x)" domain=(0, 2 * pi)`. One Undo restores the prior state. Follow INS-002 during text input and localize sample labels like other insertion defaults.

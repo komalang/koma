@@ -9,7 +9,7 @@
 import type { HighlighterCore } from 'shiki/core'
 import type { Document } from '../../core/model/deck'
 import { escapeHtml } from '../html'
-import { komaCodeLines } from '../koma/koma-code'
+import { type CodeToken, komaCodeLines, komaCodeTokens } from '../koma/koma-code'
 import { fencesOf } from './fence'
 
 const THEME = 'github-light'
@@ -93,6 +93,29 @@ export function highlightLines(code: string, language: string): string[] | null 
       .join(''),
   )
 }
+
+/**
+ * The coloured runs of `code`, with offsets in it, or null when the language is not loaded: what
+ * `highlightLines` draws, for an editor that colours the code as the slide does (BOX-001).
+ */
+export function codeTokens(code: string, language: string): CodeToken[] | null {
+  if (language === 'koma') return komaCodeTokens(code)
+  if (!ready || !language || !ready.getLoadedLanguages().includes(language)) return null
+  const { tokens } = ready.codeToTokens(code, { lang: language, theme: THEME })
+  return tokens.flat().flatMap((token) =>
+    token.color && token.content
+      ? [
+          {
+            from: token.offset,
+            to: token.offset + token.content.length,
+            style: `color:${token.color}`,
+          },
+        ]
+      : [],
+  )
+}
+
+export type { CodeToken }
 
 /** Coloured HTML for the inside of `<code>`, or null when the language is not loaded. */
 export const highlight = (code: string, language: string): string | null =>

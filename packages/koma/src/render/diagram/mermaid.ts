@@ -10,7 +10,9 @@ let mermaid: Promise<Mermaid> | undefined
 
 /**
  * Mermaid in its strictest setting: no scripts, no click actions, labels as
- * SVG text (DGM-003). Its colours and type are the slide theme's (DGM-004).
+ * SVG text (DGM-003). Its colours and type are the slide theme's (DGM-004):
+ * in the classic look, without the `neo` look's drop shadows and gradient
+ * borders, every line is one solid colour and one width.
  */
 function loadMermaid(): Promise<Mermaid> {
   mermaid ??= import('mermaid').then(({ default: library }) => {
@@ -21,6 +23,7 @@ function loadMermaid(): Promise<Mermaid> {
       htmlLabels: false,
       suppressErrorRendering: true,
       theme: 'base',
+      look: 'classic',
       themeVariables: {
         background: theme.background,
         fontFamily: theme.font,
@@ -29,9 +32,22 @@ function loadMermaid(): Promise<Mermaid> {
         primaryBorderColor: theme.color,
         secondaryColor: theme.fill,
         tertiaryColor: theme.background,
+        tertiaryBorderColor: theme.color,
         lineColor: theme.color,
         textColor: theme.color,
+        nodeBorder: theme.color,
+        useGradient: false,
+        strokeWidth: LINE_WIDTH,
+        clusterBkg: theme.background,
+        clusterBorder: theme.color,
+        edgeLabelBackground: theme.background,
       },
+      // An edge's label sits on the slide's background, not half over its line,
+      // and a sequence diagram's half arrowheads, drawn black, take the lines' colour.
+      themeCSS: [
+        '.edgeLabel rect { opacity: 1; }',
+        `[id$="ArrowHead"] path[stroke="black"] { stroke: ${theme.color}; }`,
+      ].join('\n'),
     })
     return library
   })
@@ -68,6 +84,9 @@ export async function drawMermaid(source: string, id: string): Promise<string> {
   const { svg } = await library.render(id, source)
   return inEms(withInlineStyles(svg), MERMAID_TYPE)
 }
+
+/** The width, in Mermaid's pixels, of a node's border and of an edge alike. */
+const LINE_WIDTH = 1.5
 
 /** The size of Mermaid's text, in pixels, that it lays a diagram out for. */
 const MERMAID_TYPE = 16

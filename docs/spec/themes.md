@@ -169,7 +169,7 @@ A theme `.koma` and a `.koma` template for documents, with content and pages, se
   - Test: Individual and browser (overwriting by the default color and theme of the page number, corresponding output path. The last 1 character of Japanese should not be left, narrow frame and 8 character threshold, phrase breaks drawn where `auto-phrase` is missing, sentence of the table cell, alignment of the title line, equations and punctuation marks in the row and the sentence immediately before it, numbers and units, overwriting by the theme and material's CSS).
   - Principle: 4 (one method for one thing). The way to change the appearance should be limited to selectors and normal CSS declarations, and only the public variables THM-022.
 
-  Principle: 1 (standard first). Use CSS variables, including `--koma-*` chart-series variables with a default derived from `--koma-accent`.
+  Principle: 1 (standard first). Use CSS variables, including `--koma-*` chart-series variables with the Okabe–Ito palette as their default (THM-026).
 
 - **THM-022 (agreed)** The CSS variables a theme or a document may set are the public ones listed here; every other look is written as ordinary CSS.
 
@@ -464,9 +464,9 @@ These rendering rules leave file contents unchanged. Formatting, copying, and se
 
 - **THM-026 (agreed)** Themes use `--koma-primary` and `--koma-secondary` as colour roles for built-in styles.
 
-  - Primary is the document's principal colour. Default uses `#24557a`, Talk `#0f6b63`, and Report `#3b4754`. It appears in `[text]{.primary}` (THM-029), the ordinary page `subtitle`, section `label`, `fill` boxes, `.chip` backgrounds, the table `accent` class (TBL-009), shapes and lines using `.primary`, tint (THM-028), and chart series one.
-  - Secondary is `#c86d4a` in all three official themes. It colours the left line of `bar` and its 8% background, as well as highlight `==…==` or `.mark`. Highlights mix 50% secondary into the page background using `color-mix(in srgb, var(--koma-secondary, var(--koma-primary)) 50%, var(--koma-background, #fff))`. Secondary also applies to `.secondary` shapes and lines, chart series two, and the markers of single-series charts. If secondary is absent, use primary.
-  - With no explicit `--koma-chart-1` to `--koma-chart-6`, series one and two use the role colours. Series three through six alternate the two colours at lighter 35% and 60% mixes with the page background.
+  - Primary is the document's principal colour. Default uses `#24557a`, Talk `#0f6b63`, and Report `#3b4754`. It appears in `[text]{.primary}` (THM-029), the ordinary page `subtitle`, section `label`, `fill` boxes, `.chip` backgrounds, the table `accent` class (TBL-009), shapes and lines using `.primary`, and tint (THM-028).
+  - Secondary is `#c86d4a` in all three official themes. It colours the left line of `bar` and its 8% background, as well as highlight `==…==` or `.mark`. Highlights mix 50% secondary into the page background using `color-mix(in srgb, var(--koma-secondary, var(--koma-primary)) 50%, var(--koma-background, #fff))`. Secondary also applies to `.secondary` shapes and lines. If secondary is absent, use primary.
+  - Chart series do not take the roles. With no explicit `--koma-chart-1` to `--koma-chart-6`, series one to six use the Okabe–Ito colourblind-safe palette in order: `#0072b2` blue, `#d55e00` vermilion, `#009e73` bluish green, `#e69f00` orange, `#cc79a7` reddish purple, `#56b4e9` sky blue. A theme or document `--koma-chart-n` replaces series n alone, and a single series' points take series one's colour like its bars and lines. PowerPoint export uses the same sequence (EXP-008, CHT-004).
 
   - Test: Unit (the role of reading of the embedded rules, fallback without specifying secondary colors, graph default series, 50% mixture of bands), e2e (drawing with 3 themes and PowerPoint coloring).
   - Principle: 1 (standard comes first) / 6 (the name describes the value). Align it with the role name (primary/secondary) and avoid confusion with the character emphasis (`em`) or HTML's `mark`.

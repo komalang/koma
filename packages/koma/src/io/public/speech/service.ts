@@ -10,6 +10,7 @@ import {
   type SpeechRequest,
   type SpeechSettings,
 } from './contracts'
+import { speechOptions } from './discovery'
 import { SpeechRefusal, speak } from './providers'
 import {
   atomicSpeechFile,
@@ -187,6 +188,8 @@ export async function runSpeech(
     const data = await speak(parts, settings, signal)
     return { seconds: data ? wavSeconds(data) : 0, wav: data?.toString('base64') ?? '' }
   }
+  if (request.operation === 'options')
+    return speechOptions(request.provider, request.baseUrl, signal)
   if (request.operation === 'cache-size') return speechCacheSize(cache)
   if (request.operation === 'clear-cache') return clearSpeechCache(cache)
   const settings = await readSpeechSettings(config)

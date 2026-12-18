@@ -1,3 +1,4 @@
+import { CHART_PALETTE } from '../../core/lang/css/chart-palette'
 import { WHITE } from '../../core/lang/css/role-colours'
 import { escapeHtml } from '../../render/html'
 import { paletteReader } from '../../render/styles/role-colours'
@@ -53,7 +54,7 @@ export function measurePalette(page: HTMLElement, name: string): PptxPalette | u
       tint,
       primary,
       secondary,
-      ...[3, 4, 5, 6].map((n) => hex(token(`--_koma-chart-${n}`), n % 2 ? primary : secondary)),
+      ...[3, 4, 5, 6].map((n) => hex(token(`--_koma-chart-${n}`), CHART_PALETTE[n - 1] ?? primary)),
       primary,
       primary,
     ],

@@ -28,7 +28,7 @@ function pictureOf(source: string): ChartPicture {
     kind: 'chart',
     spec,
     ...(compiled ? { programs: compiled.programs } : {}),
-    colours: ['#2d287f', '#8f8cc0', '#14123a'],
+    colours: ['#0072b2', '#d55e00', '#009e73'],
     textColour: '#16161d',
     fontSize: 20,
     x: 100,
@@ -81,8 +81,8 @@ describe('CHT-004: a chart in PowerPoint', () => {
     expect(chart).toContain('Time (s)')
     expect(chart).toContain('Room')
     expect(chart).toContain('500 Hz')
-    expect(chart).toContain('2D287F')
-    expect(chart).toContain('8F8CC0')
+    expect(chart).toContain('0072B2')
+    expect(chart).toContain('D55E00')
     // The missing value is no point at all.
     expect(chart).not.toContain('<c:v></c:v>')
     expect(slideXml).toContain('<c:chart ')
@@ -120,6 +120,19 @@ describe('CHT-004: a chart in PowerPoint', () => {
     expect(scatter).toContain('<c:scatterChart>')
     expect(scatter).toContain('<c:scatterStyle val="lineMarker"/>')
     expect(scatter).toContain('<c:max val="10"/>')
+  })
+
+  it('CHT-004: ticks point inward as on the page; a category axis has none', async () => {
+    const bars = (await exported(BARS)).chart
+    expect(bars.match(/<c:majorTickMark val="[a-z]+"\/>/g)).toEqual([
+      '<c:majorTickMark val="none"/>',
+      '<c:majorTickMark val="in"/>',
+    ])
+    const scatter = (await exported('[chart x=0px y=0px w=900px:\n  t,v\n  0,1\n  5,2\n]\n')).chart
+    expect(scatter.match(/<c:majorTickMark val="[a-z]+"\/>/g)).toEqual([
+      '<c:majorTickMark val="in"/>',
+      '<c:majorTickMark val="in"/>',
+    ])
   })
 
   it('CHT-004: a pie is c:pieChart', async () => {

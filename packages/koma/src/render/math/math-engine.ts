@@ -33,8 +33,14 @@ export interface MathProfile {
   readonly options: string
 }
 
+/** Who asks for a drawing; a drawing nobody still wants is not started (PRS-002). */
+export interface MathDrawOptions {
+  /** Whether the view asking still wants it; unset always does. */
+  readonly current?: (() => boolean) | undefined
+}
+
 export interface MathRenderer {
-  (request: MathRequest): Promise<MathDrawing>
+  (request: MathRequest, options?: MathDrawOptions): Promise<MathDrawing>
   readonly profile: MathProfile
   /**
    * The drawing already made for `request`, without waiting, so a view can show it in the frame

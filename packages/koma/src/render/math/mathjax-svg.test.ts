@@ -184,3 +184,43 @@ it('RND-003: words in \\text{…} that the math font lacks are drawn in the font
   // Each Japanese character takes a full em, as it does in the text around.
   expect(result.ratio).toBeGreaterThan(3)
 })
+
+it('RND-003 PRS-002: repeated formulas keep no tag class and still isolate macros, tag forms and looks', async () => {
+  const { TagsFactory } = await import('@mathjax/src/js/input/tex/Tags.js')
+  const formed = await mathJaxSvgEngine.render({
+    tex: '\\newtagform{brackets}[]{[}{]}\\usetagform{brackets}\\newcommand{\\mine}{y}\\mine\\tag{1}',
+    display: true,
+  })
+  expect(formed.error).toBeUndefined()
+  for (let index = 0; index < 120; index += 1) {
+    const result = await mathJaxSvgEngine.render({ tex: `a_{${index}} + b`, display: false })
+    expect(result.error).toBeUndefined()
+  }
+  // mathtools names one tag class per input; none is kept once its input has been built.
+  for (let id = 1; id < 2000; id += 1)
+    expect(TagsFactory.create(`MathtoolsTags-${id}`)).not.toHaveProperty('mtFormats')
+  expect(TagsFactory.getDefault()).not.toHaveProperty('mtFormats')
+  // The tag form and the macro stayed in the formula that made them.
+  const used = await mathJaxSvgEngine.render({
+    tex: '\\usetagform{brackets}x\\tag{1}',
+    display: true,
+  })
+  expect(used.error).toContain('Undefined tag form')
+  expect((await mathJaxSvgEngine.render({ tex: '\\mine', display: false })).error).toContain(
+    'Undefined control sequence',
+  )
+  await expect(mathJaxSvgEngine.render({ tex: '\\label{eq:a}x', display: true })).rejects.toThrow(
+    'references',
+  )
+  // Each formula's look is its own.
+  const regular = await mathJaxSvgEngine.render({ tex: '\\text{w}', display: false })
+  const bold = await mathJaxSvgEngine.render({
+    tex: '\\text{w}',
+    display: false,
+    look: { bold: true, face: 'serif' },
+  })
+  expect(bold.markup).not.toBe(regular.markup)
+  expect((await mathJaxSvgEngine.render({ tex: '\\text{w}', display: false })).markup).toBe(
+    regular.markup,
+  )
+})

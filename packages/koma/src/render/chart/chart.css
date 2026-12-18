@@ -1,8 +1,8 @@
 /*
  * A chart's drawing (CHT-003), loaded with it (`chart-draw.ts`): its text in the body's face,
- * smaller than the body; axes and ticks thin lines of the text's colour; each series a colour of
- * the theme, `--koma-chart-1` to `-6` in turn, made from the accent by its lightness where the
- * theme writes none (UI-004). Where a chart sits and how large it is stays in slide.css.
+ * smaller than the body, its figures of one width; axes a crisp frame of the text's colour with
+ * inward ticks, drawn over the series; each series a colour of the theme, `--koma-chart-1` to
+ * `-6` in turn, the Okabe–Ito palette where the theme writes none (UI-004). Where a chart sits and how large it is stays in slide.css.
  */
 .slide .koma-chart-svg {
   display: block;
@@ -15,12 +15,21 @@
   fill: currentColor;
   font-family: inherit;
   font-size: 1em;
+  font-variant-numeric: tabular-nums;
 }
 
 .slide .koma-chart-svg .chart-axis {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5px;
+  stroke-width: 2.5px;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+/* Inward ticks start flush on their spine and stop at their length. */
+.slide .koma-chart-svg .chart-axis.chart-tick {
+  stroke-width: 2px;
+  stroke-linecap: butt;
 }
 
 .slide .koma-chart-svg [data-series="1"] {
@@ -45,10 +54,6 @@
 .slide .koma-chart-svg :is(.chart-fill, .chart-swatch) {
   fill: var(--chart-colour);
   stroke: none;
-}
-
-.slide .koma-chart-svg[data-series-count="1"] .chart-point {
-  fill: var(--koma-chart-1, var(--koma-secondary, var(--koma-primary)));
 }
 
 .slide .koma-chart-svg .chart-slice {

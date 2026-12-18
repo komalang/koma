@@ -38,7 +38,7 @@
 }
 
 .slide :is(.box, .koma).shape.outline {
-  border-width: calc(2 * var(--koma-shape-line));
+  border-width: calc(2 * var(--koma-shape-border));
 }
 
 .slide :is(.box, .koma).shape.bar {
@@ -258,32 +258,20 @@
   text-decoration-line: underline;
 }
 
-/* Chart series default to primary, secondary, then alternating 35%/60% paper tints (THM-026). */
+/* Chart series default to the Okabe–Ito palette (`chart-palette.ts`) under the theme's own (THM-026). */
 .slide {
-  --_koma-chart-1: var(--koma-chart-1, var(--koma-primary));
-  --_koma-chart-2: var(--koma-chart-2, var(--koma-secondary, var(--koma-primary)));
-  --_koma-chart-3: var(
-    --koma-chart-3,
-    color-mix(in srgb, var(--koma-primary) 65%, var(--koma-background, #fff))
-  );
-  --_koma-chart-4: var(
-    --koma-chart-4,
-    color-mix(in srgb, var(--koma-secondary, var(--koma-primary)) 65%, var(--koma-background, #fff))
-  );
-  --_koma-chart-5: var(
-    --koma-chart-5,
-    color-mix(in srgb, var(--koma-primary) 40%, var(--koma-background, #fff))
-  );
-  --_koma-chart-6: var(
-    --koma-chart-6,
-    color-mix(in srgb, var(--koma-secondary, var(--koma-primary)) 40%, var(--koma-background, #fff))
-  );
+  --_koma-chart-1: var(--koma-chart-1, #0072b2);
+  --_koma-chart-2: var(--koma-chart-2, #d55e00);
+  --_koma-chart-3: var(--koma-chart-3, #009e73);
+  --_koma-chart-4: var(--koma-chart-4, #e69f00);
+  --_koma-chart-5: var(--koma-chart-5, #cc79a7);
+  --_koma-chart-6: var(--koma-chart-6, #56b4e9);
 }
 
 /*
  * A chart (CHT-003): its text in the body's face, smaller than the body; axes and ticks thin
  * lines of the text's colour; each series a colour of the theme, `--koma-chart-1` to `-6` in
- * turn, made from the accent by its lightness where the theme writes none (UI-004).
+ * turn, the Okabe–Ito palette where the theme writes none (UI-004).
  */
 .slide .koma[data-tag="chart"] {
   min-width: 0;

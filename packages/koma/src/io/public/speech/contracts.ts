@@ -17,6 +17,21 @@ export const DEFAULT_SPEECH_SETTINGS: SpeechSettings = {
   voice: '',
 }
 
+/** One voice a provider offers: a macOS voice, a VOICEVOX style or an OpenAI-compatible voice (SET-006). */
+export interface SpeechVoice {
+  /** The value kept as `SpeechSettings.voice`: the voice name, or a VOICEVOX style ID. */
+  id: string
+  name: string
+  /** The voice's locale such as `ja_JP`, or the VOICEVOX style name. */
+  detail?: string
+}
+
+/** What a provider offers, read from macOS or the loopback server (SET-006). */
+export interface SpeechOptions {
+  voices: SpeechVoice[]
+  models: string[]
+}
+
 export interface SpeechMeasurement {
   key: string
   seconds: number
@@ -50,6 +65,7 @@ export type SpeechRequest =
   | { operation: 'measure'; pages: SpeechPart[][] /** Replace the audio kept. */; fresh?: boolean }
   | { operation: 'cached'; parts: SpeechPart[] }
   | { operation: 'test'; text: string; settings: SpeechSettings }
+  | { operation: 'options'; provider: SpeechSettings['provider']; baseUrl: string }
   | { operation: 'cache-size' }
   | { operation: 'clear-cache' }
 

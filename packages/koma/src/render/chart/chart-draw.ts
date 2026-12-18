@@ -1,7 +1,7 @@
 /**
  * Charts drawn as SVG (CHT-003), loaded only when a deck has one (`chart.ts`): axes, ticks, legend and series, laid out for the size the chart
  * is drawn at and the size of its text. Their look is the theme's: series take
- * `--koma-chart-1` to `--koma-chart-6` in turn (made from `--koma-accent` where a theme writes
+ * `--koma-chart-1` to `--koma-chart-6` in turn (the Okabe–Ito palette where a theme writes
  * none), axes and text the colour of the text around them (slide.css). The page draws each chart
  * again once it is laid out (`drawCharts`), as it draws curves, so a chart inside another element
  * or resized is drawn for its size, and a chart of formulas through about a point a pixel across.
@@ -35,6 +35,8 @@ const r1 = (n: number) => (Number.isFinite(n) ? Math.round(n * 10) / 10 : 0)
 /** About how wide a text is, in its own size: the page draws it again once it is styled. */
 const widthOf = (text: string, size: number) =>
   [...text].reduce((sum, c) => sum + (/[　-鿿＀-￯]/.test(c) ? 1 : 0.58), 0) * size
+/** A tick label as type sets it: its minus signs true minus signs (U+2212), not hyphens. */
+const minus = (text: string) => text.replace(/-/g, '\u2212')
 const label = (x: number, y: number, text: string, anchor: string, extra = '') =>
   `<text x="${r1(x)}" y="${r1(y)}" text-anchor="${anchor}"${extra}>${escapeHtml(text)}</text>`
 
@@ -189,21 +191,42 @@ export function chartSvg(
         return area.left + share(x, v) * (area.right - area.left)
       }
     : (index: number) => area.left + band * (index + 0.5)
-  const tick = size * 0.3
-  let axes = `<path class="chart-axis" d="M${r1(area.left)},${r1(area.top)}V${r1(area.bottom)}H${r1(area.right)}"/>`
+  // Publication-style axes (CHT-003): ticks point inward; numeric x–y plots are boxed with ticks
+  // mirrored on the top and right, categorical ones keep an L of two spines.
+  const tick = size * 0.32
+  const boxed = spec.x !== undefined
+  const [L, T, R, B] = [area.left, area.top, area.right, area.bottom].map(r1) as [
+    number,
+    number,
+    number,
+    number,
+  ]
+  let axes = boxed
+    ? `<path class="chart-axis" data-frame="box" d="M${L},${T}H${R}V${B}H${L}Z"/>`
+    : `<path class="chart-axis" data-frame="l" d="M${L},${T}V${B}H${R}"/>`
+  const tickPath = (d: string) => `<path class="chart-axis chart-tick" d="${d}"/>`
+  // A tick on a spine that crosses its own adds nothing but a doubled stroke at the corner.
+  const onSpine = (at: number, ends: readonly number[]) =>
+    ends.some((end) => Math.abs(at - end) < 0.5)
   let text = ''
   for (const [i, t] of y.ticks.entries()) {
-    const at = yAt(t)
-    axes += `<path class="chart-axis chart-tick" d="M${r1(area.left - tick)},${r1(at)}H${r1(area.left)}"/>`
-    text += label(area.left - size * 0.5, at + size * 0.35, yLabels[i] ?? '', 'end')
+    const at = r1(yAt(t))
+    if (!onSpine(at, boxed ? [T, B] : [B])) {
+      axes += tickPath(`M${L},${at}H${r1(area.left + tick)}`)
+      if (boxed) axes += tickPath(`M${R},${at}H${r1(area.right - tick)}`)
+    }
+    text += label(area.left - size * 0.35, at + size * 0.35, minus(yLabels[i] ?? ''), 'end')
   }
-  const xLabelY = area.bottom + size * 1.25
+  const xLabelY = area.bottom + size * 1.15
   if (spec.x) {
     const x = spec.x
     for (const t of x.ticks) {
-      const at = xAt(t)
-      axes += `<path class="chart-axis chart-tick" d="M${r1(at)},${r1(area.bottom)}V${r1(area.bottom + tick)}"/>`
-      text += label(at, xLabelY, tickText(t, x.step), 'middle')
+      const at = r1(xAt(t))
+      if (!onSpine(at, [L, R])) {
+        axes += tickPath(`M${at},${B}V${r1(area.bottom - tick)}`)
+        axes += tickPath(`M${at},${T}V${r1(area.top + tick)}`)
+      }
+      text += label(at, xLabelY, minus(tickText(t, x.step)), 'middle')
     }
   } else {
     // Labels too wide for their items are shown every few, so none is drawn over the next.
@@ -257,8 +280,11 @@ export function chartSvg(
     }
   }
   // What lies past the axes' ends is cut off, as a range written narrower than the data asks.
+  // Bars stop at the frame; lines and points bleed past it by about a point's width, so a curve
+  // along an end is not cut in half there. The frame is drawn over them.
   const id = `chart-clip-${++clips}`
-  const clipPath = `<clipPath id="${id}"><rect x="${r1(area.left - size * 0.3)}" y="${r1(area.top - size * 0.3)}" width="${r1(area.right - area.left + size * 0.6)}" height="${r1(area.bottom - area.top + size * 0.6)}"/></clipPath>`
+  const bleed = spec.type === 'bar' ? 0 : size * 0.3
+  const clipPath = `<clipPath id="${id}"><rect x="${r1(area.left - bleed)}" y="${r1(area.top - bleed)}" width="${r1(area.right - area.left + bleed * 2)}" height="${r1(area.bottom - area.top + bleed * 2)}"/></clipPath>`
   return `${open}<defs>${clipPath}</defs><g class="chart-marks" clip-path="url(#${id})">${marks}</g>${axes}${text}${legend}</svg>`
 }
 

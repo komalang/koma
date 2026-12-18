@@ -32,6 +32,7 @@ it('DGM-004 UI-004: Mermaid uses resolved slide styles when authored rules overr
     expect.objectContaining({
       securityLevel: 'strict',
       htmlLabels: false,
+      look: 'classic',
       themeVariables: expect.objectContaining({
         background: 'rgb(255, 255, 255)',
         fontFamily: 'SlideFont',
@@ -40,6 +41,11 @@ it('DGM-004 UI-004: Mermaid uses resolved slide styles when authored rules overr
         primaryBorderColor: 'rgb(23, 33, 45)',
         lineColor: 'rgb(23, 33, 45)',
         textColor: 'rgb(23, 33, 45)',
+        nodeBorder: 'rgb(23, 33, 45)',
+        useGradient: false,
+        clusterBkg: 'rgb(255, 255, 255)',
+        clusterBorder: 'rgb(23, 33, 45)',
+        edgeLabelBackground: 'rgb(255, 255, 255)',
       }),
     }),
   )
