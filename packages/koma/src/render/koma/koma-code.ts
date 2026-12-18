@@ -96,28 +96,49 @@ function lookOf(className: string): string {
   return [...looks.values()].join(';')
 }
 
-/** Koma text's coloured HTML, one string per line, as a slide's code block draws it. */
-export function komaCodeLines(code: string): string[] {
+/** A coloured run of code: its offsets in the code and its inline CSS. */
+export interface CodeToken {
+  from: number
+  to: number
+  style: string
+}
+
+/** Koma text's coloured runs, in order and not overlapping, as a slide's code block draws them. */
+export function komaCodeTokens(code: string): CodeToken[] {
   const css = cssBodies(code)
   const styles: SourceStyle[] = [
     ...outside(tagStyles(colorStyleTokens(code, tokenize(code))), css.ranges),
     ...css.styles,
   ].sort((a, b) => a.from - b.from)
+  const tokens: CodeToken[] = []
+  let at = 0
+  for (const style of styles) {
+    const from = Math.max(style.from, at)
+    if (style.to <= from) continue
+    const look = lookOf(style.className)
+    if (!look) continue
+    tokens.push({ from, to: style.to, style: look })
+    at = style.to
+  }
+  return tokens
+}
+
+/** Koma text's coloured HTML, one string per line, as a slide's code block draws it. */
+export function komaCodeLines(code: string): string[] {
+  const tokens = komaCodeTokens(code)
   const lines: string[] = []
   let start = 0
   for (const text of code.split('\n')) {
     const end = start + text.length
     let html = ''
     let at = start
-    for (const style of styles) {
-      // A style crossing a line, as a note or a block of code can, is drawn on each of its lines.
-      const from = Math.max(style.from, at)
-      const to = Math.min(style.to, end)
+    for (const token of tokens) {
+      // A run crossing a line, as a note or a block of code can, is drawn on each of its lines.
+      const from = Math.max(token.from, at)
+      const to = Math.min(token.to, end)
       if (to <= from) continue
-      const look = lookOf(style.className)
-      if (!look) continue
       html += escapeHtml(code.slice(at, from))
-      html += `<span style="${look}">${escapeHtml(code.slice(from, to))}</span>`
+      html += `<span style="${token.style}">${escapeHtml(code.slice(from, to))}</span>`
       at = to
     }
     lines.push(html + escapeHtml(code.slice(at, end)))

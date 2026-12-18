@@ -1,6 +1,7 @@
 import { MathJaxMhchemFontExtension } from '@mathjax/mathjax-mhchem-font-extension/js/svg.js'
 import { liteAdaptor } from '@mathjax/src/js/adaptors/liteAdaptor.js'
 import { RegisterHTMLHandler } from '@mathjax/src/js/handlers/html.js'
+import { TagsFactory } from '@mathjax/src/js/input/tex/Tags.js'
 import { TeX } from '@mathjax/src/js/input/tex.js'
 import { mathjax } from '@mathjax/src/js/mathjax.js'
 import type { SvgFontData } from '@mathjax/src/js/output/svg/FontData.js'
@@ -66,6 +67,33 @@ export const packages = [
   'textcomp',
   'textmacros',
 ]
+/**
+ * mathtools registers a new tag class for every TeX input and never removes it; the class holds
+ * that input, its document and its output. The input builds its tags while it is constructed, so
+ * the class is kept only until then. The default tags go back to none, so the next input does not
+ * reach the last formula's either. Formulas stay isolated: each input still has its own tags.
+ */
+type TagsClass = Parameters<typeof TagsFactory.add>[1]
+let building: { name: string; tags: TagsClass } | undefined
+const addTags = TagsFactory.add.bind(TagsFactory)
+const createTags = TagsFactory.create.bind(TagsFactory)
+TagsFactory.add = (name, tags) => {
+  if (/^MathtoolsTags-\d+$/.test(name)) building = { name, tags }
+  else addTags(name, tags)
+}
+TagsFactory.create = (name) =>
+  building && name === building.name ? new building.tags() : createTags(name)
+
+/** A TeX input of its own, so macros, labels and tags of one formula never reach another. */
+function isolatedTeX() {
+  try {
+    return new TeX({ packages })
+  } finally {
+    building = undefined
+    TagsFactory.setDefault('none')
+  }
+}
+
 const elements = new Set([
   'svg',
   'g',
@@ -181,7 +209,7 @@ export function createMathJaxSvgEngine(font: SvgFontData, name: string): MathEng
       // Each formula owns macros, labels and tags; another document cannot inherit them.
       const xHeight = font.params.x_height
       if (!(xHeight > 0 && Number.isFinite(xHeight))) throw new Error('Invalid math font metrics')
-      const input = new TeX({ packages })
+      const input = isolatedTeX()
       if (look) input.postFilters.add(lookFilter(look, mathFace), 0)
       const document = mathjax.document('', {
         InputJax: input,

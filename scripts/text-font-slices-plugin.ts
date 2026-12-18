@@ -36,6 +36,7 @@ export const FIRST_USE_MODULES = [
   // A deck's charts, the chart menu's kinds and what inserts one (CHT-003, CHT-005).
   /\/packages\/koma\/src\/render\/(?:[^/]+\/)?chart-draw\.ts$/,
   /\/src\/app\/properties\/graphics\/ChartPreview\.tsx$/,
+  /\/src\/app\/properties\/tables\/TableChoices\.tsx$/,
   /\/src\/core\/edit\/(?:[^/]+\/)*chart-insert\.ts$/,
   // What the editors load after the first page: completion, bracket pairs, find and replace
   // (SRC-005, SRC-014, SRC-021, THM-008, FMT-027).

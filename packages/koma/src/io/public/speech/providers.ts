@@ -9,7 +9,7 @@ import type { SpeechError, SpeechSettings } from './contracts'
 import { MAX_WAVE_BYTES, speechWave, wavSeconds } from './wave'
 
 const ENGINE_TIMEOUT = 120_000
-const MAX_JSON_BYTES = 2 * 1024 * 1024
+export const MAX_JSON_BYTES = 2 * 1024 * 1024
 
 export class SpeechRefusal extends Error {
   constructor(readonly reason: SpeechError) {
@@ -40,7 +40,7 @@ export function loopbackBase(base: string): URL {
   return url
 }
 
-function endpoint(base: URL, path: string, params?: Record<string, string>) {
+export function endpoint(base: URL, path: string, params?: Record<string, string>) {
   const target = new URL(base)
   const prefix = base.pathname.replace(/\/+$/, '')
   target.pathname = prefix + path
@@ -71,7 +71,7 @@ function engineSignal(cancelled?: AbortSignal) {
   return cancelled ? AbortSignal.any([cancelled, timeout]) : timeout
 }
 
-async function local(
+export async function local(
   url: URL,
   method: 'GET' | 'POST',
   maximum: number,

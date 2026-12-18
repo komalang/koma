@@ -383,15 +383,22 @@
  */
 
 /*
- * Shapes and lines (INS-003 to INS-005): a thin line in the text's colour
- * and no fill unless a class says otherwise: .accent and .muted pick the
- * colour, .tint tints the inside, .dashed and .thick change the line. Text
- * in a shape sits in its middle; a line's text is a label at its middle.
+ * Shapes and lines (INS-003 to INS-005). A line is drawn in the text's colour. A shape is
+ * filled with a light tint of the theme's primary and outlined in a softer primary, both mixed
+ * into the slide's background so they suit a light or a dark theme alike, and its text keeps
+ * the body's colour. A class says otherwise: .accent, .primary, .secondary and .muted pick the
+ * line's colour, .tint, .fill, .bar and .card the inside, .dashed and .thick change the line.
+ * Text in a shape sits in its middle; a line's text is a label at its middle.
  */
-.slide :is(.box, .koma).shape,
 .slide :is(.box, .koma):is(.line, .curve) {
   --shape-color: currentColor;
   --shape-line: var(--koma-shape-line);
+}
+
+.slide :is(.box, .koma).shape {
+  --shape-color: color-mix(in srgb, var(--koma-primary) 55%, var(--koma-background, #fff));
+  --shape-line: var(--koma-shape-border);
+  background: color-mix(in srgb, var(--koma-primary) 10%, var(--koma-background, #fff));
 }
 
 /* Line label (INS-017): horizontal text beside the line, caption size, body text colour, no fill. */
@@ -428,6 +435,11 @@
 
 .slide :is(.box, .koma.shape, .koma.line, .koma.curve).thick {
   --shape-line: calc(2 * var(--koma-shape-line));
+}
+
+/* A thick shape doubles its own outline, not a line's. */
+.slide :is(.box, .koma).shape.thick {
+  --shape-line: calc(2 * var(--koma-shape-border));
 }
 
 /*

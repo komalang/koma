@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import type { MathDrawing, MathEngine } from './math-engine'
-import { createMathRenderer } from './math-renderer'
+import { createMathRenderer, MATH_CACHE_LIMIT, MathCancelledError } from './math-renderer'
 
 const drawing = (text: string): MathDrawing => ({ format: 'svg', markup: text, ratio: 2 })
 
@@ -106,4 +106,36 @@ it('RND-003: drawing many formulas gives clicks and painting a turn in between',
   await all
   expect(drawnBeforeTurn).toBeGreaterThanOrEqual(0)
   expect(drawnBeforeTurn).toBeLessThan(20)
+})
+
+it('PRS-002 RND-003: formulas a view stopped wanting are never drawn; ones still wanted are', async () => {
+  const render = vi.fn(async ({ tex }: { tex: string }) => drawing(tex))
+  const draw = createMathRenderer(async () => ({ id: 'fixed', render }), 64)
+  let live = true
+  const current = () => live
+  const asked = Array.from({ length: 10 }, (_, i) =>
+    draw({ tex: `x_${i}`, display: false }, { current }),
+  )
+  // Another view still wants this one, so it is drawn even though the first view went away.
+  const shared = draw({ tex: 'x_9', display: false })
+  live = false
+  const settled = await Promise.allSettled(asked)
+  expect(render.mock.calls.map(([request]) => request.tex)).toEqual(['x_9'])
+  expect(settled.slice(0, 9).every((result) => result.status === 'rejected')).toBe(true)
+  expect((settled[0] as PromiseRejectedResult).reason).toBeInstanceOf(MathCancelledError)
+  expect((await shared).markup).toBe('x_9')
+  // A cancelled formula is not cached as a failure: asking again draws it.
+  expect((await draw({ tex: 'x_0', display: false })).markup).toBe('x_0')
+  expect(render).toHaveBeenCalledTimes(2)
+})
+
+it('PRS-002 RND-003: the default cache holds a math-heavy deck without evicting it while preparing', async () => {
+  expect(MATH_CACHE_LIMIT).toBeGreaterThanOrEqual(2048)
+  const render = vi.fn(async ({ tex }: { tex: string }) => drawing(tex))
+  const draw = createMathRenderer(async () => ({ id: 'fixed', render }))
+  const deck = Array.from({ length: 600 }, (_, i) => ({ tex: `y_{${i}}`, display: false }))
+  await Promise.all(deck.map((request) => draw(request)))
+  await Promise.all(deck.map((request) => draw(request)))
+  expect(render).toHaveBeenCalledTimes(600)
+  for (const request of deck) expect(draw.peek?.(request)?.markup).toBe(request.tex)
 })
