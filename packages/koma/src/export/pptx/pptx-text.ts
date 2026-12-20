@@ -24,8 +24,12 @@ function numberStyle(counter: string | undefined): string {
   return `${kind === 'roman' ? 'roman' : 'alpha'}${upper === 'upper' ? 'Uc' : 'Lc'}Period`
 }
 
-/** A paragraph cut where its text breaks a line, as a code block's lines, each a paragraph of its own. */
+/** A paragraph cut where its text breaks a line, as a code block's lines, each a paragraph of its own.
+ * A list item keeps its line breaks inside the same paragraph (`softBreakBefore`), so a
+ * continuation line shares its item's single bullet and hanging indent (LANG-011).
+ */
 function linesOf(paragraph: Paragraph): Paragraph[] {
+  if (paragraph.list) return [paragraph]
   const lines: Paragraph[] = [{ ...paragraph, runs: [] }]
   for (const run of paragraph.runs) {
     const [head = '', ...rest] = run.text.split('\n')
@@ -39,6 +43,23 @@ function linesOf(paragraph: Paragraph): Paragraph[] {
         ? line.runs.filter((run) => run.text)
         : [{ text: ' ' }],
   }))
+}
+
+/** Splits a list item's runs on `\n`, marking each segment after a break with `softBreakBefore`. */
+function splitSoftBreaks(runs: Paragraph['runs']) {
+  const out: { run: Paragraph['runs'][number]; softBreak: boolean }[] = []
+  let pendingBreak = false
+  for (const run of runs) {
+    const parts = run.text.split('\n')
+    parts.forEach((text, index) => {
+      if (index > 0) pendingBreak = true
+      if (text) {
+        out.push({ run: { ...run, text }, softBreak: pendingBreak })
+        pendingBreak = false
+      }
+    })
+  }
+  return out.length > 0 ? out : [{ run: { text: ' ' }, softBreak: false }]
 }
 
 /**
@@ -89,13 +110,17 @@ export function textRuns(paragraphs: Paragraph[]) {
   return paragraphs
     .flatMap(linesOf)
     .map(plainNumber)
-    .flatMap((paragraph, p, all) =>
-      paragraph.runs.map((run, r) => ({
+    .flatMap((paragraph, p, all) => {
+      const entries = paragraph.list
+        ? splitSoftBreaks(paragraph.runs)
+        : paragraph.runs.map((run) => ({ run, softBreak: false }))
+      return entries.map(({ run, softBreak }, r) => ({
         text: run.text,
         options: {
           // A reference keeps the size of the text it is in: PowerPoint draws a superscript smaller
           // itself, about as small as the page draws it (LANG-024), as it does in a table cell.
           fontSize: pxToPoints(run.fontSize ?? paragraph.fontSize),
+          ...(softBreak ? { softBreakBefore: true } : {}),
           ...(run.superscript ? { superscript: true } : {}),
           ...(run.subscript ? { subscript: true } : {}),
           bold: run.bold ?? false,
@@ -156,8 +181,8 @@ export function textRuns(paragraphs: Paragraph[]) {
                     : {}),
                 }
               : {}),
-          breakLine: r === paragraph.runs.length - 1 && p < all.length - 1,
+          breakLine: r === entries.length - 1 && p < all.length - 1,
         },
-      })),
-    )
+      }))
+    })
 }

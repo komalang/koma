@@ -70,6 +70,27 @@
 }
 
 /*
+ * WebKit's `text-wrap-style: pretty` solver conflicts with `word-break: keep-all` + `<wbr>` in
+ * the fallback, breaking after opening brackets (行末禁則) and inflating short cells into extra
+ * lines with 2-character orphans (AGE-1548). Keep `auto` in the fallback outside title/subtitle
+ * slots; `lengthenLastLines` still guards Japanese prose orphans and Chromium's native
+ * `auto-phrase` never sets this attribute.
+ */
+:where(
+  .slide:lang(ja)
+    [data-auto-phrase-fallback]:not(
+      [data-short-lines],
+      [data-short-lines] *,
+      [data-slot="title"],
+      [data-slot="title"] *,
+      [data-slot="subtitle"],
+      [data-slot="subtitle"] *
+    )
+) {
+  text-wrap-style: auto;
+}
+
+/*
  * A fullwidth bracket at a line's edge (THM-020). A Japanese page takes the theme's
  * `--koma-ja-text-spacing-trim` (the official themes write `trim-both`), else `normal`; unweighted,
  * so the deck's CSS or an element's `style` sets `text-spacing-trim` over it. The custom property

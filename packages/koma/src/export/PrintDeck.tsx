@@ -12,6 +12,7 @@ import { renderNotes } from '../render/notes'
 import { renderSlide } from '../render/slide'
 import { requireCssImages } from '../render/styles/css-images'
 import { ownSvgIds } from '../render/svg-ids'
+import { requirePhraseBreaks } from '../render/text/auto-phrase-fallback'
 import { requireTextFonts } from '../render/text/text-fonts'
 import { addMathTextLayer } from './math-text-layer'
 import type { ExportProgress } from './progress'
@@ -201,6 +202,7 @@ export function PrintDeck(props: PrintDeckProps) {
         // Paper does not move: an animated picture prints its first frame (LANG-034).
         holdPictures(host, true),
         requireCssImages(host),
+        requirePhraseBreaks(host),
         requireTextFonts(host).then(() => document.fonts.ready),
         requireMath(host, { renderer: mathRenderer, current: () => active }),
       ])

@@ -251,9 +251,7 @@
  * as far in as its list and each list it is nested in, with the item's own gap after its marker.
  * In a slot or laid over a box alike (LYT-005).
  */
-:is(.slide, .box-editor) .cm-line.md-li {
-  display: list-item;
-  list-style: disc outside;
+:is(.slide, .box-editor) .cm-line:is(.md-li, .md-li-cont) {
   margin-inline-start: calc(
     var(--koma-list-indent) *
     (var(--md-depth) + 1) +
@@ -261,6 +259,11 @@
     var(--md-depth)
   );
   padding-inline-start: 0.3em;
+}
+
+:is(.slide, .box-editor) .cm-line.md-li {
+  display: list-item;
+  list-style: disc outside;
 }
 
 /*
