@@ -230,19 +230,48 @@ export function parseBlocks(
       for (;;) {
         const m = i < lines.length ? LIST.exec(lines[i] ?? '') : null
         if (!m) break
-        const indent = (m[1] ?? '').length
+        const indentText = m[1] ?? ''
+        const indent = indentText.length
+        const baseIndent = indentWidth(indentText)
         const marker = m[2] ?? ''
         note('mark', i, indent, indent + marker.length)
-        const text = m[3] ?? ''
+        const text = (m[3] ?? '').replace(/\r$/, '')
         const k = i
+        i++
+        const continuations: { line: number; text: string }[] = []
+        while (i < lines.length && listGoesOn(lines, i, baseIndent)) {
+          const more = (lines[i] ?? '').replace(/\r$/, '').trim()
+          continuations.push({ line: i, text: more })
+          i++
+        }
+        const lastLine = i - 1
+        const at = starts
+          ? {
+              from: starts[k] ?? 0,
+              to:
+                (starts[lastLine] ?? starts[k] ?? 0) +
+                (lines[lastLine] ?? '').replace(/\r$/, '').length,
+            }
+          : undefined
         entries.push({
           indent,
           ordered: /\d/.test(marker),
-          from: starts?.[i],
+          from: starts?.[k],
+          at,
           text,
-          read: (t: string) => inline(t, k, colOf(k, t, indent + marker.length)),
+          read: (t: string) => {
+            const firstCol = t
+              ? colOf(k, t, indent + marker.length)
+              : (lines[k] ?? '').replace(/\r$/, '').length
+            const children: Child[] = [...inline(t, k, firstCol)]
+            for (const cont of continuations)
+              children.push(
+                node('br'),
+                ...inline(cont.text, cont.line, colOf(cont.line, cont.text)),
+              )
+            return children
+          },
         })
-        i++
       }
       out.push(buildList(entries, orderedItems))
     } else if (image) {
@@ -294,4 +323,37 @@ export function parseBlocks(
       if (n < cells.length - 1 || close !== undefined) note('mark', k, end, end + 1, true)
     })
   }
+}
+
+/** Visual indent width where a tab counts as one two-space Koma step. */
+function indentWidth(lead: string): number {
+  let width = 0
+  for (const ch of lead) width += ch === '\t' ? 2 : 1
+  return width
+}
+
+/**
+ * Whether `lines[i]` continues the current list item at `baseIndent` as a hard line break
+ * inside the same `<li>` (LANG-011): non-blank, indented at least two spaces past the item's
+ * own indent, and not opening a nested list or another Markdown block.
+ */
+function listGoesOn(lines: readonly string[], i: number, baseIndent: number): boolean {
+  const raw = (lines[i] ?? '').replace(/\r$/, '')
+  const trimmed = raw.trim()
+  if (!trimmed) return false
+  const lead = /^[ \t]*/.exec(raw)?.[0] ?? ''
+  if (indentWidth(lead) < baseIndent + 2) return false
+  return !(
+    LIST.test(raw) ||
+    RULE.test(raw) ||
+    fenceOpen(raw) ||
+    trimmed === '$$' ||
+    /^\$\$(.+)\$\$$/.test(trimmed) ||
+    /^#{1,6}\s/.test(trimmed) ||
+    trimmed.startsWith('>') ||
+    DEFINITION.test(raw) ||
+    footnoteDefinition(trimmed) ||
+    /^!\[((?:\\.|[^\\\]])*)\]\(([^)\s]+)\)$/.test(trimmed) ||
+    tableAt(lines, i)
+  )
 }

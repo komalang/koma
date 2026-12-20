@@ -69,9 +69,31 @@ export const DESKTOP_CSP = serializeCsp(
 
 /**
  * The hosted app at the root of komadocs.app (SITE-012, docs/adr/web-domains.md). The page
- * reads a GitHub deck from the REST API with the token its own /github/token route hands out.
+ * reads a GitHub deck from the REST API with the token its own /github/token route hands out,
+ * and a Google Drive file from the Drive API with the token /google-drive/token hands out
+ * (AUTH-009). No Google script or frame runs in the app itself.
  */
-export const HOSTED_CSP = serializeCsp(extend(APP, { 'connect-src': ['https://api.github.com'] }))
+export const HOSTED_CSP = serializeCsp(
+  extend(APP, { 'connect-src': ['https://api.github.com', 'https://www.googleapis.com'] }),
+)
+
+/**
+ * The Google Picker page at /google-drive/picker alone (AUTH-009): it loads Google's API loader
+ * and shows the Picker's frames from Google, so these origins never reach the app's own policy.
+ * Its script is the site's own file; nothing inline runs.
+ */
+export const GOOGLE_PICKER_CSP = serializeCsp({
+  'default-src': ["'self'"],
+  'script-src': ["'self'", 'https://apis.google.com'],
+  'style-src': ["'self'"],
+  'img-src': ["'self'", 'https:'],
+  'connect-src': ["'self'", 'https://www.googleapis.com'],
+  'frame-src': ['https://docs.google.com', 'https://accounts.google.com'],
+  'object-src': ["'none'"],
+  'base-uri': ["'self'"],
+  'form-action': ["'none'"],
+  'frame-ancestors': ["'self'"],
+})
 
 /** The product site on komadocs.com (SITE-012), with its hashed inline scripts. */
 export const PRODUCT_SITE_CSP = serializeCsp(

@@ -7,6 +7,8 @@ export interface Entry {
   indent: number
   ordered: boolean
   from?: number | undefined
+  /** Source range of the whole item, including any indented continuation lines. */
+  at?: { from: number; to: number } | undefined
   text: string
   /** Reads the item's words, recording their marks where the reader is asked to. */
   read: (text: string) => Child[]
@@ -27,7 +29,9 @@ export function buildList(entries: readonly Entry[], orderedItems?: Map<number, 
       open.push(top)
     }
     // An item's words are a paragraph, as Markdown's are when read (ADR-0014).
-    top.list.children.push(node('li', [], [node('p', [], e.read(e.text))]))
+    const item = node('li', [], [node('p', [], e.read(e.text))])
+    if (e.at) item.at = e.at
+    top.list.children.push(item)
     if (orderedItems && e.from !== undefined && top.list.head === 'ol')
       orderedItems.set(e.from, top.list.children.length)
   }

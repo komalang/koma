@@ -36,6 +36,7 @@ import { cancelMath, requireMath, typesetMath } from '../../render/math/math-dom
 import type { AnimationPlan } from '../../render/motion/animation-isolation'
 import { renderSlide } from '../../render/slide'
 import { hasKeyframesSource, hasScopedKeyframes } from '../../render/styles/scoped-styles'
+import { requirePhraseBreaks } from '../../render/text/auto-phrase-fallback'
 import { generatedTextCollisions } from '../../render/text/text-collisions'
 import { horizontalTextOverflow } from '../../render/text/text-overflow'
 import { exportTitle } from '../files'
@@ -305,6 +306,7 @@ async function layout(input: ExportInput): Promise<ExportProblem[]> {
       )
       // Laid out first, so the browser knows which fonts to load, as the export measures it.
       section.getBoundingClientRect()
+      await requirePhraseBreaks(section)
       await requireTextFonts(host)
       await document.fonts.ready
       for (const font of await missingFontsIn(section))

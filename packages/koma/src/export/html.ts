@@ -24,6 +24,7 @@ import { SHAPE_PLACED } from '../render/shape-text'
 import { renderSlide } from '../render/slide'
 import { keepRoleColours } from '../render/styles/role-colours'
 import { layOutTables } from '../render/table-columns'
+import { requirePhraseBreaks } from '../render/text/auto-phrase-fallback'
 import { GLYPH_FRAMES, glyphShiftOf, setGlyphShift } from '../render/text/glyph-centre'
 import { inlineTextFont } from '../render/text/text-font-data'
 import textFontLicense from '../render/text/text-font-license.json'
@@ -498,6 +499,7 @@ async function fitText(content: DocumentFragment, page: { width: number; height:
         typeof img.decode === 'function' ? img.decode().catch(() => undefined) : undefined,
       ),
     )
+    await requirePhraseBreaks(host)
     fitSlots(host)
     keepFlowColumns(host, content)
     const drawn = [...host.querySelectorAll<HTMLElement>(FITTED)]

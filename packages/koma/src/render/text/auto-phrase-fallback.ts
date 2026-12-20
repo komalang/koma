@@ -88,6 +88,31 @@ function pagesOf(roots: readonly ParentNode[]): Element[] {
   })
 }
 
+/** Whether `root` is connected and not hidden with `display: none`, where measuring gives 0×0. */
+function isLaidOut(root: ParentNode): boolean {
+  if (!(root as Node).isConnected) return false
+  if (root instanceof Element && typeof getComputedStyle === 'function')
+    return getComputedStyle(root).display !== 'none'
+  return true
+}
+
+/**
+ * Loads BudouX and draws phrase breaks in the Japanese pages under `roots` before a one-shot
+ * export or measurement runs `fitSlots`, so no late async refit can run after a print host hides
+ * itself (EXP-001, THM-001, THM-024).
+ */
+export async function requirePhraseBreaks(
+  roots: ParentNode | readonly ParentNode[],
+): Promise<void> {
+  if (breaksPhrasesNatively()) return
+  const list = Array.isArray(roots) ? roots : [roots]
+  const pages = pagesOf(list)
+  if (pages.length === 0) return
+  const ready = segment ?? (await load())
+  if (!ready) return
+  for (const page of pages) breakPage(page, ready)
+}
+
 /**
  * Draws phrase breaks in the Japanese pages under `roots` where the browser does not, and asks
  * for `refit` of the roots still on the page once BudouX first arrives.
@@ -105,7 +130,7 @@ export function drawPhraseBreaks(
   }
   for (const root of roots) waiting.add(root)
   void load().then((ready) => {
-    const due = [...waiting].filter((root) => (root as Node).isConnected)
+    const due = [...waiting].filter(isLaidOut)
     waiting.clear()
     if (ready && due.length > 0) refit(due)
   })

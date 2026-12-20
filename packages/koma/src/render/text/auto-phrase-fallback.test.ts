@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const budoux = vi.hoisted(() => ({ loads: 0 }))
@@ -172,4 +173,42 @@ it('THM-001: never starts a line with a middle dot, and leaves letters and digit
   expect(breaksIn('図1・2を参照', none)).toEqual([])
   expect(breaksIn('読み出し・・制御', none)).toEqual([6])
   expect(breaksIn('https://example.com/量子・制御', none)).toEqual([])
+})
+
+it('AGE-1548 THM-001 TBL-002: fallback disables WebKit text-wrap-style: pretty outside title/subtitle slots', () => {
+  const boxesCss = readFileSync('packages/koma/src/render/styles/slide-boxes-figures.css', 'utf8')
+  const rules = [
+    ...boxesCss.matchAll(
+      /:where\(\s*\.slide:lang\(ja\)\s*\[data-auto-phrase-fallback\]:not\([\s\S]*?\)\s*\)\s*\{[^}]*\}/g,
+    ),
+  ].map((match) => match[0])
+  const wrapRule = rules.find((rule) => rule.includes('text-wrap-style: auto'))
+  expect(wrapRule).toBeDefined()
+  expect(wrapRule).toContain('[data-slot="title"]')
+  expect(wrapRule).toContain('[data-slot="subtitle"]')
+})
+
+it('AGE-1551 EXP-001 THM-001 THM-024: requirePhraseBreaks loads BudouX before fitSlots so no late refit fires', async () => {
+  const module = await fallback(false)
+  const slide = page('<p>日本語の文節で自然に折り返すテスト</p>')
+  await module.requirePhraseBreaks(slide)
+  expect(slide.querySelector('wbr')).not.toBeNull()
+  const refit = vi.fn()
+  module.drawPhraseBreaks([slide], refit)
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  expect(refit).not.toHaveBeenCalled()
+})
+
+it('AGE-1551 EXP-001 THM-001 THM-024: late async refit skips roots hidden with display: none', async () => {
+  const module = await fallback(false)
+  const visible = page('<p>表示中のスライド</p>')
+  const hidden = document.createElement('div')
+  hidden.innerHTML = '<section class="slide" lang="ja"><p>印刷待機中のスライド</p></section>'
+  document.body.append(hidden)
+  const refit = vi.fn()
+  module.drawPhraseBreaks([visible, hidden], refit)
+  // PrintDeck removes inline display: block right after fitSlots, letting @media screen hide it.
+  hidden.style.display = 'none'
+  await vi.waitFor(() => expect(refit).toHaveBeenCalledTimes(1))
+  expect(refit).toHaveBeenCalledWith([visible])
 })

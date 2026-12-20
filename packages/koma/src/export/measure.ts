@@ -6,6 +6,7 @@ import { cancelMath, requireMath } from '../render/math/math-dom'
 import type { AnimationPlan } from '../render/motion/animation-isolation'
 import { renderSlide } from '../render/slide'
 import { cssImageUrls } from '../render/styles/css-images'
+import { requirePhraseBreaks } from '../render/text/auto-phrase-fallback'
 import { requireTextFonts } from '../render/text/text-fonts'
 import { hexOf } from './look'
 import { frameOf, frameTree } from './measure/measure-frames'
@@ -118,6 +119,7 @@ export async function measureSlides(
       // The fonts this slide asks for, such as the math's, are in before its text is measured:
       // laid out first, so the browser knows which to load.
       section.getBoundingClientRect()
+      await requirePhraseBreaks(section)
       await requireTextFonts(host)
       await document.fonts.ready
       // Measured as drawn: text that does not fit its slot shrinks within it (LYT-017).
