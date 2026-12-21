@@ -119,7 +119,7 @@ css: |
   .chip { background: var(--koma-accent, var(--koma-primary)); color: var(--koma-on-accent, var(--_koma-on-primary, var(--koma-on-primary, white))); font-size: 0.8em; font-weight: 700; border-radius: 0.3em; padding: 0.05em 0.4em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   .sup { vertical-align: super; font-size: 0.75em; line-height: 0; }
   .sub { vertical-align: sub; font-size: 0.75em; line-height: 0; }
-  .mark { background-image: linear-gradient(transparent 60%, var(--koma-mark, color-mix(in srgb, var(--koma-secondary, var(--koma-primary)) 50%, var(--koma-background, #fff))) 60%); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .mark { background-image: linear-gradient(var(--koma-mark, color-mix(in srgb, var(--koma-secondary, var(--koma-primary)) 50%, var(--koma-background, #fff))), var(--koma-mark, color-mix(in srgb, var(--koma-secondary, var(--koma-primary)) 50%, var(--koma-background, #fff)))); background-repeat: no-repeat; background-position: 0 100%; background-size: 100% var(--koma-mark-height, 40%); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 ===
 
 +++

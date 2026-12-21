@@ -392,36 +392,52 @@ export function markerOf(element: Element): string | undefined {
   return symbol ? symbol.replace(/\\(.)/gu, '$1') : undefined
 }
 
+/** Whether a `background-size` value hides its lower band vertically (height <= 0). */
+function zeroBandHeight(element: Element): boolean {
+  const height = getComputedStyle(element).backgroundSize.trim().split(/\s+/u)[1]
+  if (!height || height === 'auto') return false
+  const parsed = Number.parseFloat(height)
+  return Number.isFinite(parsed) && parsed <= 0
+}
+
+/** Resolve a computed marker band colour to sRGB hex, or null when transparent. */
+function bandColorHex(element: Element, color: string): string | null | undefined {
+  if (/^(?:rgba\([^)]*,\s*0\)|color\([^)]*\/\s*0\))$/.test(color)) return null
+  const hex = hexOf(color)
+  if (hex) return hex
+  // PowerPoint uses sRGB; let the browser convert a computed wide-gamut color.
+  const pixel = element.ownerDocument.createElement('canvas')
+  pixel.width = pixel.height = 1
+  const context = pixel.getContext('2d')
+  if (!context || !CSS.supports('color', color)) return undefined
+  context.fillStyle = color
+  context.fillRect(0, 0, 1, 1)
+  const [r, g, b, alpha] = context.getImageData(0, 0, 1, 1).data
+  return hexOf(`rgba(${r}, ${g}, ${b}, ${(alpha ?? 0) / 255})`) ?? null
+}
+
 /** The drawn band color, null for a hidden band, or undefined for other backgrounds. */
 export function markerBandColor(element: Element, background: string): string | null | undefined {
-  if (element.matches('mark')) {
+  const isMark = element.matches('mark')
+  const isMarkClass = !isMark && element.matches('.koma-span[data-koma-classes~="mark"]')
+  if (!isMark && !isMarkClass) return undefined
+  // Single-colour gradient sized with `background-size` (AGE-1553, THM-018).
+  const solid = /^linear-gradient\(([a-z][a-z0-9-]*\([^)]*\)),\s*\1\)$/.exec(background)
+  if (solid?.[1]) return zeroBandHeight(element) ? null : bandColorHex(element, solid[1])
+  if (isMark) {
+    // Legacy `to top` two-stop gradient kept for custom themes overriding `background-image`.
     const band =
       /^linear-gradient\(to top,\s*([a-z][a-z0-9-]*\([^)]*\)) 0%,\s*\1 (-?[\d.]+%),\s*rgba\(0,\s*0,\s*0,\s*0\) \2\)$/.exec(
         background,
       )
     const color = band?.[1]
     if (!color) return undefined
-    if (
-      Number.parseFloat(band?.[2] ?? '') <= 0 ||
-      /^(?:rgba\([^)]*,\s*0\)|color\([^)]*\/\s*0\))$/.test(color)
-    )
-      return null
-    const hex = hexOf(color)
-    if (hex) return hex
-    // PowerPoint uses sRGB; let the browser convert a computed wide-gamut color.
-    const pixel = element.ownerDocument.createElement('canvas')
-    pixel.width = pixel.height = 1
-    const context = pixel.getContext('2d')
-    if (!context || !CSS.supports('color', color)) return undefined
-    context.fillStyle = color
-    context.fillRect(0, 0, 1, 1)
-    const [r, g, b, alpha] = context.getImageData(0, 0, 1, 1).data
-    return hexOf(`rgba(${r}, ${g}, ${b}, ${(alpha ?? 0) / 255})`) ?? null
+    if (Number.parseFloat(band?.[2] ?? '') <= 0) return null
+    return bandColorHex(element, color)
   }
-  if (!element.matches('.koma-span[data-koma-classes~="mark"]')) return undefined
   const stops =
     /^linear-gradient\(rgba\(0,\s*0,\s*0,\s*0\) 60%,\s*((?:rgba?|color)\([^)]*\)) 60%\)$/.exec(
       background,
     )
-  return stops?.[1] ? hexOf(stops[1]) : undefined
+  return stops?.[1] ? bandColorHex(element, stops[1]) : undefined
 }
