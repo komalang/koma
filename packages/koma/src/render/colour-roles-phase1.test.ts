@@ -65,10 +65,14 @@ describe('THM-026, THM-027, THM-028, THM-029, TBL-009: Colour Roles', () => {
     expect(slideCss).toContain(
       'border-left: 6px solid var(--_koma-box-line, var(--koma-secondary, var(--koma-primary)));',
     )
-    // mark mixes secondary 50% into the page background.
+    // mark mixes secondary 50% into the page background without a transparent gradient stop (AGE-1553).
     expect(slideCss).toMatch(
       /color-mix\(\s*in srgb,\s*var\(--koma-secondary, var\(--koma-primary\)\) 50%,\s*var\(--koma-background, #fff\)\s*\)/u,
     )
+    expect(slideCss).toContain(
+      'background-image: linear-gradient(var(--_koma-mark), var(--_koma-mark));',
+    )
+    expect(slideCss).toContain('background-size: 100% var(--koma-mark-height, 40%);')
     // tint mixes primary 6% into the page background.
     expect(slideCss).toContain(
       'color-mix(in srgb, var(--koma-primary) 6%, var(--koma-background, #fff))',
@@ -82,6 +86,7 @@ describe('THM-026, THM-027, THM-028, THM-029, TBL-009: Colour Roles', () => {
       expect(css, name).toContain(
         'color-mix(in srgb, var(--koma-secondary, var(--koma-primary)) 50%, var(--koma-background, #fff))',
       )
+      expect(css, name).not.toContain('linear-gradient(transparent')
     }
   })
 
